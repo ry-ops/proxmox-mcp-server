@@ -327,7 +327,7 @@
         },
         {
           "name": "get_node_apt_versions",
-          "description": "Installed versions of the main Proxmox packages on a node, kernels included (like pveversion -v). The proxmox-ve entry carries RunningKernel.",
+          "description": "Versions of the main Proxmox packages on a node, kernels included (like pveversion -v): installed, candidate and upgradable for each. The proxmox-ve entry carries RunningKernel.",
           "inputs": [
             "node"
           ],

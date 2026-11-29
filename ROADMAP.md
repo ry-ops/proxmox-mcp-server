@@ -31,6 +31,19 @@ still needs a live run, in order. When an area passes, its status line elsewhere
 `get_node_scan` for each storage type the lab has (NFS, CIFS, PBS, iSCSI, LVM, ZFS). Check that the
 outputs match what the web UI shows, and that `get_node_kernel` reports the running kernel correctly.
 
+First run, Nov 29, 2026, on Proxmox VE 9.2.24 (kernel 7.0.14-26-pve, one node, no HA), with a
+PVEAuditor token:
+
+- Verified live: `get_node_kernel`, `get_node_apt_versions` and `get_node_apt_repositories` match
+  the web UI (Summary, Updates, Repositories). `get_node_config` with and without `property`,
+  `get_ha_manager_status` and `list_ha_rules` return empty results, which is right for this node.
+- Fixed in the next release: `get_node_apt_history` gets 501 (9.2.24 has no such API), `get_node_scan`
+  gets 403 (needs `Datastore.Allocate`), and `get_node_apt_versions` now labels installed and
+  candidate versions.
+- Still to run: `get_node_apt_history` on a newer Proxmox VE (the node has 9.3.1 pending); `get_ha_rule`, which needs an
+  HA rule; and `get_node_scan` for each storage type, with a token that has `Datastore.Allocate`
+  on `/storage` and the NFS, CIFS, PBS and iSCSI servers to scan.
+
 **2. Deploy tools from v2.14.0 (one node, throwaway guests)**
 
 `list_os_images`, then `deploy_pdm_vm` (item 2 in [ROADMAP-KERNEL.md](ROADMAP-KERNEL.md)), then

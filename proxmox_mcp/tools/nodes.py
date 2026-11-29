@@ -6,6 +6,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import httpx
+
 from ..client import ProxmoxClient
 
 NODE = {"type": "string", "description": "Node name (e.g. pve01)"}
@@ -313,7 +315,9 @@ TOOLS = [
     {
         "name": "get_node_apt_versions",
         "description": (
-            "Installed versions of the main Proxmox packages on a node, kernels included (like pveversion -v). "
+            "Versions of the main Proxmox packages on a node, kernels included (like pveversion -v). Each package "
+            "has installed (the version on the node), candidate (the version APT would install) and upgradable. "
+            "Proxmox's own fields are kept: OldVersion is the installed version and Version the candidate. "
             "The proxmox-ve entry carries RunningKernel."
         ),
         "inputSchema": {"type": "object", "properties": {"node": NODE}, "required": ["node"]},
@@ -330,7 +334,10 @@ TOOLS = [
     },
     {
         "name": "get_node_apt_history",
-        "description": "Past APT transactions on a node, newest first: what was installed, upgraded or removed, and when.",
+        "description": (
+            "Past APT transactions on a node, newest first: what was installed, upgraded or removed, and when. "
+            "Proxmox VE 9.2 and older don't have this API and answer 501; the error says so."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -568,7 +575,8 @@ TOOLS = [
             "Find storage a node can use before adding it: NFS exports, SMB shares, Proxmox Backup Server "
             "datastores, iSCSI or NVMe-oF targets, or local LVM, LVM-thin and ZFS. Inputs by type: nfs needs server; "
             "cifs needs server (username, password, domain optional); pbs needs server, username and password "
-            "(fingerprint, port optional); iscsi and nvmeof need portal; lvmthin needs vg."
+            "(fingerprint, port optional); iscsi and nvmeof need portal; lvmthin needs vg. Proxmox requires "
+            "Datastore.Allocate on /storage even to scan, so a read-only token (PVEAuditor) gets 403."
         ),
         "inputSchema": {
             "type": "object",
@@ -629,6 +637,22 @@ def _kernel_summary(response: Any) -> dict[str, Any]:
     }
 
 
+def _label_versions(response: Any) -> Any:
+    """Add installed, candidate and upgradable to each /apt/versions entry.
+
+    Proxmox names them confusingly: OldVersion is the installed version, Version the candidate.
+    """
+    packages = (response or {}).get("data")
+    if not isinstance(packages, list):
+        return response
+    for p in packages:
+        installed = p.get("OldVersion") or (p.get("Version") if p.get("CurrentState") == "Installed" else None)
+        p["installed"] = installed
+        p["candidate"] = p.get("Version")
+        p["upgradable"] = bool(installed and p.get("Version") and installed != p.get("Version"))
+    return response
+
+
 # Inputs each /scan/{type} endpoint takes, and the ones it requires.
 _SCAN_INPUTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "nfs": (("server",), ("server",)),
@@ -659,14 +683,23 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         return await client.get(f"/nodes/{node}/config", params)
 
     elif name == "get_node_apt_versions":
-        return await client.get(f"/nodes/{node}/apt/versions")
+        return _label_versions(await client.get(f"/nodes/{node}/apt/versions"))
 
     elif name == "get_node_kernel":
         return _kernel_summary(await client.get(f"/nodes/{node}/apt/versions"))
 
     elif name == "get_node_apt_history":
         params = {k: args[k] for k in ("limit", "package", "since", "until") if k in args}
-        return await client.get(f"/nodes/{node}/apt/history", params or None)
+        try:
+            return await client.get(f"/nodes/{node}/apt/history", params or None)
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code == 501:
+                raise ValueError(
+                    f"Proxmox VE on {node} has no APT history API (GET /nodes/{node}/apt/history answered 501). "
+                    "Proxmox VE 9.2 and older don't provide it: upgrade the node, or read "
+                    "/var/log/apt/history.log from a root shell."
+                ) from e
+            raise
 
     elif name == "get_node_apt_repositories":
         return await client.get(f"/nodes/{node}/apt/repositories")
@@ -841,7 +874,15 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         if missing:
             raise ValueError(f"A {scan} scan needs {', '.join(missing)}")
         params = {k: args[k] for k in allowed if k in args}
-        return await client.get(f"/nodes/{node}/scan/{scan}", params or None)
+        try:
+            return await client.get(f"/nodes/{node}/scan/{scan}", params or None)
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code == 403:
+                raise PermissionError(
+                    f"{e}. Proxmox requires Datastore.Allocate on /storage to scan for storage, even read-only; "
+                    "PVEAuditor doesn't include it. Use a token with PVEDatastoreAdmin on /storage to scan."
+                ) from e
+            raise
 
     elif name == "wakeonlan":
         return await client.post(f"/nodes/{node}/wakeonlan")
