@@ -130,3 +130,55 @@ def test_safety_classes():
 def test_index_refresh_and_bulk_suspend_can_wait():
     assert "wait" in BY_NAME["refresh_node_apt_index"].input_schema["properties"]
     assert "wait" in BY_NAME["bulk_suspend_guests"].input_schema["properties"]
+
+
+def _failing(monkeypatch, status, message):
+    """A ProxmoxClient whose every request gets this Proxmox error."""
+    def answer(request):
+        return httpx.Response(status, json={"data": None, "message": message})
+
+    client = ProxmoxClient()
+    client.base_url = "https://pve.test:8006/api2/json"
+    client.token = "PVEAPIToken=test"
+    client.client = httpx.AsyncClient(transport=httpx.MockTransport(answer))
+    monkeypatch.setattr(server, "proxmox", client)
+    monkeypatch.setattr(server, "PROTECTED", frozenset())
+
+
+async def test_apt_history_on_a_node_without_it_says_why(monkeypatch):
+    # Live on Proxmox VE 9.2.24: GET /nodes/{node}/apt/history answers 501.
+    _failing(monkeypatch, 501, "Method 'GET /nodes/pve1/apt/history' not implemented")
+    failed, body = await call("get_node_apt_history", {"node": "pve1"})
+    assert failed
+    assert "no APT history API" in body and "9.2" in body and "/var/log/apt/history.log" in body
+
+
+async def test_scan_without_datastore_allocate_says_which_privilege(monkeypatch):
+    # Live on Proxmox VE 9.2.24 with a PVEAuditor token: every scan type answers 403.
+    _failing(monkeypatch, 403, "Permission check failed (/storage, Datastore.Allocate)")
+    failed, body = await call("get_node_scan", {"node": "pve1", "type": "zfs"})
+    assert failed
+    assert "403" in body and "Datastore.Allocate" in body and "PVEAuditor" in body
+
+
+async def test_apt_versions_labels_installed_and_candidate(monkeypatch):
+    # Proxmox's fields, as a live node returns them: OldVersion installed, Version candidate.
+    live = [
+        {"Package": "pve-manager", "OldVersion": "9.2.24", "Version": "9.3.1", "CurrentState": "Installed"},
+        {"Package": "proxmox-kernel-helper", "OldVersion": "9.2.2", "Version": "9.2.2", "CurrentState": "Installed"},
+    ]
+
+    def answer(request):
+        return httpx.Response(200, json={"data": live})
+
+    client = ProxmoxClient()
+    client.base_url = "https://pve.test:8006/api2/json"
+    client.token = "PVEAPIToken=test"
+    client.client = httpx.AsyncClient(transport=httpx.MockTransport(answer))
+    monkeypatch.setattr(server, "proxmox", client)
+    failed, body = await call("get_node_apt_versions", {"node": "pve1"})
+    assert not failed, body
+    manager, helper = json.loads(body)["data"]
+    assert (manager["installed"], manager["candidate"], manager["upgradable"]) == ("9.2.24", "9.3.1", True)
+    assert (helper["installed"], helper["candidate"], helper["upgradable"]) == ("9.2.2", "9.2.2", False)
+    assert manager["OldVersion"] == "9.2.24" and manager["Version"] == "9.3.1"

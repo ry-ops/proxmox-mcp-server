@@ -15,6 +15,17 @@ All notable changes to this project are documented here. The format is based on
   check wiring for drift. `format: mermaid` returns a flowchart. Filters: `node`,
   `include_stopped`, `include_storage`. Clusters without SDN or HA work too.
 
+### Fixed
+Found in the first live test run (reads, on Proxmox VE 9.2.24 with a PVEAuditor token):
+- `get_node_apt_history` explains a 501: Proxmox VE 9.2 and older have no APT history API, so it
+  says to upgrade the node or read `/var/log/apt/history.log` instead of passing on a bare
+  "not implemented".
+- `get_node_scan` explains a 403: Proxmox requires `Datastore.Allocate` on `/storage` even to
+  scan, which PVEAuditor doesn't include. The tool description and SETUP.md say so too.
+- `get_node_apt_versions` adds `installed`, `candidate` and `upgradable` to each package.
+  Proxmox's own fields are misleading: `OldVersion` is the installed version and `Version` the
+  candidate, and the tool description used to call `Version` the installed one.
+
 ### Removed
 - The in-development kernel banner (`docs/kernel.svg` and its generator) above the README hero.
   [ROADMAP-KERNEL.md](ROADMAP-KERNEL.md) stays, linked from [ROADMAP.md](ROADMAP.md).

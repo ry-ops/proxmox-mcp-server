@@ -177,6 +177,7 @@ Create a role with minimal required permissions.
 | `VM.Allocate` | Create/delete VMs |
 | `VM.Clone` | Clone VMs |
 | `Datastore.AllocateSpace` | Allocate storage |
+| `Datastore.Allocate` | Scan for storage (`get_node_scan`): Proxmox requires it on `/storage`, even to scan |
 | `Sys.Syslog` | View system logs |
 
 5. Click **Create**
