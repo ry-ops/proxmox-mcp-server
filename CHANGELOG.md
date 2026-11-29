@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [2.18.0] - 2026-11-29
+
 ### Added
 - `get_cluster_topology` returns the cluster as one graph: hosts, physical interfaces and bonds,
   bridges and VLAN interfaces, SDN VNets, guests with their NICs (bridge, VLAN tag, MAC, firewall,
@@ -446,6 +448,7 @@ released on its own.
 
 Initial release.
 
+[2.18.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.17.0...v2.18.0
 [2.17.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.16.0...v2.17.0
 [2.16.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.15.0...v2.16.0
 [2.15.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.14.0...v2.15.0
