@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [2.18.1] - 2026-12-02
+
+### Fixed
+Found in the second live test run (deploy tools, on Proxmox VE 9.2.24, with throwaway VMs):
+- **Linux deploys never came up on the network.** The cloud-init network config matched the NIC
+  by name and renamed it to `eth0`, but netplan only renames an interface when it first appears,
+  so on first boot nothing matched: no DHCP, so the guest agent never installed and the tool
+  waited out its timeout. The tools now set a MAC on `net0` and match that, as cloud-init's own
+  fallback does. Ubuntu went from never ready to ready in 30 seconds.
+- **A bridge that doesn't exist is caught before anything is created.** The tools assumed
+  `vmbr0`; on a node without it the VM was created and then failed to start. Without `bridge`,
+  they now use `vmbr0`, or the node's only bridge, and otherwise ask for one, naming the
+  bridges the node has.
+- **A deploy that fails partway cleans up.** The half-made VM and its seed ISO, which holds the
+  login credentials, used to be left behind. Both are now removed before the error is reported.
+- **`deploy_pdm_vm` installs cleanly.** The repository was written before its signing key was
+  downloaded, so the first `apt-get update` failed. And PDM recommends the Proxmox kernel,
+  which brings `grub-pc`, whose setup failed without a disk chosen; dpkg's error stopped the
+  script before it removed the enterprise repository, and `pdm_ready` came back false although
+  PDM was running. The repository now goes in after the key, the grub disk is preset, and the
+  enterprise repository is removed whatever happens.
+- **Tasks that finish with warnings count as done.** Proxmox ends a task `WARNINGS: n` when it
+  succeeded but logged warnings (an overcommitted LVM thin pool, say). The deploy tools treated
+  that as a failure, and `wait_for_task` and `wait` reported `ok: false`; they now report
+  `ok: true` with the log tail.
+- **Missing required arguments are refused.** Calling a tool without, say, `node` built a path
+  like `/nodes//lxc`, which Proxmox answered with something else instead of an error. Every
+  tool now says which required argument is missing.
+
 ## [2.18.0] - 2026-11-29
 
 ### Added

@@ -206,7 +206,7 @@ A `.env` file in the project directory is loaded automatically; see [`.env.examp
 A multi-arch image is published to GitHub Container Registry on every push to `main` and for each release tag:
 
 ```bash
-docker pull ghcr.io/ry-ops/proxmox-mcp-server:latest   # or a version tag, e.g. :2.18.0
+docker pull ghcr.io/ry-ops/proxmox-mcp-server:latest   # or a version tag, e.g. :2.18.1
 docker run -i --rm --env-file .env ghcr.io/ry-ops/proxmox-mcp-server:latest
 ```
 
@@ -341,7 +341,9 @@ Ask for a VM by name and the server does the rest: fetches the official image (c
 | `deploy_windows11_vm` | Windows 11 installed unattended: q35, UEFI, Secure Boot keys, TPM 2.0, VirtIO disk and network, VirtIO guest tools. Uses a Windows 11 ISO already on storage (Microsoft has no stable download link); installs without a product key, so activation is yours |
 | `list_os_images` | What's cached on the node, and with `check_upstream`, the latest official versions |
 
-Give an SSH public key, or the tool generates a password and returns it once (the audit log redacts passwords). The seed ISO holds those credentials, so it's deleted as soon as the guest is up. Each tool takes the usual sizing and network inputs (`cores`, `memory`, `disk_gb`, `bridge`, `vlan`, a static `ip` or DHCP) and `wait_until_ready` / `ready_timeout`. Windows Setup takes 20 to 40 minutes; with a shorter timeout the tool returns `installing` and says what to clean up after.
+Give an SSH public key, or the tool generates a password and returns it once (the audit log redacts passwords). The seed ISO holds those credentials, so it's deleted as soon as the guest is up, and if a deploy fails partway, the half-made VM and the seed ISO are removed before the error is reported. Without `bridge`, the tools use `vmbr0`, or the node's only bridge; a bridge that doesn't exist is refused before anything is created. Each tool takes the usual sizing and network inputs (`cores`, `memory`, `disk_gb`, `bridge`, `vlan`, a static `ip` or DHCP) and `wait_until_ready` / `ready_timeout`. Windows Setup takes 20 to 40 minutes; with a shorter timeout the tool returns `installing` and says what to clean up after.
+
+**Tested live** on Proxmox VE 9.2.24: Ubuntu was ready in 30 seconds, Kali in 1.5 minutes (download and repack included), and Datacenter Manager in under 3 minutes with its web UI answering. `deploy_windows11_vm` isn't verified yet: in the first live run the VM was created but Setup didn't start ([details](ROADMAP.md#live-testing)).
 
 <a id="pdm"></a>
 

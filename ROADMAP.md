@@ -51,6 +51,22 @@ PVEAuditor token:
 storage). Each must end reachable, as the deploy section below defines it, and its seed ISO must be
 gone afterwards.
 
+First run, Dec 2, 2026, on Proxmox VE 9.2.24 (one node, one bridge, `vmbr1`), with an
+Administrator token, every existing guest in `PROXMOX_PROTECTED_VMIDS`, and each test VM
+deleted after its check:
+
+- Verified live: `list_os_images`; `deploy_ubuntu_vm` (ready in 30 s), `deploy_kali_vm`
+  (1.5 min including the download and repack) and `deploy_pdm_vm` (2.6 min; web UI answers,
+  cloud-init clean, apt clean). Each reported its address, SSH (or 8443) answered, and the seed
+  ISO was detached and deleted. A protected VMID and a name in use were refused.
+- Fixed in 2.18.1: Linux guests got no network (netplan name match), `vmbr0` was assumed, a
+  failed deploy left its VM and seed ISO behind, the PDM install failed on its repository key
+  and `grub-pc`, and tasks ending `WARNINGS: n` counted as failures.
+- Still open: `deploy_windows11_vm` creates the VM, but Windows Setup never started (42 minutes,
+  nothing written to disk, no guest agent). Most likely the Enter presses meant for "Press any
+  key to boot from CD" arrive before the prompt. Needs a look at the console, then a fix such as
+  pressing keys for longer or booting the ISO without the prompt.
+
 **3. Writes from v2.15.0 and v2.17.0 (one node)**
 
 - `set_cluster_options` with `migration` (the old `migration_type` and `migration_cidr` inputs too),

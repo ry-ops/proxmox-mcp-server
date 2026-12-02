@@ -75,6 +75,9 @@ Components: pdm-no-subscription
 Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
 """
 PDM_KEYRING = "https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg"
+# Written by cloud-init early, moved into place once the keyring is there.
+PDM_REPO_STAGED = "/root/pdm.sources"
+GRUB_DISK = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0"
 
 # --- tool definitions ---
 
@@ -347,15 +350,69 @@ async def _check_free(client: Any, node: str, name: str, vmid: Any) -> int:
     return int((await client.get("/cluster/nextid")).get("data"))
 
 
-def _nic(args: dict[str, Any]) -> str:
-    spec = f"virtio,bridge={args.get('bridge', 'vmbr0')}"
+def new_mac() -> str:
+    """A MAC in Proxmox's own prefix (BC:24:11), so the seed's network config can match the NIC."""
+    return "BC:24:11:" + ":".join(f"{b:02X}" for b in secrets.token_bytes(3))
+
+
+async def _pick_bridge(client: Any, node: str, args: dict[str, Any]) -> str:
+    """The bridge to use, checked before anything is created. Without one asked for, vmbr0, or the
+    node's only bridge."""
+    data = (await client.get(f"/nodes/{node}/network", {"type": "any_bridge"})).get("data") or []
+    bridges = sorted(str(i["iface"]) for i in data if isinstance(i, dict) and i.get("iface"))
+    wanted = args.get("bridge")
+    if wanted:
+        if wanted not in bridges:
+            raise ValueError(f"Bridge {wanted} doesn't exist on {node}; it has: {', '.join(bridges) or 'none'}")
+        return str(wanted)
+    if "vmbr0" in bridges:
+        return "vmbr0"
+    if len(bridges) == 1:
+        return bridges[0]
+    raise ValueError(f"{node} has no vmbr0; pass bridge (it has: {', '.join(bridges) or 'none'})")
+
+
+async def _discard(client: Any, node: str, vmid: int, seed: str | None) -> None:
+    """Undo a deploy that failed partway: the VM this call created, if it exists, and the seed ISO,
+    which holds the credentials. Best effort, so the original error is what gets reported."""
+    try:
+        await client.get(f"/nodes/{node}/qemu/{vmid}/status/current")
+        exists = True
+    except Exception:
+        exists = False
+    if exists:
+        try:
+            await _wait_task(client, node, await client.post(f"/nodes/{node}/qemu/{vmid}/status/stop"), timeout=120)
+        except Exception:
+            pass
+        try:
+            await _wait_task(client, node, await client.delete(
+                f"/nodes/{node}/qemu/{vmid}", {"purge": 1, "destroy-unreferenced-disks": 1}), timeout=300)
+        except Exception:
+            pass
+    if seed:
+        try:
+            storage = seed.split(":", 1)[0]
+            await client.delete(f"/nodes/{node}/storage/{storage}/content/{quote(seed, safe='')}")
+        except Exception:
+            pass
+
+
+def _nic(args: dict[str, Any], mac: str | None = None) -> str:
+    model = f"virtio={mac}" if mac else "virtio"
+    spec = f"{model},bridge={args.get('bridge', 'vmbr0')}"
     if args.get("vlan") not in (None, ""):
         spec += f",tag={int(args['vlan'])}"
     return spec
 
 
-def _network_config(args: dict[str, Any]) -> dict[str, Any]:
-    eth: dict[str, Any] = {"match": {"name": "e*"}, "set-name": "eth0"}
+def _network_config(args: dict[str, Any], mac: str | None = None) -> dict[str, Any]:
+    # netplan renames a NIC only when it first appears, which on first boot is before cloud-init
+    # writes this, so a name match with set-name configures nothing. Match the MAC we assign, as
+    # cloud-init's own fallback does.
+    eth: dict[str, Any] = (
+        {"match": {"macaddress": mac.lower()}, "set-name": "eth0"} if mac else {"match": {"name": "e*"}}
+    )
     if args.get("ip"):
         iface = ipaddress.ip_interface(args["ip"])
         if iface.network.prefixlen == iface.max_prefixlen:
@@ -418,16 +475,22 @@ def pdm_extra(hostname: str, root_password: str) -> dict[str, Any]:
             "export DEBIAN_FRONTEND=noninteractive",
             "echo 'postfix postfix/main_mailer_type select Local only' | debconf-set-selections",
             f"echo 'postfix postfix/mailname string {hostname}' | debconf-set-selections",
+            # PDM recommends the Proxmox kernel, which brings grub-pc; without a disk chosen its
+            # setup fails and dpkg reports an error. scsi0 is the VM's only disk.
+            f"echo 'grub-pc grub-pc/install_devices multiselect {GRUB_DISK}' | debconf-set-selections",
             f"curl -fsSL {PDM_KEYRING} -o /usr/share/keyrings/proxmox-archive-keyring.gpg",
+            # Only now that the key is there: a repository without it fails every apt-get update.
+            f"mv {PDM_REPO_STAGED} /etc/apt/sources.list.d/pdm.sources",
             "apt-get update",
-            "apt-get install -y proxmox-datacenter-manager proxmox-datacenter-manager-ui",
-            # The package adds the enterprise repository, which needs a subscription.
-            "rm -f /etc/apt/sources.list.d/pdm-enterprise.sources",
+            # The package adds the enterprise repository, which needs a subscription: remove it
+            # whether or not the install succeeded, then report the install's result.
+            "{ apt-get install -y proxmox-datacenter-manager proxmox-datacenter-manager-ui; rc=$?; "
+            "rm -f /etc/apt/sources.list.d/pdm-enterprise.sources; exit $rc; }",
         ]
     )
     return {
         "packages": ["curl", "ca-certificates"],
-        "write_files": [{"path": "/etc/apt/sources.list.d/pdm.sources", "content": PDM_REPO}],
+        "write_files": [{"path": PDM_REPO_STAGED, "content": PDM_REPO}],
         "chpasswd": {"expire": False, "users": [{"name": "root", "password": root_password, "type": "text"}]},
         "runcmd": [["bash", "-c", script]],
     }
@@ -577,28 +640,10 @@ async def _remove_seed(client: Any, node: str, vmid: int, slot: str, volid: str)
 # --- the tools ---
 
 
-async def deploy_linux(os_key: str, args: dict[str, Any], client: Any) -> dict[str, Any]:
-    node = args["node"]
-    image_os = "debian" if os_key == "pdm" else os_key
-    name = args.get("name") or os_key
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,62}", name):
-        raise ValueError("name must be a hostname: letters, digits and hyphens")
-    keys = [k.strip() for k in (args.get("ssh_public_keys") or "").splitlines() if k.strip()]
-    user = args.get("username") or CATALOG[image_os]["user"]
-    network = _network_config(args)  # validates ip and gateway before anything is created
-    password = None if keys else generate_password()
-    root_password = (args.get("root_password") or generate_password()) if os_key == "pdm" else None
-    timeout = float(READY_TIMEOUT if args.get("ready_timeout") is None else args["ready_timeout"])
-
-    vmid = await _check_free(client, node, name, args.get("vmid"))
-    steps: list[str] = []
-    image_storage = args.get("image_storage", "local")
-    image = await ensure_image(client, node, image_storage, image_os, steps)
-    extra = pdm_extra(name, root_password) if root_password else None
-    seed = await _upload_seed(client, node, image_storage, vmid,
-                              cloud_init_seed(name, user, password, keys, network, extra))
-    steps.append(f"built and uploaded seed ISO {seed}")
-
+async def _create_linux_vm(
+    client: Any, node: str, vmid: int, name: str, os_key: str, args: dict[str, Any], image: str, seed: str, mac: str
+) -> int:
+    """Create, size and start the VM; returns the disk size in GB."""
     disk_storage = args.get("disk_storage", "local-lvm")
     defaults = {"ubuntu": (2048, 20), "kali": (4096, 32), "pdm": (2048, 16)}[os_key]
     config: dict[str, Any] = {
@@ -613,7 +658,7 @@ async def deploy_linux(os_key: str, args: dict[str, Any], client: Any) -> dict[s
         "ide2": f"{seed},media=cdrom",
         "boot": "order=scsi0",
         "agent": "enabled=1",
-        "net0": _nic(args),
+        "net0": _nic(args, mac),
         "serial0": "socket",
         "onboot": 1 if args.get("onboot") else 0,
         "tags": args.get("tags", f"{os_key};deployed"),
@@ -625,6 +670,38 @@ async def deploy_linux(os_key: str, args: dict[str, Any], client: Any) -> dict[s
     await _wait_task(client, node, await client.put(f"/nodes/{node}/qemu/{vmid}/resize",
                                                    {"disk": "scsi0", "size": f"{disk_gb}G"}), timeout=300)
     await _wait_task(client, node, await client.post(f"/nodes/{node}/qemu/{vmid}/status/start"), timeout=120)
+    return disk_gb
+
+
+async def deploy_linux(os_key: str, args: dict[str, Any], client: Any) -> dict[str, Any]:
+    node = args["node"]
+    image_os = "debian" if os_key == "pdm" else os_key
+    name = args.get("name") or os_key
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,62}", name):
+        raise ValueError("name must be a hostname: letters, digits and hyphens")
+    keys = [k.strip() for k in (args.get("ssh_public_keys") or "").splitlines() if k.strip()]
+    user = args.get("username") or CATALOG[image_os]["user"]
+    mac = new_mac()
+    network = _network_config(args, mac)  # validates ip and gateway before anything is created
+    password = None if keys else generate_password()
+    root_password = (args.get("root_password") or generate_password()) if os_key == "pdm" else None
+    timeout = float(READY_TIMEOUT if args.get("ready_timeout") is None else args["ready_timeout"])
+
+    vmid = await _check_free(client, node, name, args.get("vmid"))
+    args = {**args, "bridge": await _pick_bridge(client, node, args)}
+    steps: list[str] = []
+    image_storage = args.get("image_storage", "local")
+    image = await ensure_image(client, node, image_storage, image_os, steps)
+    extra = pdm_extra(name, root_password) if root_password else None
+    seed: str | None = None
+    try:
+        seed = await _upload_seed(client, node, image_storage, vmid,
+                                  cloud_init_seed(name, user, password, keys, network, extra))
+        steps.append(f"built and uploaded seed ISO {seed}")
+        disk_gb = await _create_linux_vm(client, node, vmid, name, os_key, args, image, seed, mac)
+    except Exception:
+        await _discard(client, node, vmid, seed)
+        raise
     steps += [f"created VM {vmid} ({disk_gb} GB disk)", "started"]
 
     out: dict[str, Any] = {"vmid": vmid, "name": name, "node": node, "user": user}
@@ -657,39 +734,11 @@ async def deploy_linux(os_key: str, args: dict[str, Any], client: Any) -> dict[s
     return out
 
 
-async def deploy_windows11(args: dict[str, Any], client: Any) -> dict[str, Any]:
-    node = args["node"]
-    name = args.get("name") or "windows11"
-    computer = (args.get("computer_name") or re.sub(r"[^A-Za-z0-9-]", "", name))[:15] or "WIN11"
-    password = args.get("password") or generate_password()
-    username = args.get("username") or "admin"
-    timeout = float(READY_TIMEOUT if args.get("ready_timeout") is None else args["ready_timeout"])
-    iso_storage = args.get("iso_storage", "local")
+async def _create_windows_vm(
+    client: Any, node: str, vmid: int, name: str, args: dict[str, Any], iso: str, virtio: str, seed: str
+) -> None:
+    """Create and start the VM, and answer the ISO's boot prompt."""
     disk_storage = args.get("disk_storage", "local-lvm")
-    steps: list[str] = []
-
-    isos = await _all_isos(client, node)
-    iso = args.get("iso") or next((v for v in isos if re.search(r"win(dows)?[ _-]?11", v, re.I)), None)
-    if not iso:
-        raise ValueError(
-            "No Windows 11 ISO on the node's storage. Download one from Microsoft (microsoft.com/software-download/windows11) "
-            "and upload it, or pass iso"
-        )
-    vmid = await _check_free(client, node, name, args.get("vmid"))
-    virtio = args.get("virtio_iso") or next((v for v in isos if re.search(r"virtio-win", v, re.I)), None)
-    if not virtio:
-        entry = CATALOG["virtio-win"]
-        response = await client.post(f"/nodes/{node}/storage/{iso_storage}/download-url",
-                                     {"url": entry["url"], "content": "iso", "filename": entry["filename"]})
-        await _wait_task(client, node, response, timeout=1800)
-        virtio = f"{iso_storage}:iso/{entry['filename']}"
-        steps.append(f"downloaded VirtIO drivers as {virtio}")
-    seed = await _upload_seed(client, node, iso_storage, vmid, autounattend(
-        args.get("edition") or "Windows 11 Pro", computer, username, password,
-        args.get("timezone") or "UTC", args.get("locale") or "en-US",
-    ))
-    steps.append(f"built and uploaded autounattend ISO {seed}")
-
     config: dict[str, Any] = {
         "vmid": vmid,
         "name": name,
@@ -723,6 +772,46 @@ async def deploy_windows11(args: dict[str, Any], client: Any) -> dict[str, Any]:
             await client.put(f"/nodes/{node}/qemu/{vmid}/sendkey", {"key": "ret"})
         except Exception:
             pass
+
+
+async def deploy_windows11(args: dict[str, Any], client: Any) -> dict[str, Any]:
+    node = args["node"]
+    name = args.get("name") or "windows11"
+    computer = (args.get("computer_name") or re.sub(r"[^A-Za-z0-9-]", "", name))[:15] or "WIN11"
+    password = args.get("password") or generate_password()
+    username = args.get("username") or "admin"
+    timeout = float(READY_TIMEOUT if args.get("ready_timeout") is None else args["ready_timeout"])
+    iso_storage = args.get("iso_storage", "local")
+    steps: list[str] = []
+
+    isos = await _all_isos(client, node)
+    iso = args.get("iso") or next((v for v in isos if re.search(r"win(dows)?[ _-]?11", v, re.I)), None)
+    if not iso:
+        raise ValueError(
+            "No Windows 11 ISO on the node's storage. Download one from Microsoft (microsoft.com/software-download/windows11) "
+            "and upload it, or pass iso"
+        )
+    vmid = await _check_free(client, node, name, args.get("vmid"))
+    args = {**args, "bridge": await _pick_bridge(client, node, args)}
+    virtio = args.get("virtio_iso") or next((v for v in isos if re.search(r"virtio-win", v, re.I)), None)
+    if not virtio:
+        entry = CATALOG["virtio-win"]
+        response = await client.post(f"/nodes/{node}/storage/{iso_storage}/download-url",
+                                     {"url": entry["url"], "content": "iso", "filename": entry["filename"]})
+        await _wait_task(client, node, response, timeout=1800)
+        virtio = f"{iso_storage}:iso/{entry['filename']}"
+        steps.append(f"downloaded VirtIO drivers as {virtio}")
+    seed: str | None = None
+    try:
+        seed = await _upload_seed(client, node, iso_storage, vmid, autounattend(
+            args.get("edition") or "Windows 11 Pro", computer, username, password,
+            args.get("timezone") or "UTC", args.get("locale") or "en-US",
+        ))
+        steps.append(f"built and uploaded autounattend ISO {seed}")
+        await _create_windows_vm(client, node, vmid, name, args, iso, virtio, seed)
+    except Exception:
+        await _discard(client, node, vmid, seed)
+        raise
     steps += [f"created VM {vmid} (UEFI, Secure Boot keys, TPM 2.0)", "started and answered the boot prompt"]
 
     out: dict[str, Any] = {

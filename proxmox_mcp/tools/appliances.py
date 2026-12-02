@@ -11,6 +11,7 @@ from typing import Any
 from urllib.parse import quote, urlparse
 
 from ..client import ProxmoxClient
+from ..tasks import succeeded
 from . import os_deploy
 
 NODE = {"type": "string", "description": "Node name (e.g. pve01)"}
@@ -116,7 +117,7 @@ async def wait_task(client: ProxmoxClient, node: str, upid: str, timeout: float 
     while True:
         status = (await client.get(f"/nodes/{node}/tasks/{upid}/status")).get("data") or {}
         if status.get("status") == "stopped":
-            if status.get("exitstatus") != "OK":
+            if not succeeded(status.get("exitstatus")):
                 raise RuntimeError(f"Task {upid} failed: {status.get('exitstatus')}")
             return status
         if loop.time() > deadline:

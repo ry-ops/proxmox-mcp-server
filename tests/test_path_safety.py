@@ -101,3 +101,13 @@ def test_check_args_accepts_whole_numbers(value):
 def test_check_args_refuses_other_integers(value):
     with pytest.raises(PermissionError, match="whole number"):
         guards.check_args("stop_vm", {"vmid": value}, {"properties": {"vmid": {"type": "integer"}}})
+
+
+def test_check_args_needs_required_arguments():
+    schema = {"properties": {"node": {"type": "string"}}, "required": ["node"]}
+    # A missing node built /nodes//lxc, which Proxmox answered with the node index.
+    with pytest.raises(ValueError, match="list_containers needs node"):
+        guards.check_args("list_containers", {}, schema)
+    with pytest.raises(ValueError, match="needs node"):
+        guards.check_args("list_containers", {"node": ""}, schema)
+    guards.check_args("list_containers", {"node": "pve01"}, schema)
