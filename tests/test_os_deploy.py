@@ -112,7 +112,7 @@ def test_pdm_seed_installs_datacenter_manager():
     extra = os_deploy.pdm_extra("pdm2", "Root-pw1")
     data, _ = user_data(os_deploy.cloud_init_seed("pdm2", "debian", "Pw-1x", [], {"version": 2}, extra))
     assert "qemu-guest-agent" in data["packages"] and "curl" in data["packages"]
-    assert data["write_files"][0]["path"] == "/etc/apt/sources.list.d/pdm.sources"
+    assert data["write_files"][0]["path"] == "/root/pdm.sources"  # moved into place after the key
     assert "pdm-no-subscription" in data["write_files"][0]["content"]
     assert data["chpasswd"]["users"] == [{"name": "root", "password": "Root-pw1", "type": "text"}]
     script = data["runcmd"][-1][-1]
@@ -141,8 +141,12 @@ def test_bad_ip_is_refused_before_anything_is_created():
 
 
 class FakeProxmox:
-    def __init__(self, isos=(), imports=(), vms=(), agent=True):
+    def __init__(self, isos=(), imports=(), vms=(), agent=True, bridges=("vmbr0",), fail_start=False,
+                 exitstatus="OK"):
         self.calls = []
+        self.bridges = list(bridges)
+        self.fail_start = fail_start
+        self.exitstatus = exitstatus
         self.isos = list(isos)
         self.imports = list(imports)
         self.vms = list(vms)
@@ -155,6 +159,8 @@ class FakeProxmox:
             return {"data": self.vms}
         if path == "/cluster/nextid":
             return {"data": "120"}
+        if path.endswith("/network"):
+            return {"data": [{"iface": b, "type": "bridge"} for b in self.bridges]}
         if path.endswith("/storage"):
             return {"data": [{"storage": "local", "content": "iso,import,vztmpl"}]}
         if path.endswith("/content"):
@@ -168,7 +174,7 @@ class FakeProxmox:
         if path.endswith("/agent/exec-status"):
             return {"data": {"exited": 1, "exitcode": 0}}
         if "/tasks/" in path:
-            return {"data": {"status": "stopped", "exitstatus": "OK"}}
+            return {"data": {"status": "stopped", "exitstatus": self.exitstatus}}
         return {"data": {}}
 
     async def post(self, path, data=None):
@@ -179,6 +185,8 @@ class FakeProxmox:
             return {"data": {}}
         if path.endswith("/agent/exec"):
             return {"data": {"pid": 42}}
+        if path.endswith("/status/start") and self.fail_start:
+            raise RuntimeError("bridge 'vmbr9' does not exist")
         return {"data": UPID}
 
     async def put(self, path, data=None):
@@ -234,6 +242,55 @@ async def test_ubuntu_end_to_end(upstream):
     # The seed ISO holds the password: detached and deleted once the guest is up.
     assert pve.find("PUT", "/qemu/120/config")[0][2] == {"delete": "ide2"}
     assert pve.find("DELETE", f"local%3Aiso%2F{seed_name}")
+    # netplan only renames a NIC when it appears, so the seed matches the MAC set on net0.
+    _, files = user_data(pve.uploads[seed_name])
+    eth = json.loads(files["network-config"])["ethernets"]["eth0"]
+    mac = config["net0"].split(",")[0].removeprefix("virtio=")
+    assert mac.startswith("BC:24:11:") and eth["match"] == {"macaddress": mac.lower()} and eth["dhcp4"]
+    assert config["net0"].endswith(",bridge=vmbr0")
+
+
+async def test_a_missing_bridge_is_refused_before_anything_is_created(upstream):
+    pve = FakeProxmox(bridges=["vmbr1", "vmbr2"])
+    with pytest.raises(ValueError, match="vmbr9 doesn't exist.*vmbr1, vmbr2"):
+        await os_deploy.handle("deploy_ubuntu_vm", {"node": "pve01", "bridge": "vmbr9"}, pve)
+    with pytest.raises(ValueError, match="no vmbr0; pass bridge"):
+        await os_deploy.handle("deploy_ubuntu_vm", {"node": "pve01"}, pve)
+    assert not [c for c in pve.calls if c[0] != "GET"]
+
+
+async def test_the_only_bridge_is_used_when_there_is_no_vmbr0(upstream):
+    pve = FakeProxmox(bridges=["vmbr1"])
+    await os_deploy.handle("deploy_ubuntu_vm", {"node": "pve01"}, pve)
+    assert pve.find("POST", "/nodes/pve01/qemu")[0][2]["net0"].endswith(",bridge=vmbr1")
+
+
+async def test_a_failed_deploy_removes_the_vm_and_the_seed(upstream):
+    pve = FakeProxmox(fail_start=True)
+    with pytest.raises(RuntimeError, match="does not exist"):
+        await os_deploy.handle("deploy_ubuntu_vm", {"node": "pve01"}, pve)
+    seed_name = next(iter(pve.uploads))
+    assert pve.find("DELETE", "/nodes/pve01/qemu/120")[0][2] == {"purge": 1, "destroy-unreferenced-disks": 1}
+    assert pve.find("DELETE", f"local%3Aiso%2F{seed_name}")  # it holds the password
+
+
+async def test_windows11_failure_cleans_up_too(upstream):
+    pve = FakeProxmox(isos=["local:iso/Win11_25H2_English_x64.iso", "local:iso/virtio-win-0.1.285.iso"],
+                      fail_start=True)
+    with pytest.raises(RuntimeError):
+        await os_deploy.handle("deploy_windows11_vm", {"node": "pve01"}, pve)
+    seed_name = next(iter(pve.uploads))
+    assert pve.find("DELETE", "/nodes/pve01/qemu/120") and pve.find("DELETE", f"local%3Aiso%2F{seed_name}")
+
+
+async def test_a_task_that_finished_with_warnings_counts_as_done(upstream):
+    # An overcommitted LVM thin pool makes qmcreate end "WARNINGS: 1"; the VM is there.
+    pve = FakeProxmox(exitstatus="WARNINGS: 1")
+    out = await os_deploy.handle("deploy_ubuntu_vm", {"node": "pve01"}, pve)
+    assert out["status"] == "ready"
+    with pytest.raises(RuntimeError, match="failed: command 'qm' failed"):
+        await os_deploy.handle("deploy_ubuntu_vm", {"node": "pve01", "name": "u2"},
+                               FakeProxmox(exitstatus="command 'qm' failed"))
 
 
 async def test_cached_image_is_reused(upstream):
@@ -260,6 +317,19 @@ async def test_pdm_reports_url_and_root_login(upstream):
     assert out["web_login"]["user"] == "root@pam" and len(out["web_login"]["password"]) == 20
     commands = [c[2]["command"] for c in pve.find("POST", "/agent/exec")]
     assert ["cloud-init", "status", "--wait"] in commands
+
+
+def test_pdm_install_script_survives_grub_and_the_enterprise_repo():
+    extra = os_deploy.pdm_extra("pdm", "pw")
+    script = extra["runcmd"][0][2]
+    # The repository goes in only once its key is there, or every apt-get update fails.
+    assert extra["write_files"][0]["path"] == os_deploy.PDM_REPO_STAGED
+    assert script.index("proxmox-archive-keyring.gpg") < script.index("mv /root/pdm.sources")
+    assert script.index("mv /root/pdm.sources") < script.index("apt-get update")
+    # The Proxmox kernel brings grub-pc, which fails to configure without a disk chosen.
+    assert f"grub-pc/install_devices multiselect {os_deploy.GRUB_DISK}" in script
+    # The enterprise repository goes whether or not the install succeeded.
+    assert "rc=$?; rm -f /etc/apt/sources.list.d/pdm-enterprise.sources; exit $rc" in script
 
 
 async def test_kali_repacks_the_official_image(upstream, monkeypatch):

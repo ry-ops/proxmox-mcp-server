@@ -58,6 +58,14 @@ async def test_wait_reports_failure_with_log_tail():
     assert result["log_tail"][-1].startswith("TASK ERROR")
 
 
+async def test_wait_counts_warnings_as_done_and_shows_them():
+    log = ["WARNING: Sum of all thin volume sizes exceeds the size of thin pool pve/data"]
+    fake = FakeProxmox([{"status": "stopped", "exitstatus": "WARNINGS: 1"}], log)
+    result = await tasks.wait(fake, UPID, timeout=5, poll=0.01)
+    assert result["ok"] is True and result["exitstatus"] == "WARNINGS: 1"
+    assert result["log_tail"] == log
+
+
 async def test_wait_returns_running_on_timeout():
     fake = FakeProxmox([{"status": "running"}])
     result = await tasks.wait(fake, UPID, timeout=0.05, poll=0.01)

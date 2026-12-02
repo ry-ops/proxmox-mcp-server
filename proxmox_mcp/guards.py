@@ -110,6 +110,11 @@ def check_args(name: str, args: dict[str, Any], schema: dict[str, Any] | None) -
     "999/../100" reached guest 100 while the protected-guest check saw no guest at all.
     """
     props = (schema or {}).get("properties", {})
+    missing = [k for k in (schema or {}).get("required", []) if args.get(k) in (None, "")]
+    if missing:
+        # Without this, a missing node built a path such as /nodes//lxc, and Proxmox answered
+        # with something else (the node index) instead of an error.
+        raise ValueError(f"{name} needs {', '.join(missing)}")
     for key, value in args.items():
         if props.get(key, {}).get("type") != "integer" or value is None:
             continue

@@ -29,6 +29,12 @@ def is_upid(value: Any) -> bool:
     return isinstance(value, str) and value.startswith("UPID:")
 
 
+def succeeded(exitstatus: Any) -> bool:
+    """A stopped task's exitstatus: "OK", or "WARNINGS: n" for one that finished but logged
+    warnings (an LVM thin pool overcommitted, say). Anything else is the error."""
+    return exitstatus == "OK" or str(exitstatus or "").startswith("WARNINGS")
+
+
 async def wait(
     client: Any,
     upid: str,
@@ -41,7 +47,8 @@ async def wait(
 
     Never raises for a slow or failed task: it reports the outcome, so the caller can decide.
     The result has `upid`, `node`, `status` ("stopped" or "running"), `exitstatus` and
-    `ok` (true only for exitstatus "OK"). A failed task also carries the end of its log.
+    `ok` (true for exitstatus "OK", and for "WARNINGS: n", a task that finished but logged
+    warnings). A task that failed or warned also carries the end of its log.
 
     task_path and node are for tasks outside a Proxmox VE node's /nodes/{node}/tasks, such
     as Datacenter Manager's /pve/remotes/{remote}/tasks/{upid}.
@@ -61,7 +68,7 @@ async def wait(
                 "node": node,
                 "status": "stopped",
                 "exitstatus": exitstatus,
-                "ok": exitstatus == "OK",
+                "ok": succeeded(exitstatus),
             }
             if exitstatus != "OK":
                 log = (await client.get(f"{path}/log", {"start": 0, "limit": 5000})).get("data") or []
