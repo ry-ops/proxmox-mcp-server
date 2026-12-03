@@ -1,6 +1,6 @@
 """Rebuild the generated README animations: python3 docs/gen/build.py (from the repo root).
 
-hero, chat, how-it-works and tools are hand-written SVG; these nine are generated so their
+hero, chat and how-it-works are hand-written SVG; these ten are generated so their
 timings stay consistent. Edit the matching script, rebuild, and check the result in a browser.
 """
 
@@ -20,6 +20,7 @@ for script, out in [
     ("guardrails.py", "guardrails.svg"),
     ("a2a.py", "a2a.svg"),
     ("recipes.py", "recipes.svg"),
+    ("tools.py", "tools.svg"),
 ]:
     sys.argv = [script, str(HERE.parent / out)]
     runpy.run_path(str(HERE / script), run_name="__main__")
