@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [2.18.3] - 2026-12-03
+
+### Changed
+- The notification matcher `expression` description has a working example. Proxmox's API docs
+  only say "inline JSON"; the format (`all-of`, `any-of`, `one-of`, `not`, `constant`, `match`,
+  with `{"type": "severity", "severities": [...]}`) was worked out on Proxmox VE 9.3.1.
+
+### Verified
+- On Proxmox VE 9.3.1: `sync-time-on-resume`, `allow-identity-mismatch`, matcher `expression` and
+  `get_node_apt_history` (which 9.2.24 lacked).
+
 ## [2.18.2] - 2026-12-02
 
 ### Fixed
@@ -495,6 +506,7 @@ released on its own.
 
 Initial release.
 
+[2.18.3]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.2...v2.18.3
 [2.18.2]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.1...v2.18.2
 [2.18.1]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.0...v2.18.1
 [2.18.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.17.0...v2.18.0

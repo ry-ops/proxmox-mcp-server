@@ -236,7 +236,8 @@ TOOLS = [
                 "mode": OPT_STR("Match mode: all or any"),
                 "expression": OPT_STR(
                     "Match expression as inline JSON. Replaces match-field, match-calendar, match-severity, "
-                    "invert-match and mode, which can all be written as sub-expressions. Proxmox VE 9.3 or later"
+                    "invert-match and mode, which can all be written as sub-expressions. "
+                    "Proxmox VE 9.3 or later. Top-level keys: all-of, any-of, one-of, not, constant, match; e.g. {\"all-of\":[{\"match\":{\"type\":\"severity\",\"severities\":[\"error\",\"warning\"]}}]}"
                 ),
             },
             "required": ["name"],
@@ -254,7 +255,8 @@ TOOLS = [
                 "match-severity": OPT_STR("Severity match"),
                 "expression": OPT_STR(
                     "Match expression as inline JSON. Replaces match-field, match-calendar, match-severity, "
-                    "invert-match and mode, which can all be written as sub-expressions. Proxmox VE 9.3 or later"
+                    "invert-match and mode, which can all be written as sub-expressions. "
+                    "Proxmox VE 9.3 or later. Top-level keys: all-of, any-of, one-of, not, constant, match; e.g. {\"all-of\":[{\"match\":{\"type\":\"severity\",\"severities\":[\"error\",\"warning\"]}}]}"
                 ),
                 "disable": OPT_BOOL("Disable"),
                 "delete": OPT_STR("Keys to delete"),
