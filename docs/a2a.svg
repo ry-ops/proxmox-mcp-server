@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d">
+  <title id="t">Agent-to-agent (A2A): agent-card.json</title>
+  <desc id="d">A slide deck about the A2A agent card: 1. An identity for other agents; 2. Tools by skill category; 3. Each tool, fully described; 4. It can&#x27;t fall out of date; 5. Discover, call, orchestrate.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #e6ebf5; }
+    .muted { fill: #8b96ad; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @keyframes a1 { 0% { width: 0; } 100% { width: 872px; } } .a1 { animation: a1 22.5s linear infinite; }
+    @keyframes a2 { 0% { opacity: 0; transform: translateX(24px); } 1.78%,18.00% { opacity: 1; transform: translateX(0); } 19.78%,100% { opacity: 0; transform: translateX(-24px); } } .a2 { animation: a2 22.5s infinite; }
+    @keyframes a3 { 0%,1.33% { opacity: 0; transform: translateY(6px); } 2.67%,17.78% { opacity: 1; transform: translateY(0); } 19.11%,100% { opacity: 0; transform: translateY(0); } } .a3 { animation: a3 22.5s infinite; }
+    @keyframes a4 { 0%,2.67% { opacity: 0; transform: translateY(6px); } 4.00%,17.78% { opacity: 1; transform: translateY(0); } 19.11%,100% { opacity: 0; transform: translateY(0); } } .a4 { animation: a4 22.5s infinite; }
+    @keyframes a5 { 0%,4.00% { opacity: 0; transform: translateY(6px); } 5.33%,17.78% { opacity: 1; transform: translateY(0); } 19.11%,100% { opacity: 0; transform: translateY(0); } } .a5 { animation: a5 22.5s infinite; }
+    @keyframes a6 { 0%,5.33% { opacity: 0; transform: translateY(6px); } 6.67%,17.78% { opacity: 1; transform: translateY(0); } 19.11%,100% { opacity: 0; transform: translateY(0); } } .a6 { animation: a6 22.5s infinite; }
+    @keyframes a7 { 0%,6.67% { opacity: 0; transform: translateY(6px); } 8.00%,17.78% { opacity: 1; transform: translateY(0); } 19.11%,100% { opacity: 0; transform: translateY(0); } } .a7 { animation: a7 22.5s infinite; }
+    @keyframes a8 { 0%,8.00% { opacity: 0; transform: translateY(6px); } 9.33%,17.78% { opacity: 1; transform: translateY(0); } 19.11%,100% { opacity: 0; transform: translateY(0); } } .a8 { animation: a8 22.5s infinite; }
+    @keyframes a9 { 0%,18.67% { opacity: 0; transform: translateX(24px); } 20.44%,38.00% { opacity: 1; transform: translateX(0); } 39.78%,100% { opacity: 0; transform: translateX(-24px); } } .a9 { animation: a9 22.5s infinite; }
+    @keyframes a10 { 0%,20.89% { opacity: 0; transform: translateY(6px); } 22.22%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a10 { animation: a10 22.5s infinite; }
+    @keyframes a11 { 0%,21.33% { width: 0px; } 24.00%,100% { width: 37px; } } .a11 { animation: a11 22.5s infinite; }
+    @keyframes a12 { 0%,21.42% { opacity: 0; transform: translateY(6px); } 22.76%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a12 { animation: a12 22.5s infinite; }
+    @keyframes a13 { 0%,21.87% { width: 0px; } 24.53%,100% { width: 34px; } } .a13 { animation: a13 22.5s infinite; }
+    @keyframes a14 { 0%,21.96% { opacity: 0; transform: translateY(6px); } 23.29%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a14 { animation: a14 22.5s infinite; }
+    @keyframes a15 { 0%,22.40% { width: 0px; } 25.07%,100% { width: 21px; } } .a15 { animation: a15 22.5s infinite; }
+    @keyframes a16 { 0%,22.49% { opacity: 0; transform: translateY(6px); } 23.82%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a16 { animation: a16 22.5s infinite; }
+    @keyframes a17 { 0%,22.93% { width: 0px; } 25.60%,100% { width: 10px; } } .a17 { animation: a17 22.5s infinite; }
+    @keyframes a18 { 0%,23.02% { opacity: 0; transform: translateY(6px); } 24.36%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a18 { animation: a18 22.5s infinite; }
+    @keyframes a19 { 0%,23.47% { width: 0px; } 26.13%,100% { width: 38px; } } .a19 { animation: a19 22.5s infinite; }
+    @keyframes a20 { 0%,23.56% { opacity: 0; transform: translateY(6px); } 24.89%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a20 { animation: a20 22.5s infinite; }
+    @keyframes a21 { 0%,24.00% { width: 0px; } 26.67%,100% { width: 24px; } } .a21 { animation: a21 22.5s infinite; }
+    @keyframes a22 { 0%,24.09% { opacity: 0; transform: translateY(6px); } 25.42%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a22 { animation: a22 22.5s infinite; }
+    @keyframes a23 { 0%,24.53% { width: 0px; } 27.20%,100% { width: 23px; } } .a23 { animation: a23 22.5s infinite; }
+    @keyframes a24 { 0%,24.62% { opacity: 0; transform: translateY(6px); } 25.96%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a24 { animation: a24 22.5s infinite; }
+    @keyframes a25 { 0%,25.07% { width: 0px; } 27.73%,100% { width: 13px; } } .a25 { animation: a25 22.5s infinite; }
+    @keyframes a26 { 0%,25.16% { opacity: 0; transform: translateY(6px); } 26.49%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a26 { animation: a26 22.5s infinite; }
+    @keyframes a27 { 0%,25.60% { width: 0px; } 28.27%,100% { width: 24px; } } .a27 { animation: a27 22.5s infinite; }
+    @keyframes a28 { 0%,25.69% { opacity: 0; transform: translateY(6px); } 27.02%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a28 { animation: a28 22.5s infinite; }
+    @keyframes a29 { 0%,26.13% { width: 0px; } 28.80%,100% { width: 13px; } } .a29 { animation: a29 22.5s infinite; }
+    @keyframes a30 { 0%,26.22% { opacity: 0; transform: translateY(6px); } 27.56%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a30 { animation: a30 22.5s infinite; }
+    @keyframes a31 { 0%,26.67% { width: 0px; } 29.33%,100% { width: 12px; } } .a31 { animation: a31 22.5s infinite; }
+    @keyframes a32 { 0%,26.76% { opacity: 0; transform: translateY(6px); } 28.09%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a32 { animation: a32 22.5s infinite; }
+    @keyframes a33 { 0%,27.20% { width: 0px; } 29.87%,100% { width: 17px; } } .a33 { animation: a33 22.5s infinite; }
+    @keyframes a34 { 0%,27.29% { opacity: 0; transform: translateY(6px); } 28.62%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a34 { animation: a34 22.5s infinite; }
+    @keyframes a35 { 0%,27.73% { width: 0px; } 30.40%,100% { width: 4px; } } .a35 { animation: a35 22.5s infinite; }
+    @keyframes a36 { 0%,27.82% { opacity: 0; transform: translateY(6px); } 29.16%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a36 { animation: a36 22.5s infinite; }
+    @keyframes a37 { 0%,28.27% { width: 0px; } 30.93%,100% { width: 5px; } } .a37 { animation: a37 22.5s infinite; }
+    @keyframes a38 { 0%,28.36% { opacity: 0; transform: translateY(6px); } 29.69%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a38 { animation: a38 22.5s infinite; }
+    @keyframes a39 { 0%,28.80% { width: 0px; } 31.47%,100% { width: 66px; } } .a39 { animation: a39 22.5s infinite; }
+    @keyframes a40 { 0%,38.67% { opacity: 0; transform: translateX(24px); } 40.44%,58.00% { opacity: 1; transform: translateX(0); } 59.78%,100% { opacity: 0; transform: translateX(-24px); } } .a40 { animation: a40 22.5s infinite; }
+    @keyframes a41 { 0%,40.89% { opacity: 0; transform: translateY(6px); } 42.22%,57.78% { opacity: 1; transform: translateY(0); } 59.11%,100% { opacity: 0; transform: translateY(0); } } .a41 { animation: a41 22.5s infinite; }
+    @keyframes a42 { 0%,42.22% { opacity: 0; transform: translateY(6px); } 43.56%,57.78% { opacity: 1; transform: translateY(0); } 59.11%,100% { opacity: 0; transform: translateY(0); } } .a42 { animation: a42 22.5s infinite; }
+    @keyframes a43 { 0%,43.56% { opacity: 0; transform: translateY(6px); } 44.89%,57.78% { opacity: 1; transform: translateY(0); } 59.11%,100% { opacity: 0; transform: translateY(0); } } .a43 { animation: a43 22.5s infinite; }
+    @keyframes a44 { 0%,44.89% { opacity: 0; transform: translateY(6px); } 46.22%,57.78% { opacity: 1; transform: translateY(0); } 59.11%,100% { opacity: 0; transform: translateY(0); } } .a44 { animation: a44 22.5s infinite; }
+    @keyframes a45 { 0%,46.22% { opacity: 0; transform: translateY(6px); } 47.56%,57.78% { opacity: 1; transform: translateY(0); } 59.11%,100% { opacity: 0; transform: translateY(0); } } .a45 { animation: a45 22.5s infinite; }
+    @keyframes a46 { 0%,47.56% { opacity: 0; transform: translateY(6px); } 48.89%,57.78% { opacity: 1; transform: translateY(0); } 59.11%,100% { opacity: 0; transform: translateY(0); } } .a46 { animation: a46 22.5s infinite; }
+    @keyframes a47 { 0%,48.89% { opacity: 0; transform: translateY(6px); } 50.22%,57.78% { opacity: 1; transform: translateY(0); } 59.11%,100% { opacity: 0; transform: translateY(0); } } .a47 { animation: a47 22.5s infinite; }
+    @keyframes a48 { 0%,58.67% { opacity: 0; transform: translateX(24px); } 60.44%,78.00% { opacity: 1; transform: translateX(0); } 79.78%,100% { opacity: 0; transform: translateX(-24px); } } .a48 { animation: a48 22.5s infinite; }
+    @keyframes a49 { 0%,60.89% { opacity: 0; transform: translateY(6px); } 62.22%,77.78% { opacity: 1; transform: translateY(0); } 79.11%,100% { opacity: 0; transform: translateY(0); } } .a49 { animation: a49 22.5s infinite; }
+    @keyframes a50 { 0%,62.22% { opacity: 0; transform: translateY(6px); } 63.56%,77.78% { opacity: 1; transform: translateY(0); } 79.11%,100% { opacity: 0; transform: translateY(0); } } .a50 { animation: a50 22.5s infinite; }
+    @keyframes a51 { 0%,63.56% { opacity: 0; transform: translateY(6px); } 64.89%,77.78% { opacity: 1; transform: translateY(0); } 79.11%,100% { opacity: 0; transform: translateY(0); } } .a51 { animation: a51 22.5s infinite; }
+    @keyframes a52 { 0%,63.56% { opacity: 0; transform: translateY(6px); } 64.89%,77.78% { opacity: 1; transform: translateY(0); } 79.11%,100% { opacity: 0; transform: translateY(0); } } .a52 { animation: a52 22.5s infinite; }
+    @keyframes a53 { 0%,64.89% { opacity: 0; transform: translateY(6px); } 66.22%,77.78% { opacity: 1; transform: translateY(0); } 79.11%,100% { opacity: 0; transform: translateY(0); } } .a53 { animation: a53 22.5s infinite; }
+    @keyframes a54 { 0%,66.22% { opacity: 0; transform: translateY(6px); } 67.56%,77.78% { opacity: 1; transform: translateY(0); } 79.11%,100% { opacity: 0; transform: translateY(0); } } .a54 { animation: a54 22.5s infinite; }
+    @keyframes a55 { 0%,69.78% { opacity: 0; transform: translateY(6px); } 71.11%,77.78% { opacity: 1; transform: translateY(0); } 79.11%,100% { opacity: 0; transform: translateY(0); } } .a55 { animation: a55 22.5s infinite; }
+    @keyframes a56 { 0%,78.67% { opacity: 0; transform: translateX(24px); } 80.44%,98.00% { opacity: 1; transform: translateX(0); } 99.78%,100% { opacity: 0; transform: translateX(-24px); } } .a56 { animation: a56 22.5s infinite; }
+    @keyframes a57 { 0%,81.33% { opacity: 0; transform: translateY(6px); } 82.67%,97.78% { opacity: 1; transform: translateY(0); } 99.11%,100% { opacity: 0; transform: translateY(0); } } .a57 { animation: a57 22.5s infinite; }
+    @keyframes a58 { 0%,84.00% { transform: translate(0,0); opacity: 0; } 84.44% { opacity: 1; } 85.78% { transform: translate(0px,24px); opacity: 1; } 87.11%,100% { transform: translate(0px,24px); opacity: 0; } } .a58 { animation: a58 22.5s infinite; }
+    @keyframes a59 { 0%,84.44% { opacity: 0; transform: translateY(6px); } 85.78%,97.78% { opacity: 1; transform: translateY(0); } 99.11%,100% { opacity: 0; transform: translateY(0); } } .a59 { animation: a59 22.5s infinite; }
+    @keyframes a60 { 0%,87.11% { transform: translate(0,0); opacity: 0; } 87.56% { opacity: 1; } 88.89% { transform: translate(0px,24px); opacity: 1; } 90.22%,100% { transform: translate(0px,24px); opacity: 0; } } .a60 { animation: a60 22.5s infinite; }
+    @keyframes a61 { 0%,87.56% { opacity: 0; transform: translateY(6px); } 88.89%,97.78% { opacity: 1; transform: translateY(0); } 99.11%,100% { opacity: 0; transform: translateY(0); } } .a61 { animation: a61 22.5s infinite; }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <rect width="960" height="440" rx="20" fill="#0f1420"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc84"/></marker><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
+  <line x1="48" y1="66" x2="920" y2="66" stroke="#2c3750"/>
+  <text x="48" y="50" font-size="13" font-weight="800" letter-spacing=".14em" fill="url(#hl)" style="fill:url(#hl)">AGENT-TO-AGENT</text><text x="218" y="50" font-size="13" class="muted">proxmox-mcp-server</text>
+  <rect x="496" y="92" width="424" height="286" rx="16" fill="#161d2b" stroke="#2c3750"/>
+  <circle cx="444.0" cy="412" r="3.5" fill="#2c3750"/>
+  <circle cx="462.0" cy="412" r="3.5" fill="#2c3750"/>
+  <circle cx="480.0" cy="412" r="3.5" fill="#2c3750"/>
+  <circle cx="498.0" cy="412" r="3.5" fill="#2c3750"/>
+  <circle cx="516.0" cy="412" r="3.5" fill="#2c3750"/>
+  <rect x="44" y="434" width="872" height="3" rx="1.5" fill="#1d2536"/>
+  <rect class="a1" x="44" y="434" width="0" height="3" rx="1.5" fill="url(#hl)"/>
+  <g class="a2" opacity="1">
+    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">01 / 5</text>
+    <rect x="48" y="98" width="100" height="26" rx="13" fill="#b58cff" fill-opacity=".15" stroke="#b58cff" stroke-opacity=".7"/>
+    <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">THE CARD</text>
+    <text x="48" y="168" font-size="30" font-weight="800">An identity for other</text>
+    <text x="48" y="204" font-size="30" font-weight="800">agents</text>
+    <text x="48" y="244" font-size="15.5" class="muted">agent-card.json is this server&#x27;s identity and</text>
+    <text x="48" y="267" font-size="15.5" class="muted">capability manifest. It lists all 371 Proxmox VE</text>
+    <text x="48" y="290" font-size="15.5" class="muted">tools in 14 skill categories, plus the 89</text>
+    <text x="48" y="313" font-size="15.5" class="muted">Datacenter Manager tools, with authentication</text>
+    <text x="48" y="336" font-size="15.5" class="muted">requirements and MCP protocol details.</text>
+    <circle cx="444.0" cy="412" r="5" fill="#b58cff"/>
+    <rect x="516" y="112" width="384" height="246" rx="12" fill="#0b0f18" stroke="#b58cff" stroke-width="1.5"/>
+    <text x="532" y="140" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">agent-card.json</text>
+    <g class="a3"><text x="532" y="176" font-size="12" class="mono" style="fill:#8b96ad">&quot;name&quot;:</text><text x="676" y="176" font-size="12" class="mono" style="fill:#e6ebf5">&quot;proxmox-mcp-server&quot;</text></g>
+    <g class="a4"><text x="532" y="206" font-size="12" class="mono" style="fill:#8b96ad">&quot;version&quot;:</text><text x="676" y="206" font-size="12" class="mono" style="fill:#e6ebf5">&quot;2.18.3&quot;</text></g>
+    <g class="a5"><text x="532" y="236" font-size="12" class="mono" style="fill:#8b96ad">&quot;protocol&quot;:</text><text x="676" y="236" font-size="12" class="mono" style="fill:#e6ebf5">{&quot;type&quot;: &quot;MCP&quot;, …}</text></g>
+    <g class="a6"><text x="532" y="266" font-size="12" class="mono" style="fill:#8b96ad">&quot;authentication&quot;:</text><text x="676" y="266" font-size="12" class="mono" style="fill:#e6ebf5">[&quot;api_token&quot;, &quot;password&quot;]</text></g>
+    <g class="a7"><text x="532" y="296" font-size="12" class="mono" style="fill:#8b96ad">&quot;skills&quot;:</text><text x="676" y="296" font-size="12" class="mono" style="fill:#d9c6ff">[… 15 categories]</text></g>
+    <g class="a8"><text x="532" y="326" font-size="12" class="mono" style="fill:#8b96ad">&quot;capabilities&quot;:</text><text x="676" y="326" font-size="12" class="mono" style="fill:#d9c6ff">460 tools</text></g>
+  </g>
+  <g class="a9" opacity="0">
+    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">02 / 5</text>
+    <rect x="48" y="98" width="81" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
+    <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">SKILLS</text>
+    <text x="48" y="168" font-size="30" font-weight="800">Tools by skill</text>
+    <text x="48" y="204" font-size="30" font-weight="800">category</text>
+    <text x="48" y="244" font-size="15.5" class="muted">14 Proxmox VE categories, from nodes and VMs to</text>
+    <text x="48" y="267" font-size="15.5" class="muted">SDN and appliances, plus datacenter_manager for</text>
+    <text x="48" y="290" font-size="15.5" class="muted">the Datacenter Manager tools.</text>
+    <circle cx="462.0" cy="412" r="5" fill="#3ec7ff"/>
+    <g class="a10"><text x="516" y="129" font-size="11" class="mono" style="fill:#e6ebf5">node</text><text x="696" y="129" font-size="11" text-anchor="end" style="fill:#8b96ad">50</text></g>
+    <rect class="a11" x="516" y="134" width="37" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a12"><text x="516" y="161" font-size="11" class="mono" style="fill:#e6ebf5">virtual_machine</text><text x="696" y="161" font-size="11" text-anchor="end" style="fill:#8b96ad">46</text></g>
+    <rect class="a13" x="516" y="166" width="34" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a14"><text x="516" y="193" font-size="11" class="mono" style="fill:#e6ebf5">container</text><text x="696" y="193" font-size="11" text-anchor="end" style="fill:#8b96ad">28</text></g>
+    <rect class="a15" x="516" y="198" width="21" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a16"><text x="516" y="225" font-size="11" class="mono" style="fill:#e6ebf5">storage</text><text x="696" y="225" font-size="11" text-anchor="end" style="fill:#8b96ad">14</text></g>
+    <rect class="a17" x="516" y="230" width="10" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a18"><text x="516" y="257" font-size="11" class="mono" style="fill:#e6ebf5">cluster</text><text x="696" y="257" font-size="11" text-anchor="end" style="fill:#8b96ad">51</text></g>
+    <rect class="a19" x="516" y="262" width="38" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a20"><text x="516" y="289" font-size="11" class="mono" style="fill:#e6ebf5">access_control</text><text x="696" y="289" font-size="11" text-anchor="end" style="fill:#8b96ad">33</text></g>
+    <rect class="a21" x="516" y="294" width="24" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a22"><text x="516" y="321" font-size="11" class="mono" style="fill:#e6ebf5">firewall</text><text x="696" y="321" font-size="11" text-anchor="end" style="fill:#8b96ad">31</text></g>
+    <rect class="a23" x="516" y="326" width="23" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a24"><text x="516" y="353" font-size="11" class="mono" style="fill:#e6ebf5">disk</text><text x="696" y="353" font-size="11" text-anchor="end" style="fill:#8b96ad">17</text></g>
+    <rect class="a25" x="516" y="358" width="13" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a26"><text x="716" y="129" font-size="11" class="mono" style="fill:#e6ebf5">ceph</text><text x="896" y="129" font-size="11" text-anchor="end" style="fill:#8b96ad">33</text></g>
+    <rect class="a27" x="716" y="134" width="24" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a28"><text x="716" y="161" font-size="11" class="mono" style="fill:#e6ebf5">certificate</text><text x="896" y="161" font-size="11" text-anchor="end" style="fill:#8b96ad">17</text></g>
+    <rect class="a29" x="716" y="166" width="13" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a30"><text x="716" y="193" font-size="11" class="mono" style="fill:#e6ebf5">sdn</text><text x="896" y="193" font-size="11" text-anchor="end" style="fill:#8b96ad">16</text></g>
+    <rect class="a31" x="716" y="198" width="12" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a32"><text x="716" y="225" font-size="11" class="mono" style="fill:#e6ebf5">notification</text><text x="896" y="225" font-size="11" text-anchor="end" style="fill:#8b96ad">23</text></g>
+    <rect class="a33" x="716" y="230" width="17" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a34"><text x="716" y="257" font-size="11" class="mono" style="fill:#e6ebf5">pool</text><text x="896" y="257" font-size="11" text-anchor="end" style="fill:#8b96ad">5</text></g>
+    <rect class="a35" x="716" y="262" width="4" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a36"><text x="716" y="289" font-size="11" class="mono" style="fill:#e6ebf5">appliances</text><text x="896" y="289" font-size="11" text-anchor="end" style="fill:#8b96ad">7</text></g>
+    <rect class="a37" x="716" y="294" width="5" height="5" rx="2.5" fill="#3ec7ff"/>
+    <g class="a38"><text x="716" y="321" font-size="11" class="mono" style="fill:#e6ebf5">datacenter_manager</text><text x="896" y="321" font-size="11" text-anchor="end" style="fill:#8b96ad">89</text></g>
+    <rect class="a39" x="716" y="326" width="66" height="5" rx="2.5" fill="#b58cff"/>
+  </g>
+  <g class="a40" opacity="0">
+    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">03 / 5</text>
+    <rect x="48" y="98" width="118" height="26" rx="13" fill="#3ddc84" fill-opacity=".15" stroke="#3ddc84" stroke-opacity=".7"/>
+    <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#9ff0c4">EVERY TOOL</text>
+    <text x="48" y="168" font-size="30" font-weight="800">Each tool, fully</text>
+    <text x="48" y="204" font-size="30" font-weight="800">described</text>
+    <text x="48" y="244" font-size="15.5" class="muted">Every capability has its name, description and</text>
+    <text x="48" y="267" font-size="15.5" class="muted">inputs, and read_only and destructive flags, so an</text>
+    <text x="48" y="290" font-size="15.5" class="muted">agent can plan safely before it calls anything.</text>
+    <circle cx="480.0" cy="412" r="5" fill="#3ddc84"/>
+    <rect x="516" y="112" width="384" height="246" rx="12" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/>
+    <g class="a41"><text x="534" y="148" font-size="12" class="mono" style="fill:#8b96ad">{</text></g>
+    <g class="a42"><text x="534" y="176" font-size="12" class="mono" style="fill:#e6ebf5" xml:space="preserve">  &quot;name&quot;: &quot;clone_vm&quot;,</text></g>
+    <g class="a43"><text x="534" y="204" font-size="12" class="mono" style="fill:#8b96ad" xml:space="preserve">  &quot;description&quot;: &quot;Clone a VM …&quot;,</text></g>
+    <g class="a44"><text x="534" y="232" font-size="12" class="mono" style="fill:#a8e4ff" xml:space="preserve">  &quot;inputs&quot;: [&quot;node&quot;, &quot;vmid&quot;, …],</text></g>
+    <g class="a45"><text x="534" y="260" font-size="12" class="mono" style="fill:#9ff0c4" xml:space="preserve">  &quot;read_only&quot;: false,</text></g>
+    <g class="a46"><text x="534" y="288" font-size="12" class="mono" style="fill:#ffd48a" xml:space="preserve">  &quot;destructive&quot;: false</text></g>
+    <g class="a47"><text x="534" y="316" font-size="12" class="mono" style="fill:#8b96ad">}</text></g>
+  </g>
+  <g class="a48" opacity="0">
+    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">04 / 5</text>
+    <rect x="48" y="98" width="100" height="26" rx="13" fill="#ffb02e" fill-opacity=".15" stroke="#ffb02e" stroke-opacity=".7"/>
+    <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffd48a">NO DRIFT</text>
+    <text x="48" y="168" font-size="30" font-weight="800">It can&#x27;t fall out of</text>
+    <text x="48" y="204" font-size="30" font-weight="800">date</text>
+    <text x="48" y="244" font-size="15.5" class="muted">A test fails if the card drifts from the tool</text>
+    <text x="48" y="267" font-size="15.5" class="muted">registry or the package version, so what other</text>
+    <text x="48" y="290" font-size="15.5" class="muted">agents discover is what the server serves.</text>
+    <circle cx="498.0" cy="412" r="5" fill="#ffb02e"/>
+    <g class="a49"><rect x="516" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><text x="572" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#d9c6ff">agent-card.json</text></g>
+    <g class="a50"><rect x="648" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><text x="704" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#ffc48a">tool registry</text></g>
+    <g class="a51"><text x="638" y="165" font-size="16" text-anchor="middle" font-weight="800" style="fill:#8b96ad">=</text></g>
+    <g class="a52"><rect x="780" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="836" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#a8e4ff">version</text></g>
+    <g class="a53"><text x="770" y="165" font-size="16" text-anchor="middle" font-weight="800" style="fill:#8b96ad">=</text></g>
+    <g class="a54"><rect x="516" y="232" width="384" height="96" rx="10" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/><text x="530" y="260" font-size="12" class="mono" style="fill:#e6ebf5">$ uv run pytest</text><text x="530" y="286" font-size="12" class="mono" style="fill:#8b96ad">test_agent_card_matches_registry</text></g>
+    <g class="a55"><text x="530" y="312" font-size="12" font-weight="700" class="mono" style="fill:#9ff0c4">passed</text><path d="M870 300 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+  <g class="a56" opacity="0">
+    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">05 / 5</text>
+    <rect x="48" y="98" width="81" height="26" rx="13" fill="#ff8a1f" fill-opacity=".15" stroke="#ff8a1f" stroke-opacity=".7"/>
+    <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffc48a">USE IT</text>
+    <text x="48" y="168" font-size="30" font-weight="800">Discover, call,</text>
+    <text x="48" y="204" font-size="30" font-weight="800">orchestrate</text>
+    <text x="48" y="244" font-size="15.5" class="muted">Read the card to discover the skills, call the</text>
+    <text x="48" y="267" font-size="15.5" class="muted">tools over MCP, and hand results to other agents.</text>
+    <text x="48" y="290" font-size="15.5" class="muted">Examples for each are below.</text>
+    <circle cx="516.0" cy="412" r="5" fill="#ff8a1f"/>
+    <g class="a57"><rect x="516" y="120" width="384" height="60" rx="12" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="546" cy="150" r="15" fill="#b58cff" fill-opacity=".2" stroke="#b58cff"/><text x="546" y="155" font-size="14" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="576" y="146" font-size="14" font-weight="800" style="fill:#d9c6ff">discover</text><text x="576" y="166" font-size="11.5" class="mono" style="fill:#8b96ad">json.load(agent-card.json)</text></g>
+    <circle class="a58" cx="546" cy="180" r="4" fill="#b58cff"/>
+    <g class="a59"><rect x="516" y="204" width="384" height="60" rx="12" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="546" cy="234" r="15" fill="#3ec7ff" fill-opacity=".2" stroke="#3ec7ff"/><text x="546" y="239" font-size="14" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="576" y="230" font-size="14" font-weight="800" style="fill:#a8e4ff">call</text><text x="576" y="250" font-size="11.5" class="mono" style="fill:#8b96ad">session.call_tool(&quot;list_vms&quot;)</text></g>
+    <circle class="a60" cx="546" cy="264" r="4" fill="#3ec7ff"/>
+    <g class="a61"><rect x="516" y="288" width="384" height="60" rx="12" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="546" cy="318" r="15" fill="#3ddc84" fill-opacity=".2" stroke="#3ddc84"/><text x="546" y="323" font-size="14" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="576" y="314" font-size="14" font-weight="800" style="fill:#9ff0c4">orchestrate</text><text x="576" y="334" font-size="11.5" class="mono" style="fill:#8b96ad">snapshot, then hand off</text></g>
+  </g>
+</svg>

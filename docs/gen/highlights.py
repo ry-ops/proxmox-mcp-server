@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 from html import escape
 
+import deck as dk
 from common import (
     AMBER,
     BLUE,
@@ -16,78 +17,15 @@ from common import (
     MUTED,
     ORANGE,
     ORANGE_T,
-    PANEL,
     PURPLE,
     PURPLE_T,
     RED,
     RED_T,
     TEXT,
-    Anim,
-    svg,
 )
+from deck import AMBER_T, PH, PW, PX, PY, box, check, chip, cross, shrink, slide, t
 
-W, H = 960, 440
-D = 4.5  # seconds per slide
-PX, PY, PW, PH = 496, 92, 424, 286  # visual panel
-
-AMBER_T = "#ffd48a"
-
-
-def wrap(s: str, n: int) -> list[str]:
-    lines, cur = [], ""
-    for word in s.split():
-        if cur and len(cur) + 1 + len(word) > n:
-            lines.append(cur)
-            cur = word
-        else:
-            cur = f"{cur} {word}" if cur else word
-    if cur:
-        lines.append(cur)
-    return lines
-
-
-def t(x, y, s, size=13, col=None, cls="", anchor="start", weight=None, extra=""):
-    st = f' style="fill:{col}"' if col else ""
-    if "  " in s:
-        extra += ' xml:space="preserve"'
-    c = f' class="{cls}"' if cls else ""
-    a = f' text-anchor="{anchor}"' if anchor != "start" else ""
-    wgt = f' font-weight="{weight}"' if weight else ""
-    return f'<text x="{x}" y="{y}" font-size="{size}"{a}{wgt}{c}{st}{extra}>{escape(s)}</text>'
-
-
-def box(x, y, w, h, fill=CARD, stroke=LINE, rx=10, sw=1.5, extra=""):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{extra}/>'
-
-
-def chip(x, y, s, col, tcol, mono=True, size=12):
-    w = round(len(s) * size * (0.61 if mono else 0.56)) + 18
-    cls = "mono" if mono else ""
-    return (
-        f'<rect x="{x}" y="{y}" width="{w}" height="24" rx="12" fill="{col}" fill-opacity=".14" stroke="{col}" stroke-opacity=".6"/>'
-        + t(x + 9, y + 16.5, s, size, tcol, cls)
-    ), w
-
-
-def check(x, y, col=GREEN):
-    return f'<path d="M{x} {y} l4 4 l8 -9" fill="none" stroke="{col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
-
-
-def cross(x, y, col=RED):
-    return f'<path d="M{x} {y - 4} l8 8 M{x + 8} {y - 4} l-8 8" fill="none" stroke="{col}" stroke-width="2.4" stroke-linecap="round"/>'
-
-
-A = Anim(0)  # duration set once the slide count is known
-SLIDES = []
-
-
-def slide(emoji_word, col, tcol, title, body):
-    def deco(fn):
-        SLIDES.append((emoji_word, col, tcol, title, body, fn))
-        return fn
-
-    return deco
-
+dk.reset()
 
 # Each visual gets (s, e, f): slide start, slide end, and f(offset) -> fade class.
 
@@ -163,7 +101,7 @@ def v_pdm(s, e, f):
         f'<line x1="{PX + 120}" y1="{cy}" x2="{PX + 150}" y2="{cy}" stroke="{LINE}" stroke-width="2"/>'
     )
     o.append(
-        f'<circle class="{A.move(s + 0.6, s + 1.0, 30, 0)}" cx="{PX + 120}" cy="{cy}" r="4" fill="{ORANGE}"/>'
+        f'<circle class="{dk.A.move(s + 0.6, s + 1.0, 30, 0)}" cx="{PX + 120}" cy="{cy}" r="4" fill="{ORANGE}"/>'
     )
     remotes = [
         ("pve-prod", "cluster"),
@@ -185,14 +123,14 @@ def v_pdm(s, e, f):
             + "</g>"
         )
         o.append(
-            f'<circle class="{A.move(s + 1.2 + i * 0.12, s + 1.7 + i * 0.12, 26, y + 22 - cy)}" cx="{PX + 260}" cy="{cy}" r="4" fill="{BLUE}"/>'
+            f'<circle class="{dk.A.move(s + 1.2 + i * 0.12, s + 1.7 + i * 0.12, 26, y + 22 - cy)}" cx="{PX + 260}" cy="{cy}" r="4" fill="{BLUE}"/>'
         )
     # migrate pve-lab -> pve-prod
     o.append(
         f'<g class="{f(2.4)}"><path d="M{PX + 394} {PY + 110} C{PX + 412} {PY + 96} {PX + 412} {PY + 66} {PX + 394} {PY + 52}" fill="none" stroke="{PURPLE}" stroke-width="2" stroke-dasharray="4 4"/></g>'
     )
     o.append(
-        f'<rect class="{A.move(s + 2.6, s + 3.4, 0, -58)}" x="{PX + 401}" y="{PY + 76}" style="display:none" width="12" height="10" rx="2" fill="{PURPLE}"/>'
+        f'<rect class="{dk.A.move(s + 2.6, s + 3.4, 0, -58)}" x="{PX + 401}" y="{PY + 76}" style="display:none" width="12" height="10" rx="2" fill="{PURPLE}"/>'
     )
     o.append(
         f'<g class="{f(2.6)}">'
@@ -334,36 +272,26 @@ def v_agent(s, e, f):
     return o
 
 
-def shrink(t0, t1, w0, w1, end):
-    A.n += 1
-    c = f"a{A.n}"
-    A.rules.append(
-        f"@keyframes {c} {{ 0%,{A.pct(t0)} {{ width: {w0}px; }} {A.pct(t1)},100% {{ width: {w1}px; }} }} "
-        f".{c} {{ animation: {c} {A.dur}s infinite; }}"
-    )
-    return c
-
-
 @slide(
     "READ-ONLY",
     BLUE,
     BLUE_T,
     "Look but don't touch, with one switch",
-    "PROXMOX_READ_ONLY=true refuses every write inside the server, and the client sees only the 151 "
+    "PROXMOX_READ_ONLY=true refuses every write inside the server, and the client sees only the 159 "
     "read-only tools.",
 )
 def v_readonly(s, e, f):
     o = []
     o.append(t(PX + 24, PY + 44, "PROXMOX_READ_ONLY", 14, BLUE_T, "mono", weight=700))
-    A.n += 1
-    k = f"a{A.n}"
-    A.rules.append(
-        f"@keyframes {k} {{ 0%,{A.pct(s + 0.5)} {{ transform: translateX(0); }} {A.pct(s + 0.8)},100% {{ transform: translateX(22px); }} }} .{k} {{ animation: {k} {A.dur}s infinite; }}"
+    dk.A.n += 1
+    k = f"a{dk.A.n}"
+    dk.A.rules.append(
+        f"@keyframes {k} {{ 0%,{dk.A.pct(s + 0.5)} {{ transform: translateX(0); }} {dk.A.pct(s + 0.8)},100% {{ transform: translateX(22px); }} }} .{k} {{ animation: {k} {dk.A.dur}s infinite; }}"
     )
-    A.n += 1
-    kb = f"a{A.n}"
-    A.rules.append(
-        f"@keyframes {kb} {{ 0%,{A.pct(s + 0.5)} {{ fill: #2c3750; }} {A.pct(s + 0.8)},100% {{ fill: {BLUE}; }} }} .{kb} {{ animation: {kb} {A.dur}s infinite; }}"
+    dk.A.n += 1
+    kb = f"a{dk.A.n}"
+    dk.A.rules.append(
+        f"@keyframes {kb} {{ 0%,{dk.A.pct(s + 0.5)} {{ fill: #2c3750; }} {dk.A.pct(s + 0.8)},100% {{ fill: {BLUE}; }} }} .{kb} {{ animation: {kb} {dk.A.dur}s infinite; }}"
     )
     o.append(
         f'<rect class="{kb}" x="{PX + PW - 78}" y="{PY + 26}" width="52" height="28" rx="14" fill="#2c3750"/>'
@@ -372,14 +300,14 @@ def v_readonly(s, e, f):
     o.append(t(PX + 24, PY + 90, "tools the client sees", 12, MUTED))
     o.append(f'<rect x="{PX + 24}" y="{PY + 100}" width="300" height="18" rx="9" fill="#232c3f"/>')
     o.append(
-        f'<rect class="{shrink(s + 0.9, s + 1.8, 300, round(300 * 151 / 371), e)}" x="{PX + 24}" y="{PY + 100}" width="300" height="18" rx="9" fill="{BLUE}"/>'
+        f'<rect class="{shrink(s + 0.9, s + 1.8, 300, round(300 * 159 / 371))}" x="{PX + 24}" y="{PY + 100}" width="300" height="18" rx="9" fill="{BLUE}"/>'
     )
     o.append(
         f'<g class="{f(0.1, 1.0)}">' + t(PX + 336, PY + 115, "371", 16, TEXT, weight=800) + "</g>"
     )
     o.append(
         f'<g class="{f(1.8)}">'
-        + t(PX + 34 + round(300 * 151 / 371), PY + 115, "151", 16, BLUE_T, weight=800)
+        + t(PX + 34 + round(300 * 159 / 371), PY + 115, "159", 16, BLUE_T, weight=800)
         + "</g>"
     )
     rows = [
@@ -413,7 +341,7 @@ def v_readonly(s, e, f):
     AMBER,
     AMBER_T,
     "Safe writes, protected guests",
-    "PROXMOX_NO_DESTRUCTIVE=true hides the 73 tools that delete, stop, wipe or roll back. "
+    "PROXMOX_NO_DESTRUCTIVE=true hides the 78 tools that delete, stop, wipe or roll back. "
     "PROXMOX_PROTECTED_VMIDS names guests no tool may change.",
 )
 def v_guard(s, e, f):
@@ -422,11 +350,11 @@ def v_guard(s, e, f):
     for i, n in enumerate(["delete_vm", "stop_vm", "wipe_disk", "rollback_vm_snapshot"]):
         y = PY + 66 + (i // 2) * 32
         x = PX + 24 + (i % 2) * 190
-        A.n += 1
-        c = f"a{A.n}"
+        dk.A.n += 1
+        c = f"a{dk.A.n}"
         tt = s + 0.6 + i * 0.25
-        A.rules.append(
-            f"@keyframes {c} {{ 0%,{A.pct(tt)} {{ opacity: 1; }} {A.pct(tt + 0.3)},100% {{ opacity: .28; }} }} .{c} {{ animation: {c} {A.dur}s infinite; }}"
+        dk.A.rules.append(
+            f"@keyframes {c} {{ 0%,{dk.A.pct(tt)} {{ opacity: 1; }} {dk.A.pct(tt + 0.3)},100% {{ opacity: .28; }} }} .{c} {{ animation: {c} {dk.A.dur}s infinite; }}"
         )
         o.append(f'<g class="{c}">' + t(x, y, n, 12.5, TEXT, "mono") + "</g>")
         o.append(
@@ -434,7 +362,7 @@ def v_guard(s, e, f):
         )
     o.append(
         f'<g class="{f(1.7)}">'
-        + t(PX + 24, PY + 140, "298 tools left, 73 hidden", 12, MUTED)
+        + t(PX + 24, PY + 140, "293 tools left, 78 hidden", 12, MUTED)
         + "</g>"
     )
     o.append(
@@ -487,7 +415,7 @@ def v_wait(s, e, f):
             f'<rect x="{PX + 24}" y="{y + 16}" width="280" height="14" rx="7" fill="#232c3f"/>'
         )
         o.append(
-            f'<rect class="{A.grow(s + t0, s + t1, 280 if i < 2 else 190, e)}" x="{PX + 24}" y="{y + 16}" width="{280 if i < 2 else 190}" height="14" rx="7" fill="{col}"/>'
+            f'<rect class="{dk.A.grow(s + t0, s + t1, 280 if i < 2 else 190, e)}" x="{PX + 24}" y="{y + 16}" width="{280 if i < 2 else 190}" height="14" rx="7" fill="{col}"/>'
         )
         o.append(f'<g class="{f(t1)}">' + t(PX + 318, y + 28, res, 12.5, tcol, weight=700) + "</g>")
     o.append(
@@ -531,7 +459,7 @@ def v_toolsets(s, e, f):
             f'<rect x="{PX + 24}" y="{y + 10}" width="300" height="20" rx="10" fill="#232c3f"/>'
         )
         o.append(
-            f'<rect class="{shrink(s + 0.7 + i * 0.3, s + 1.7 + i * 0.3, w0, w1, e)}" x="{PX + 24}" y="{y + 10}" width="{w0}" height="20" rx="10" fill="{PURPLE}"/>'
+            f'<rect class="{shrink(s + 0.7 + i * 0.3, s + 1.7 + i * 0.3, w0, w1)}" x="{PX + 24}" y="{y + 10}" width="{w0}" height="20" rx="10" fill="{PURPLE}"/>'
         )
         o.append(
             f'<g class="{f(0.1, 0.9 + i * 0.3)}">'
@@ -595,7 +523,7 @@ def v_annot(s, e, f):
         + box(PX + 38, PY + 228, 70, 26, AMBER, AMBER, 8)
         + t(PX + 73, PY + 246, "Allow", 12, "#1a1300", anchor="middle", weight=700)
         + box(PX + 116, PY + 228, 70, 26, "#232c3f", LINE, 8)
-        + t(PX + 151, PY + 246, "Deny", 12, TEXT, anchor="middle", weight=700)
+        + t(PX + 159, PY + 246, "Deny", 12, TEXT, anchor="middle", weight=700)
         + "</g>"
     )
     return o
@@ -632,7 +560,7 @@ def v_proto(s, e, f):
         )
     o.append(
         f'<g class="{f(2.4)}">'
-        + box(PX + 20, PY + 222, PW - 40, 44, "#2a1519", RED, 8)
+        + box(PX + 20, PY + 222, PW - 40, 44, "#2a1599", RED, 8)
         + t(PX + 34, PY + 249, "isError: true", 13, RED_T, "mono", weight=700)
         + t(PX + PW - 34, PY + 249, "shown as a failure", 12, MUTED, anchor="end")
         + "</g>"
@@ -696,7 +624,7 @@ def v_net(s, e, f):
         + "</g>"
     )
     o.append(
-        f'<circle class="{A.move(s + 0.5, s + 1.0, 80, 0)}" cx="{PX + 140}" cy="{PY + 42}" r="4" fill="{BLUE}"/>'
+        f'<circle class="{dk.A.move(s + 0.5, s + 1.0, 80, 0)}" cx="{PX + 140}" cy="{PY + 42}" r="4" fill="{BLUE}"/>'
     )
     sy = PY + 170
     o.append(
@@ -721,7 +649,7 @@ def v_net(s, e, f):
             + f'<path d="M{PX + 170} {y + 22} C{PX + 200} {y + 22} {PX + 200} {sy} {PX + 230} {sy}" fill="none" stroke="{LINE}" stroke-width="2"/></g>'
         )
         o.append(
-            f'<circle class="{A.move(s + 1.8 + i * 0.3, s + 2.4 + i * 0.3, 60, sy - y - 22)}" cx="{PX + 170}" cy="{y + 22}" r="4" fill="{col}"/>'
+            f'<circle class="{dk.A.move(s + 1.8 + i * 0.3, s + 2.4 + i * 0.3, 60, sy - y - 22)}" cx="{PX + 170}" cy="{y + 22}" r="4" fill="{col}"/>'
         )
     o.append(
         f'<g class="{f(2.8)}">'
@@ -829,11 +757,11 @@ def v_ticket(s, e, f):
     o = []
     cx, cy, r = PX + 130, PY + PH / 2, 70
     circ = 2 * 3.14159 * r
-    A.n += 1
-    c = f"a{A.n}"
-    A.rules.append(
-        f"@keyframes {c} {{ 0%,{A.pct(s + 0.2)} {{ stroke-dashoffset: 0; stroke: {GREEN}; }} {A.pct(s + 2.0)} {{ stroke-dashoffset: {circ * 0.85:.1f}; stroke: {AMBER}; }} "
-        f"{A.pct(s + 2.5)},100% {{ stroke-dashoffset: 0; stroke: {GREEN}; }} }} .{c} {{ animation: {c} {A.dur}s infinite; }}"
+    dk.A.n += 1
+    c = f"a{dk.A.n}"
+    dk.A.rules.append(
+        f"@keyframes {c} {{ 0%,{dk.A.pct(s + 0.2)} {{ stroke-dashoffset: 0; stroke: {GREEN}; }} {dk.A.pct(s + 2.0)} {{ stroke-dashoffset: {circ * 0.85:.1f}; stroke: {AMBER}; }} "
+        f"{dk.A.pct(s + 2.5)},100% {{ stroke-dashoffset: 0; stroke: {GREEN}; }} }} .{c} {{ animation: {c} {dk.A.dur}s infinite; }}"
     )
     o.append(
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#232c3f" stroke-width="12"/>'
@@ -906,7 +834,7 @@ def v_a2a(s, e, f):
             + f'<line x1="{PX + 256}" y1="{y + 24}" x2="{PX + 326}" y2="{y + 24}" stroke="{LINE}" stroke-width="2" stroke-dasharray="4 4"/></g>'
         )
         o.append(
-            f'<circle class="{A.move(s + 2.3 + i * 0.3, s + 2.9 + i * 0.3, -70, 0)}" cx="{PX + 326}" cy="{y + 24}" r="4" fill="{PURPLE}"/>'
+            f'<circle class="{dk.A.move(s + 2.3 + i * 0.3, s + 2.9 + i * 0.3, -70, 0)}" cx="{PX + 326}" cy="{y + 24}" r="4" fill="{PURPLE}"/>'
         )
     o.append(
         f'<g class="{f(3.0)}">'
@@ -972,88 +900,9 @@ def v_appl(s, e, f):
     return o
 
 
-N = len(SLIDES)
-DUR = N * D
-A.dur = DUR
-
-body = []
-body.append(
-    f'<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="{GREEN}"/></marker>'
-    f'<linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="{ORANGE}"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="{PURPLE}"/></linearGradient></defs>'
+dk.render(
+    "HIGHLIGHTS",
+    "Highlights of proxmox-mcp-server",
+    "A slide deck with one slide per highlight:",
+    sys.argv[1] if len(sys.argv) > 1 else "highlights.svg",
 )
-body.append(
-    '  <text x="48" y="50" font-size="13" font-weight="800" letter-spacing=".14em" fill="url(#hl)" style="fill:url(#hl)">HIGHLIGHTS</text>'
-)
-body.append('  <text x="172" y="50" font-size="13" class="muted">proxmox-mcp-server</text>')
-body.append(f'  <line x1="48" y1="66" x2="{W - 40}" y2="66" stroke="{LINE}"/>')
-body.append(
-    f'  <rect x="{PX}" y="{PY}" width="{PW}" height="{PH}" rx="16" fill="{PANEL}" stroke="{LINE}"/>'
-)
-# progress track + dots
-DOT0 = W / 2 - (N - 1) * 9
-for i in range(N):
-    body.append(f'  <circle cx="{DOT0 + i * 18:.1f}" cy="{H - 28}" r="3.5" fill="{LINE}"/>')
-A.n += 1
-pc = f"a{A.n}"
-A.rules.append(
-    f"@keyframes {pc} {{ 0% {{ width: 0; }} 100% {{ width: {W - 88}px; }} }} .{pc} {{ animation: {pc} {DUR}s linear infinite; }}"
-)
-body.append(f'  <rect x="44" y="{H - 6}" width="{W - 88}" height="3" rx="1.5" fill="#1d2536"/>')
-body.append(
-    f'  <rect class="{pc}" x="44" y="{H - 6}" width="0" height="3" rx="1.5" fill="url(#hl)"/>'
-)
-
-for i, (kicker, col, tcol, title, text, fn) in enumerate(SLIDES):
-    s, e = i * D, (i + 1) * D - 0.45
-    A.n += 1
-    sc = f"a{A.n}"
-    first = i == 0
-    if first:
-        A.rules.append(
-            f"@keyframes {sc} {{ 0% {{ opacity: 0; transform: translateX(24px); }} {A.pct(0.4)},{A.pct(e)} {{ opacity: 1; transform: translateX(0); }} "
-            f"{A.pct(e + 0.4)},100% {{ opacity: 0; transform: translateX(-24px); }} }} .{sc} {{ animation: {sc} {DUR}s infinite; }}"
-        )
-    else:
-        A.rules.append(
-            f"@keyframes {sc} {{ 0%,{A.pct(s - 0.3)} {{ opacity: 0; transform: translateX(24px); }} {A.pct(s + 0.1)},{A.pct(e)} {{ opacity: 1; transform: translateX(0); }} "
-            f"{A.pct(e + 0.4)},100% {{ opacity: 0; transform: translateX(-24px); }} }} .{sc} {{ animation: {sc} {DUR}s infinite; }}"
-        )
-
-    def f(dt, until=None, _s=s, _e=e):
-        return A.fade(_s + dt, _s + until if until is not None else _e - 0.05, rise=6, ease=0.3)
-
-    g = [f'  <g class="{sc}" opacity="{1 if first else 0}">']
-    g.append(
-        f'    <text x="{W - 40}" y="50" font-size="13" text-anchor="end" class="mono muted">{i + 1:02d} / {N}</text>'
-    )
-    g.append(
-        f'    <rect x="48" y="{PY + 6}" width="{len(kicker) * 9.2 + 26:.0f}" height="26" rx="13" fill="{col}" fill-opacity=".15" stroke="{col}" stroke-opacity=".7"/>'
-    )
-    g.append(
-        f'    <text x="61" y="{PY + 23.5}" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:{tcol}">{escape(kicker)}</text>'
-    )
-    ty = PY + 76
-    tl = wrap(title, 22)
-    for j, ln in enumerate(tl):
-        g.append(
-            f'    <text x="48" y="{ty + j * 36}" font-size="30" font-weight="800">{escape(ln)}</text>'
-        )
-    by = ty + (len(tl) - 1) * 36 + 40
-    for j, ln in enumerate(wrap(text, 50)):
-        g.append(
-            f'    <text x="48" y="{by + j * 23}" font-size="15.5" class="muted">{escape(ln)}</text>'
-        )
-    g.append(f'    <circle cx="{DOT0 + i * 18:.1f}" cy="{H - 28}" r="5" fill="{col}"/>')
-    for el in fn(s, e, f):
-        g.append("    " + el)
-    g.append("  </g>")
-    body.append("\n".join(g))
-
-title = "Highlights of proxmox-mcp-server"
-desc = escape(
-    "A slide deck with one slide per highlight: "
-    + "; ".join(f"{i + 1}. {s[3]}" for i, s in enumerate(SLIDES))
-    + "."
-)
-out = svg(W, H, title, desc, A.style(), "\n".join(body))
-open(sys.argv[1] if len(sys.argv) > 1 else "highlights.svg", "w").write(out)
