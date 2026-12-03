@@ -9,7 +9,7 @@ Getting ready for Proxmox VE 9's opt-in Linux 7.3 kernel has its own roadmap:
 
 ### Live testing
 
-**Status:** steps 1 to 3 run on Proxmox VE 9.2.24 (Windows 11 deploy and the 9.3 options still open); steps 4 and 5 need a cluster. Four releases had shipped with unit tests only: the tests mock the Proxmox API,
+**Status:** steps 1 to 3 run on Proxmox VE 9.2.24 and 9.3.1 (the Windows 11 deploy is still open); steps 4 and 5 need a cluster. Four releases had shipped with unit tests only: the tests mock the Proxmox API,
 so they check what each tool sends but not what a real node does with it. This section lists what
 still needs a live run, in order. When an area passes, its status line elsewhere in this file says
 "verified live on Proxmox VE <version>", and what the run turns up ships as a patch release.
@@ -40,7 +40,8 @@ PVEAuditor token:
 - Fixed in the next release: `get_node_apt_history` gets 501 (9.2.24 has no such API), `get_node_scan`
   gets 403 (needs `Datastore.Allocate`), and `get_node_apt_versions` now labels installed and
   candidate versions.
-- Still to run: `get_node_apt_history` on a newer Proxmox VE (the node has 9.3.1 pending); `get_ha_rule`, which needs an
+- Verified on 9.3.1 (Dec 2): `get_node_apt_history` returns the node's apt runs.
+- Still to run: `get_ha_rule`, which needs an
   HA rule; and `get_node_scan` for each storage type, with a token that has `Datastore.Allocate`
   on `/storage` and the NFS, CIFS, PBS and iSCSI servers to scan.
 
@@ -96,7 +97,11 @@ and their backups were deleted:
   rule on top. The rule is now moved to `pos`. An option the node doesn't have now says so.
 - Needs Proxmox VE 9.3: `sync-time-on-resume`, `allow-identity-mismatch` and the notification
   matcher `expression` aren't in 9.2.24's API, and the node refused each one. Their descriptions
-  now say so. Still to run on 9.3.
+  now say so. After the node was upgraded to 9.3.1 (kernel 7.0.14-31), all three were verified
+  live: `sync-time-on-resume` on resume, rollback and starting a hibernated VM;
+  `allow-identity-mismatch` on a VM restore; and `expression` on creating and updating a
+  matcher. The `expression` format isn't in Proxmox's API docs, so its description now has an
+  example (2.18.3).
 - Not run: the subscription tools (nested node only) and `with-conntrack-state` (needs a second
   node, step 4). Fleecing ran on a VM without disks, so it was accepted but had nothing to copy.
 
