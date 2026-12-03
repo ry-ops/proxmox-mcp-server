@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Security
+- The container image applies Debian's security updates at build time (krb5, zlib, zstd, glibc,
+  nghttp2, shadow had fixes newer than the pinned base), no longer installs `curl`, which nothing
+  used, and removes the base image's `pip`, which the app never runs. A Trivy scan of the 2.18.3
+  image found 459 OS and pip findings; the Python dependencies in `uv.lock` had none.
+
 ## [2.18.3] - 2026-12-03
 
 ### Changed

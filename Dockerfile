@@ -26,9 +26,12 @@ LABEL org.opencontainers.image.description="MCP server for Proxmox VE management
 LABEL org.opencontainers.image.source="https://github.com/ry-ops/proxmox-mcp-server"
 LABEL org.opencontainers.image.vendor="ry-ops"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl \
-    && rm -rf /var/lib/apt/lists/*
+# Pull in Debian security fixes newer than the pinned base. curl isn't needed at runtime, and the
+# base image's own pip isn't either (the app runs from /opt/venv), so neither ships.
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip
 
 RUN groupadd -g 1001 proxmox && \
     useradd -u 1001 -g proxmox -s /bin/sh proxmox
