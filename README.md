@@ -103,7 +103,7 @@ Each resource is a single read, so resources work in read-only mode and for ever
 ## ⚙️ How it works
 
 <p align="center">
-  <img src="docs/how-it-works.svg" width="100%" alt="MCP clients talk to proxmox-mcp-server over stdio or HTTP; the server calls the Proxmox VE API over HTTPS on port 8006. With read-only mode on, only the 150 read tools are listed, GET requests pass, and POST, PUT and DELETE are refused inside the server.">
+  <img src="docs/how-it-works.svg" width="100%" alt="MCP clients talk to proxmox-mcp-server over stdio or HTTP; the server calls the Proxmox VE API over HTTPS on port 8006. With read-only mode on, only the 159 read tools are listed, GET requests pass, and POST, PUT and DELETE are refused inside the server.">
 </p>
 
 - **Your MCP client** (Claude Desktop, Claude Code, or anything that speaks MCP) starts the server and talks to it over **stdio**. Or you run it as a service and clients connect over **[streamable HTTP](#http)**.
@@ -116,7 +116,7 @@ Each resource is a single read, so resources work in read-only mode and for ever
 ## 🧰 371 tools, 14 areas
 
 <p align="center">
-  <img src="docs/tools.svg" width="100%" alt="A tile map of the 341 tools by toolset: QEMU VMs 46, nodes 38, cluster and HA 37, access control 33, Ceph 33, firewall 31, LXC 28, notifications 23, disks 17, ACME 17, SDN 16, storage and backup 14, pools 5, appliances 2, plus wait_for_task, which every toolset loads. Then all but nodes, qemu, lxc and storage dim, and the count drops to 127.">
+  <img src="docs/tools.svg" width="100%" alt="A tile map of the server's tools by API area, bigger tiles for more tools: Nodes 50, Cluster and HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME and certs 17, SDN 16, Storage and backup 14, Appliances 7, Pools 5, plus wait_for_task, which every toolset loads: 371 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 139: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.">
 </p>
 
 | Area | Tools | Highlights |
@@ -678,7 +678,7 @@ proxmox_mcp/
                      nodes, qemu, lxc, storage, cluster, access, firewall,
                      disks, ceph, acme, sdn, notifications, pools, appliances
 tests/               pytest suite, run in CI on Python 3.10–3.13
-docs/                the animations on this page; docs/gen/build.py regenerates nine of them
+docs/                the animations on this page; docs/gen/build.py regenerates ten of them
 agent-card.json      A2A agent card
 Dockerfile, docker-compose.yaml, setup.sh, test-connection.sh
 QUICKSTART.md · SETUP.md · USAGE.md · CHANGELOG.md
