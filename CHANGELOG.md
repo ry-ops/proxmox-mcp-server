@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [2.18.4] - 2026-12-03
+
 ### Security
 - The container image applies Debian's security updates at build time (krb5, zlib, zstd, glibc,
   nghttp2, shadow had fixes newer than the pinned base), no longer installs `curl`, which nothing
@@ -512,6 +514,7 @@ released on its own.
 
 Initial release.
 
+[2.18.4]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.3...v2.18.4
 [2.18.3]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.2...v2.18.3
 [2.18.2]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.1...v2.18.2
 [2.18.1]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.0...v2.18.1
