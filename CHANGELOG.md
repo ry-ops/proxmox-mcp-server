@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [2.18.2] - 2026-12-02
+
+### Fixed
+Found in the third live test run (writes, on Proxmox VE 9.2.24, with every change undone and the
+test guests deleted):
+- **`pos` on a new firewall rule was ignored.** Proxmox puts every new rule on top and ignores
+  `pos` when it creates one. `add_cluster_firewall_rule`, `add_node_firewall_rule`,
+  `add_firewall_group_rule`, `add_vm_firewall_rule` and `add_container_firewall_rule` now move
+  the rule to `pos` afterwards.
+- **An option the node doesn't have says so.** Proxmox answers "property is not defined in
+  schema"; the error now adds that this Proxmox VE release doesn't have the option.
+
+### Changed
+- `sync-time-on-resume` (`start_vm`, `resume_vm`, `rollback_vm_snapshot`),
+  `allow-identity-mismatch` (`restore_vm_backup`, `restore_container_backup`) and `expression`
+  (`create_notification_matcher`, `update_notification_matcher`) are marked "Proxmox VE 9.3 or
+  later" in their descriptions. Proxmox VE 9.2 refuses them.
+
 ## [2.18.1] - 2026-12-02
 
 ### Fixed
@@ -477,6 +495,8 @@ released on its own.
 
 Initial release.
 
+[2.18.2]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.1...v2.18.2
+[2.18.1]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.0...v2.18.1
 [2.18.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.17.0...v2.18.0
 [2.17.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.16.0...v2.17.0
 [2.16.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.15.0...v2.16.0

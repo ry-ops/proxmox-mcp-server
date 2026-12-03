@@ -236,7 +236,7 @@ TOOLS = [
                 "mode": OPT_STR("Match mode: all or any"),
                 "expression": OPT_STR(
                     "Match expression as inline JSON. Replaces match-field, match-calendar, match-severity, "
-                    "invert-match and mode, which can all be written as sub-expressions"
+                    "invert-match and mode, which can all be written as sub-expressions. Proxmox VE 9.3 or later"
                 ),
             },
             "required": ["name"],
@@ -254,7 +254,7 @@ TOOLS = [
                 "match-severity": OPT_STR("Severity match"),
                 "expression": OPT_STR(
                     "Match expression as inline JSON. Replaces match-field, match-calendar, match-severity, "
-                    "invert-match and mode, which can all be written as sub-expressions"
+                    "invert-match and mode, which can all be written as sub-expressions. Proxmox VE 9.3 or later"
                 ),
                 "disable": OPT_BOOL("Disable"),
                 "delete": OPT_STR("Keys to delete"),

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..client import ProxmoxClient
+from .firewall import add_rule
 
 NODE = {"type": "string", "description": "Node name (e.g. pve01)"}
 VMID = {"type": "integer", "description": "Container ID"}
@@ -357,7 +358,7 @@ TOOLS = [
                 "dest": OPT_STR("Destination address or CIDR"),
                 "comment": OPT_STR("Rule comment"),
                 "enable": OPT_INT("Enable: 1 or 0"),
-                "pos": OPT_INT("Insert at position"),
+                "pos": OPT_INT("Position for the new rule, 0 being the top. Without it the rule goes on top"),
             },
             "required": ["node", "vmid", "type", "action"],
         },
@@ -534,7 +535,7 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
 
     elif name == "add_container_firewall_rule":
         data = {k: v for k, v in args.items() if k not in ("node", "vmid")}
-        return await client.post(f"{ct}/firewall/rules", data)
+        return await add_rule(client, f"{ct}/firewall/rules", data)
 
     elif name == "delete_container_firewall_rule":
         params = {}

@@ -206,7 +206,7 @@ A `.env` file in the project directory is loaded automatically; see [`.env.examp
 A multi-arch image is published to GitHub Container Registry on every push to `main` and for each release tag:
 
 ```bash
-docker pull ghcr.io/ry-ops/proxmox-mcp-server:latest   # or a version tag, e.g. :2.18.1
+docker pull ghcr.io/ry-ops/proxmox-mcp-server:latest   # or a version tag, e.g. :2.18.2
 docker run -i --rm --env-file .env ghcr.io/ry-ops/proxmox-mcp-server:latest
 ```
 
@@ -679,6 +679,12 @@ The user or token needs privileges for each operation. Common ones: `VM.Monitor`
 - `PROXMOX_READ_ONLY=true` hides every write tool. Set it to `false` to create, change or delete.
 - `PROXMOX_NO_DESTRUCTIVE=true` hides the delete, stop, wipe and rollback tools.
 - "guest … is protected" means `PROXMOX_PROTECTED_VMIDS` covers that guest.
+</details>
+
+<details>
+<summary><b>"property is not defined in schema"</b></summary>
+
+The node's Proxmox VE release doesn't have that option yet, and the error says so. A few options need Proxmox VE 9.3 or later, and their descriptions say so: `sync-time-on-resume` (`start_vm`, `resume_vm`, `rollback_vm_snapshot`), `allow-identity-mismatch` (the restore tools) and `expression` (notification matchers). Leave the option out, or update the node.
 - The server logs how many tools it loaded, and from which toolsets, to stderr at startup.
 </details>
 
