@@ -39,6 +39,10 @@
 
 ## ✨ Highlights
 
+<p align="center">
+  <img src="docs/highlights.svg" width="100%" alt="A slide deck of the highlights, one animated slide each: deploy a VM by asking, every cluster through Datacenter Manager, 371 tools in 14 areas, built-in prompts, commands inside guests, read-only mode, guardrails and protected guests, waiting for tasks, toolsets, approval annotations, old and new MCP protocols, tokens or passwords, stdio or HTTP with roles, the audit log, uv or a container, ticket renewal, the A2A agent card, and appliances.">
+</p>
+
 - 🧑‍🚀 **Ask for a machine, get a running one.** "Spin up a Kali VM" runs `deploy_kali_vm`: official image, checksum checked, installed unattended, address reported. Ubuntu, Windows 11 (TPM, Secure Boot, VirtIO) and Datacenter Manager work the same way. [More](#deploy)
 - 🛰️ **Every cluster through one connection.** Point it at Proxmox Datacenter Manager and 89 tools reach every Proxmox VE cluster and Backup Server it manages, including cross-cluster migration. [More](#pdm)
 - 🧰 **The whole API, not a demo.** 371 tools across 14 areas: nodes, QEMU VMs, LXC containers, storage and backup, cluster and HA, access control, firewall, disks, Ceph, ACME, SDN, notifications, pools and appliances.
