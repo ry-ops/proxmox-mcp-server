@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="t d">
   <title id="t">Proxmox MCP Server: talk to your Proxmox cluster</title>
-  <desc id="d">You ask your AI assistant to clone VM 9000 to web-02 and start it. The request travels over MCP, by stdio or HTTP, to proxmox-mcp-server, which calls clone_vm and start_vm on the Proxmox VE API. A new VM appears on node pve2 and turns green: running.</desc>
+  <desc id="d">You ask your AI assistant to clone VM 9000 to web-02 and start it. The request travels over MCP, by stdio or HTTP, to proxmox-mcp-server, which calls clone_vm and start_vm on the Proxmox VE API. A new VM appears on node pve2 and turns green: running. A badge reads: Proxmox VE 9.3, tested live.</desc>
   <defs>
     <linearGradient id="title" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient>
     <clipPath id="typeclip"><rect class="typing" x="58" y="128" width="300" height="30"/></clipPath>
@@ -28,16 +28,28 @@
     @keyframes blink { 50% { opacity: 0; } }
     .hum { animation: hum 2.4s ease-in-out infinite; }
     @keyframes hum { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+    .tick { stroke-dasharray: 22; animation: tick 10.0s infinite; }
+    @keyframes tick { 0%,2.00% { stroke-dashoffset: 22; } 8.00%,100% { stroke-dashoffset: 0; } }
+    .halo { transform-box: fill-box; transform-origin: center; animation: halo 10.0s infinite; }
+    @keyframes halo { 0%,60.00% { opacity: 0; transform: scale(1); } 63.00% { opacity: .9; transform: scale(1); } 76.00%,100% { opacity: 0; transform: scale(1.12); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .typing { width: 300px; } }
   </style>
 
   <rect width="960" height="420" rx="20" fill="#0f1420"/>
   <text x="40" y="66" font-size="44" font-weight="800" style="fill:url(#title)">Proxmox MCP Server</text>
-  <text x="42" y="98" font-size="17" class="muted">Talk to your Proxmox cluster. <tspan style="fill:#e6ebf5" font-weight="700">346 tools</tspan>, one conversation.</text>
+  <text x="42" y="98" font-size="17" class="muted">Talk to your Proxmox cluster. <tspan style="fill:#e6ebf5" font-weight="700">371 tools</tspan>, one conversation.</text>
   <g font-size="12" font-weight="700">
-    <rect x="604" y="40" width="88" height="24" rx="12" fill="#2d1f10" stroke="#ff8a1f"/><text x="648" y="56" text-anchor="middle" style="fill:#ffc48a">346 tools</text>
+    <rect x="604" y="40" width="88" height="24" rx="12" fill="#2d1f10" stroke="#ff8a1f"/><text x="648" y="56" text-anchor="middle" style="fill:#ffc48a">371 tools</text>
     <rect x="700" y="40" width="88" height="24" rx="12" fill="#221a33" stroke="#b58cff"/><text x="744" y="56" text-anchor="middle" style="fill:#d9c6ff">14 areas</text>
     <rect x="796" y="40" width="128" height="24" rx="12" fill="#10283a" stroke="#3ec7ff"/><text x="860" y="56" text-anchor="middle" style="fill:#a8e4ff">read-only mode</text>
+  </g>
+
+  <!-- Tested live -->
+  <g>
+    <rect class="halo" opacity="0" x="676" y="72" width="248" height="26" rx="13" fill="none" stroke="#3ddc84" stroke-width="3"/>
+    <rect x="676" y="72" width="248" height="26" rx="13" fill="#0f2a1d" stroke="#3ddc84"/>
+    <path class="tick" d="M689 85 l5 5 l9 -10" fill="none" stroke="#3ddc84" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="710" y="89.5" font-size="12" font-weight="700" style="fill:#9ff0c4">Proxmox VE 9.3 · tested live</text>
   </g>
 
   <!-- Chat -->
@@ -66,7 +78,7 @@
   <rect class="core" x="480" y="208" width="104" height="90" rx="16" fill="#1d2536" stroke="#ff8a1f" stroke-width="2.5"/>
   <text x="532" y="246" text-anchor="middle" font-size="13" font-weight="800">proxmox</text>
   <text x="532" y="263" text-anchor="middle" font-size="13" font-weight="800">mcp-server</text>
-  <text x="532" y="283" text-anchor="middle" font-size="11" class="muted">346 tools</text>
+  <text x="532" y="283" text-anchor="middle" font-size="11" class="muted">371 tools</text>
 
   <!-- Cluster -->
   <text x="700" y="132" font-size="11" font-weight="700" class="muted" letter-spacing=".1em">PROXMOX VE CLUSTER</text>
