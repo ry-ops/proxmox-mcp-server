@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..client import ProxmoxClient
+from .firewall import add_rule
 
 NODE = {"type": "string", "description": "Node name (e.g. pve01)"}
 VMID = {"type": "integer", "description": "VM ID"}
@@ -100,7 +101,8 @@ TOOLS = [
                 "skiplock": OPT_BOOL("Skip lock check"),
                 "timeout": OPT_INT("Timeout in seconds"),
                 "sync-time-on-resume": OPT_BOOL(
-                    "Override the guest agent's sync-time-on-resume setting: sync the guest clock when starting a hibernated VM"
+                    "Override the guest agent's sync-time-on-resume setting: sync the guest clock when starting a hibernated VM. "
+                    "Proxmox VE 9.3 or later"
                 ),
             },
             "required": ["node", "vmid"],
@@ -187,7 +189,7 @@ TOOLS = [
                 "vmid": VMID,
                 "skiplock": OPT_BOOL("Skip lock check"),
                 "nocheck": OPT_BOOL("Skip check for lock"),
-                "sync-time-on-resume": OPT_BOOL("Override the guest agent's sync-time-on-resume setting for this call: sync the guest clock after the RAM state is restored"),
+                "sync-time-on-resume": OPT_BOOL("Override the guest agent's sync-time-on-resume setting for this call: sync the guest clock after the RAM state is restored. Proxmox VE 9.3 or later"),
             },
             "required": ["node", "vmid"],
         },
@@ -337,7 +339,7 @@ TOOLS = [
                 "vmid": VMID,
                 "snapname": OPT_STR("Snapshot name to roll back to"),
                 "start": OPT_BOOL("Start VM after rollback"),
-                "sync-time-on-resume": OPT_BOOL("Override the guest agent's sync-time-on-resume setting for this call: sync the guest clock after the RAM state is restored"),
+                "sync-time-on-resume": OPT_BOOL("Override the guest agent's sync-time-on-resume setting for this call: sync the guest clock after the RAM state is restored. Proxmox VE 9.3 or later"),
             },
             "required": ["node", "vmid", "snapname"],
         },
@@ -492,7 +494,7 @@ TOOLS = [
                 "dest": OPT_STR("Destination address or CIDR"),
                 "comment": OPT_STR("Rule comment"),
                 "enable": OPT_INT("Enable rule: 1 or 0"),
-                "pos": OPT_INT("Insert at position"),
+                "pos": OPT_INT("Position for the new rule, 0 being the top. Without it the rule goes on top"),
             },
             "required": ["node", "vmid", "type", "action"],
         },
@@ -872,7 +874,7 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
 
     elif name == "add_vm_firewall_rule":
         data = {k: v for k, v in args.items() if k not in ("node", "vmid")}
-        return await client.post(f"{vm}/firewall/rules", data)
+        return await add_rule(client, f"{vm}/firewall/rules", data)
 
     elif name == "delete_vm_firewall_rule":
         params = {}

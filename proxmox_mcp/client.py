@@ -145,6 +145,9 @@ def _api_error(response: httpx.Response) -> httpx.HTTPStatusError:
     message = f"{response.status_code} {response.reason_phrase} for {response.request.method} {response.request.url.path}"
     if detail:
         message += f": {detail}"
+    if "property is not defined in schema" in detail:
+        # Newer options (e.g. sync-time-on-resume, Proxmox VE 9.3) are refused by older nodes.
+        message += " (this Proxmox VE version doesn't have that option; it may need a newer release)"
     return httpx.HTTPStatusError(message, request=response.request, response=response)
 
 
