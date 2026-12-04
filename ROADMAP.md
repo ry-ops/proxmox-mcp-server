@@ -1,5 +1,7 @@
 # Roadmap
 
+add composible/decomposible 3node pve test cluster
+
 Work we plan to do in an upcoming release. Items here are not scheduled yet.
 
 Getting ready for Proxmox VE 9's opt-in Linux 7.3 kernel has its own roadmap:
