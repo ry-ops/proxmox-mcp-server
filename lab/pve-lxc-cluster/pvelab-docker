@@ -158,6 +158,22 @@ join_node() {
 
 token_value() { sed -n 's/.*"value" *: *"\([^"]*\)".*/\1/p'; }
 
+# Containers need a root filesystem: allow container disks on node 1's `local` storage and
+# fetch Proxmox's smallest template (Alpine). pveam checks it against Proxmox's signed index.
+prepare_guests() {
+	local tmpl
+	log "preparing for containers: content on local, Alpine template"
+	dx 1 pvesm set local --content iso,vztmpl,backup,images,rootdir,snippets
+	dx 1 pveam update >/dev/null
+	local arch
+	arch=$(dx 1 dpkg --print-architecture)
+	tmpl=$(dx 1 pveam available --section system |
+		awk -v arch="$arch" '$2 ~ "^alpine-.*-default_.*_" arch "\\." { print $2 }' | sort -V | tail -n 1)
+	[[ -n $tmpl ]] || die "no Alpine template for $arch in pveam's index"
+	dx 1 pveam download local "$tmpl" >/dev/null
+	CT_TEMPLATE="local:vztmpl/$tmpl"
+}
+
 write_env() {
 	local admin audit
 	log "creating API tokens"
@@ -178,6 +194,8 @@ PROXMOX_TLS_FINGERPRINT=$(fingerprint)
 # Read-only token (PVEAuditor on /), for the smoke test and your own checks:
 PVELAB_AUDIT_TOKEN_NAME=mcp-audit
 PVELAB_AUDIT_TOKEN_VALUE=$audit
+# A container template on $(cname 1), for container tests:
+PVELAB_CT_TEMPLATE=${CT_TEMPLATE:-}
 EOF
 	)
 }
@@ -197,6 +215,7 @@ cmd_up() {
 		die "no quorum on the new cluster"
 	}
 	for i in $(seq 2 "$NODES"); do join_node "$i"; done
+	prepare_guests
 	write_env
 	cmd_status
 	log "MCP server settings: $STATE/mcp.env (or 'pvelab-docker env')"

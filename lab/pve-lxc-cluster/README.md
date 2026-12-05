@@ -75,7 +75,13 @@ What the HA checks found about Proxmox VE 9.3.1 itself, and what the server's to
 a rule for a guest HA doesn't manage is refused (`cannot use unmanaged resource(s)`); a negative
 resource-affinity rule may not include a guest that a node-affinity rule gives several
 priorities; deleting a rule that doesn't exist reports success; and Proxmox's 400s for invalid
-rules arrive wrapped in a 500 (`500 create ha rule failed: 400 Rule ... is invalid`).
+rules arrive wrapped in a 500 (`500 create ha rule failed: 400 Rule ... is invalid`), which the
+HA tools now unwrap and report as the 400.
+
+From the migrate, relocate and maintenance checks: a guest in the `ignored` HA state counts as
+"not HA managed" and can't be migrated through HA; Proxmox accepts an HA migrate to a node that
+isn't in the cluster (`requested-node: mcplab-9`) without an error, so
+`migrate_ha_resource` and `relocate_ha_resource` now check the target themselves; and arm/disarm are accepted even with the HA manager in standby.
 
 `smoke.py` is where live tests go: add a check there and every pull request runs it against
 a real cluster.
@@ -114,10 +120,11 @@ can test:
 | Storage definitions, `dir` storage, backup jobs, vzdump of containers | ✅ | No block devices, so no LVM, ZFS or Ceph *inside* the lab. |
 | Cluster options, notifications, firewall config, SDN config | ✅ | SDN *apply* may need ifupdown2/FRR inside the node. Not checked yet. |
 | HA rules and resources: create, update, delete, status, arm/disarm | ✅ (API) | Rules are covered by `smoke.py` in CI. One exception: **negative resource-affinity rules (keep apart) are always refused in the lab.** Proxmox counts "available nodes" from the HA manager, which reports `standby (CRM watchdog standby)` without a watchdog. |
-| HA failover, fencing, `set_node_maintenance` doing anything | ❌ | **Deliberately.** Fencing needs a watchdog, and the only one a container could reach is the *host's*. If a lab node armed it, the host would reboot when that node stopped. pvelab masks `watchdog-mux` and refuses to run a node that can see `/dev/watchdog`. Use nested VMs for this (ROADMAP-KERNEL.md). |
+| HA failover, fencing, maintenance mode doing anything | ❌ | **Deliberately.** Fencing needs a watchdog, and the only one a container could reach is the *host's*. If a lab node armed it, the host would reboot when that node stopped. pvelab masks `watchdog-mux` and refuses to run a node that can see `/dev/watchdog`. So the HA manager never runs: HA migrate and relocate are accepted but only queued, and `set_node_maintenance` is refused with `not tracked by HA yet`. `smoke.py` checks exactly that. Use nested VMs for the real thing (ROADMAP-KERNEL.md). |
 | VM configs: create, configure, snapshot config, delete | ✅ | |
 | Starting VMs | ⚠️ | No `/dev/kvm`. A VM with `kvm: 0` (software emulation), no disk and no NIC should start, so start, stop and migrate *flows* can be tested slowly. Not checked yet. |
-| Containers inside the lab | ⚠️ | Create, configure and delete should work on `dir` storage. Starting them needs `LAB_NESTED_GUESTS=1` (AppArmor unconfined, experimental). |
+| Offline VM migration (`migrate_vm`) | ✅ | A diskless, stopped VM to another node and back, in CI. |
+| Containers inside the lab | ✅ / ⚠️ | Create, offline migration between nodes, and delete are covered by `smoke.py` in CI: an Alpine template and a directory root disk (`local:0`). Starting them needs `LAB_NESTED_GUESTS=1` on the LXC backend (experimental); not tried in Docker. |
 | Kernel tools (`get_node_kernel`, the 7.3 comparison) | ❌ | Every node reports the **host's** kernel. That is a useful check of the tool, but not a test of 7.3. |
 | Ceph, disks/SMART, ZFS pools, subscriptions, apt kernel upgrades | ❌ | Need real or virtual block devices and a bootable node. |
 

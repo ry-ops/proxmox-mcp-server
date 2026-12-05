@@ -104,6 +104,9 @@ async def as_admin(env: dict[str, str]) -> None:
         check(not err, f"delete_pool: {deleted if err else 'deleted'}")
 
         await ha_rules(s, names)
+        await ha_moves(s, names)
+        await ha_switches(s, names)
+        await container_move(s, names, env.get("PVELAB_CT_TEMPLATE", ""))
 
 
 def items(value) -> set[str]:
@@ -203,6 +206,9 @@ async def ha_rules(s: ClientSession, names: list[str]) -> None:
             err and "multiple priorities" in str(out),
             f"create_ha_rule conflicting with {RULES[0]} is refused: {str(out)[:200]}",
         )
+        # Proxmox wraps this 400 in a 500; the HA tools report the 400.
+        error = out.get("error", "") if isinstance(out, dict) else str(out)
+        check(error.startswith("400 "), f"the refusal is reported as a 400: {error[:60]}")
         err, out = await call(s, "delete_ha_rule", {"rule": RULES[0]})
         check(not err, f"delete_ha_rule {RULES[0]}: {out if err else 'ok'}")
         err, out = await call(s, "get_ha_rule", {"rule": RULES[0]})
@@ -283,6 +289,258 @@ async def ha_rules(s: ClientSession, names: list[str]) -> None:
         check(not left, f"cleanup: no HA resources left ({sorted(left)})")
 
 
+# Migrate and relocate. Two HA guests and one plain guest, all diskless and never started.
+MOVE_HA = (9111, 9112)
+MOVE_PLAIN = 9113
+MOVE_SIDS = tuple(f"vm:{v}" for v in MOVE_HA)
+MOVE_RULE = "smoke-together"
+
+
+async def where(s: ClientSession, vmid: int) -> str | None:
+    """The node a guest is on, from the cluster's resource list."""
+    err, out = await call(s, "get_cluster_resources", {"type": "vm"})
+    for r in data(out) or []:
+        if r.get("vmid") == vmid:
+            return r.get("node")
+    return None
+
+
+async def moves_cleanup(s: ClientSession) -> None:
+    await call(s, "delete_ha_rule", {"rule": MOVE_RULE})
+    for sid in MOVE_SIDS:
+        await call(s, "delete_ha_resource", {"sid": sid})
+    for vmid in (*MOVE_HA, MOVE_PLAIN):
+        node = await where(s, vmid)
+        if node:
+            await call(s, "delete_vm", {"node": node, "vmid": vmid, "purge": True, "wait": True})
+
+
+def short(out) -> str:
+    return str(out.get("error", out) if isinstance(out, dict) else out)[:220]
+
+
+async def ha_moves(s: ClientSession, names: list[str]) -> None:
+    """migrate_ha_resource and relocate_ha_resource, and a real offline migrate_vm.
+
+    The lab's HA manager is in watchdog standby, so HA moves are only queued: what Proxmox
+    accepts or refuses is checked, and where the guest ends up is recorded, not judged.
+    migrate_vm doesn't go through HA, so that move is real and checked.
+    """
+    print("migrate and relocate:")
+    if len(names) < 2:
+        check(False, f"moves need two nodes, have {names}")
+        return
+    n1, n2 = names[0], names[1]
+    await moves_cleanup(s)  # leftovers from an aborted run
+    try:
+        for vmid in (*MOVE_HA, MOVE_PLAIN):
+            err, out = await call(
+                s,
+                "create_vm",
+                {
+                    "node": n1,
+                    "vmid": vmid,
+                    "name": f"move-smoke-{vmid}",
+                    "memory": 64,
+                    "wait": True,
+                },
+            )
+            check(not err, f"create_vm {vmid} on {n1}: {short(out) if err else 'ok'}")
+        for sid in MOVE_SIDS:
+            err, out = await call(s, "add_ha_resource", {"sid": sid, "state": "ignored"})
+            check(not err, f"add_ha_resource {sid} state=ignored: {short(out) if err else 'ok'}")
+
+        # Refused: a guest HA doesn't manage.
+        plain = f"vm:{MOVE_PLAIN}"
+        for tool in ("migrate_ha_resource", "relocate_ha_resource"):
+            err, out = await call(s, tool, {"sid": plain, "node": n2})
+            check(err, f"{tool} {plain} (not HA-managed) is refused: {short(out)}")
+
+        # A guest in the "ignored" state counts as not HA-managed too.
+        sid = MOVE_SIDS[0]
+        err, out = await call(s, "migrate_ha_resource", {"sid": sid, "node": n2})
+        check(
+            err and "not HA managed" in str(out),
+            f"migrate_ha_resource {sid} in state ignored is refused: {short(out)}",
+        )
+
+        for one in MOVE_SIDS:
+            err, out = await call(s, "update_ha_resource", {"sid": one, "state": "stopped"})
+            check(not err, f"update_ha_resource {one} state=stopped: {short(out) if err else 'ok'}")
+        # Proxmox would queue this; the tools check the target is a cluster member.
+        for tool in ("migrate_ha_resource", "relocate_ha_resource"):
+            err, out = await call(s, tool, {"sid": sid, "node": "mcplab-9"})
+            check(
+                err and "not in the cluster" in str(out),
+                f"{tool} to a node not in the cluster is refused: {short(out)}",
+            )
+        err, out = await call(s, "migrate_ha_resource", {"sid": sid, "node": n2})
+        check(
+            not err and (data(out) or {}).get("requested-node") == n2,
+            f"migrate_ha_resource {sid} -> {n2} is accepted: {short(out)}",
+        )
+        info(f"migrate_ha_resource answer: {data(out)!r}")
+        err, out = await call(s, "relocate_ha_resource", {"sid": MOVE_SIDS[1], "node": n2})
+        check(not err, f"relocate_ha_resource {MOVE_SIDS[1]} -> {n2} is accepted: {short(out)}")
+        info(f"relocate_ha_resource answer: {data(out)!r}")
+
+        # With a keep-together rule, Proxmox 9 says which guests would move along.
+        err, out = await call(
+            s,
+            "create_ha_rule",
+            {
+                "rule": MOVE_RULE,
+                "type": "resource-affinity",
+                "resources": ",".join(MOVE_SIDS),
+                "affinity": "positive",
+            },
+        )
+        check(not err, f"create_ha_rule {MOVE_RULE} (positive): {short(out) if err else 'ok'}")
+        err, out = await call(s, "migrate_ha_resource", {"sid": sid, "node": n2})
+        info(
+            f"migrate_ha_resource with a keep-together rule: {'error' if err else 'ok'}: {out!r}"[
+                :400
+            ]
+        )
+
+        await asyncio.sleep(10)
+        info(f"after 10s, {sid} is on {await where(s, MOVE_HA[0])} (no HA manager in the lab)")
+        err, out = await call(s, "get_ha_manager_status")
+        info(f"get_ha_manager_status: {str(data(out))[:300]}")
+
+        # A real move: offline migrate_vm of the plain guest, there and back.
+        for src, dst in ((n1, n2), (n2, n1)):
+            err, out = await call(
+                s, "migrate_vm", {"node": src, "vmid": MOVE_PLAIN, "target": dst, "wait": True}
+            )
+            task = out.get("task", {}) if isinstance(out, dict) else {}
+            check(
+                not err and task.get("ok") is True,
+                f"migrate_vm {MOVE_PLAIN} {src} -> {dst} (offline): {short(out) if err else task}",
+            )
+            now = await where(s, MOVE_PLAIN)
+            check(now == dst, f"{MOVE_PLAIN} is on {dst} after the move (on {now})")
+    finally:
+        await moves_cleanup(s)
+        left = [v for v in (*MOVE_HA, MOVE_PLAIN) if await where(s, v)]
+        check(not left, f"cleanup: no move-smoke guests left ({left})")
+
+
+def ha_view(out, node: str | None = None) -> str:
+    """The HA status lines worth recording: quorum, the master, and one node's LRM."""
+    keep = []
+    for e in data(out) or []:
+        if e.get("type") in ("quorum", "master", "fencing") or (node and e.get("node") == node):
+            keep.append(f"{e.get('id')}={e.get('status')}")
+    return "; ".join(keep)[:300]
+
+
+async def ha_switches(s: ClientSession, names: list[str]) -> None:
+    """set_node_maintenance, disarm_ha and arm_ha: cluster-wide switches, so lab only.
+
+    Like moves, these are commands for the HA manager, which is in watchdog standby in the
+    lab: what Proxmox accepts or refuses is checked, the HA status is recorded. Maintenance is
+    switched off and HA re-armed at the end, whatever happened.
+    """
+    print("maintenance, disarm and arm:")
+    if len(names) < 2:
+        check(False, f"needs two nodes, have {names}")
+        return
+    n2 = names[1]
+    try:
+        err, out = await call(s, "get_ha_status")
+        info(f"get_ha_status before: {ha_view(out, n2)}")
+
+        # The HA manager has never run in the lab, so it tracks no node, and Proxmox refuses
+        # maintenance either way. (A cluster with a running HA manager should accept both;
+        # that is untested here.)
+        for mode in ("enable", "disable"):
+            err, out = await call(s, "set_node_maintenance", {"node": n2, "maintenance-mode": mode})
+            check(
+                err and "not tracked by HA" in str(out),
+                f"set_node_maintenance {n2} {mode} is refused (node not tracked by HA): {short(out)}",
+            )
+
+        err, out = await call(
+            s, "set_node_maintenance", {"node": "mcplab-9", "maintenance-mode": "enable"}
+        )
+        check(err, f"set_node_maintenance on a node not in the cluster is refused: {short(out)}")
+
+        for mode in ("freeze", "ignore"):
+            err, out = await call(s, "disarm_ha", {"resource-mode": mode})
+            check(not err, f"disarm_ha resource-mode={mode} is accepted: {short(out)}")
+            err, out = await call(s, "get_ha_status")
+            info(f"get_ha_status disarmed ({mode}): {ha_view(out)}")
+            err, out = await call(s, "arm_ha")
+            check(not err, f"arm_ha after {mode} is accepted: {short(out)}")
+        err, out = await call(s, "get_ha_manager_status")
+        info(f"get_ha_manager_status after: {str(data(out))[:300]}")
+    finally:
+        await call(s, "set_node_maintenance", {"node": n2, "maintenance-mode": "disable"})
+        await call(s, "arm_ha")
+
+
+MOVE_CT = 9114
+
+
+async def container_move(s: ClientSession, names: list[str], template: str) -> None:
+    """Offline migrate_container there and back: a real move of a container's root disk."""
+    print("container migration:")
+    if not template:
+        info("skipped: no PVELAB_CT_TEMPLATE in the env file (pvelab-docker sets it)")
+        return
+    if len(names) < 2:
+        check(False, f"needs two nodes, have {names}")
+        return
+    n1, n2 = names[0], names[1]
+
+    async def cleanup() -> None:
+        node = await where(s, MOVE_CT)
+        if node:
+            await call(
+                s, "delete_container", {"node": node, "vmid": MOVE_CT, "purge": True, "wait": True}
+            )
+
+    await cleanup()  # leftovers from an aborted run
+    try:
+        # A directory root disk ("local:0"): created by unpacking the template, no loop mount.
+        err, out = await call(
+            s,
+            "create_container",
+            {
+                "node": n1,
+                "vmid": MOVE_CT,
+                "ostemplate": template,
+                "hostname": "move-smoke-ct",
+                "rootfs": "local:0",
+                "memory": 64,
+                "unprivileged": False,
+                "wait": True,
+            },
+        )
+        task = out.get("task", {}) if isinstance(out, dict) else {}
+        check(
+            not err and task.get("ok") is True,
+            f"create_container {MOVE_CT} from {template}: {short(out) if err else task}",
+        )
+        for src, dst in ((n1, n2), (n2, n1)):
+            err, out = await call(
+                s,
+                "migrate_container",
+                {"node": src, "vmid": MOVE_CT, "target": dst, "wait": True},
+            )
+            task = out.get("task", {}) if isinstance(out, dict) else {}
+            check(
+                not err and task.get("ok") is True,
+                f"migrate_container {MOVE_CT} {src} -> {dst} (offline): {short(out) if err else task}",
+            )
+            now = await where(s, MOVE_CT)
+            check(now == dst, f"{MOVE_CT} is on {dst} after the move (on {now})")
+    finally:
+        await cleanup()
+        check(not await where(s, MOVE_CT), "cleanup: container removed")
+
+
 async def as_auditor(env: dict[str, str]) -> None:
     print("read-only token (PVEAuditor):")
     env = {
@@ -311,6 +569,15 @@ async def as_auditor(env: dict[str, str]) -> None:
             err and "403" in str(refused),
             f"create_ha_rule is refused with 403: {str(refused)[:160]}",
         )
+        err, refused = await call(
+            s, "set_node_maintenance", {"node": "mcplab-1", "maintenance-mode": "enable"}
+        )
+        check(
+            err and "403" in str(refused),
+            f"set_node_maintenance is refused with 403: {str(refused)[:160]}",
+        )
+        err, refused = await call(s, "disarm_ha", {"resource-mode": "freeze"})
+        check(err and "403" in str(refused), f"disarm_ha is refused with 403: {str(refused)[:160]}")
 
 
 async def main(path: str) -> int:
