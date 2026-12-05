@@ -64,6 +64,7 @@ def fetch_fingerprint(host: str, port: int, server_name: str = "", timeout: floa
 def unverified_context() -> ssl.SSLContext:
     """A context that completes the handshake with any certificate; the pin is the check."""
     ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     return ctx
