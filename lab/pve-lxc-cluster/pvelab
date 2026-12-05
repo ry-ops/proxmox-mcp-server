@@ -89,7 +89,9 @@ exists() { pct config "$1" >/dev/null 2>&1; }
 # True only if the container carries this lab's tag. Every destructive step checks it.
 is_ours() {
 	exists "$1" || return 1
-	pct config "$1" | awk -F': ' '$1 == "tags" { print $2 }' | tr ';, ' '\n' | grep -qxF "$TAG"
+	# grep reads a here-string, not a pipe: with pipefail, grep -q exiting at the first match could
+	# kill the writer with SIGPIPE and turn a match into a failure.
+	grep -qxF "$TAG" <<<"$(pct config "$1" | awk -F': ' '$1 == "tags" { print $2 }' | tr ';, ' '\n')"
 }
 
 claim_vmid() {
@@ -280,7 +282,7 @@ cmd_image() {
 	local tmpl
 	tmpl=$(latest_template)
 	[[ -n $tmpl ]] || die "no debian-$DEBIAN_MAJOR-standard template found by pveam"
-	if ! pveam list "$LAB_TEMPLATE_STORAGE" | grep -qF "$tmpl"; then
+	if ! grep -qF "$tmpl" <<<"$(pveam list "$LAB_TEMPLATE_STORAGE")"; then
 		log "downloading $tmpl"
 		pveam download "$LAB_TEMPLATE_STORAGE" "$tmpl"
 	fi
@@ -340,7 +342,7 @@ member_count() {
 	in_ct "$(vmid_of 1)" pvecm nodes 2>/dev/null | awk '$1 ~ /^[0-9]+$/' | wc -l
 }
 
-quorate() { in_ct "$(vmid_of 1)" pvecm status 2>/dev/null | grep -Eq '^Quorate:[[:space:]]+Yes'; }
+quorate() { grep -Eq '^Quorate:[[:space:]]+Yes' <<<"$(in_ct "$(vmid_of 1)" pvecm status 2>/dev/null)"; }
 
 has_members() { [[ $(member_count) -ge $1 ]]; }
 
@@ -407,7 +409,7 @@ start_all() {
 	return 0
 }
 
-has_snapshot() { pct listsnapshot "$1" 2>/dev/null | grep -q '\bclean\b'; }
+has_snapshot() { grep -q '\bclean\b' <<<"$(pct listsnapshot "$1" 2>/dev/null)"; }
 
 cmd_snapshot() {
 	host_checks

@@ -60,9 +60,10 @@ Things the first CI runs taught us:
   `cluster not ready - no quorum?`. pvelab-docker waits on the API, and retries a join that
   is refused anyway.
 - The Proxmox keyring is downloaded from `enterprise.proxmox.com` and checked against a pinned
-  sha512 (`PVELAB_KEYRING_SHA512`). The pin is what the first CI build fetched over HTTPS.
-  Compare it once with the checksum on Proxmox's "Install Proxmox VE on Debian 13 Trixie" wiki
-  page.
+  sha512 (`PVELAB_KEYRING_SHA512`). The pin is what the first CI build fetched over HTTPS, and
+  it was checked against a second source on 2026-12-05: the same file's sha256
+  (`136673be…08db6e45`) matches the one on Proxmox's "Install Proxmox VE on Debian 13 Trixie"
+  wiki page.
 
 `.github/workflows/lab-cluster.yml` runs all of this on every pull request that touches
 `proxmox_mcp/` or the lab, weekly (to catch Proxmox package updates), and by hand with a

@@ -15,8 +15,12 @@ from dotenv import load_dotenv
 
 from . import gates, tlspin
 
-# Load .env before reading the settings below; they are read once, at import time.
-load_dotenv()
+# Load .env before reading the settings below; they are read once, at import time. python-dotenv
+# looks for it upward from this package's folder, so a clone's .env applies wherever the server
+# is started from. PROXMOX_DOTENV=0 skips it: the environment alone configures the server (the
+# test suite and the lab smoke test use it, so a developer's real .env can't leak in).
+if os.getenv("PROXMOX_DOTENV", "1").strip().lower() not in ("0", "false", "no", "off"):
+    load_dotenv()
 
 PROXMOX_HOST = os.getenv("PROXMOX_HOST", "")
 PROXMOX_PORT = os.getenv("PROXMOX_PORT", "8006")

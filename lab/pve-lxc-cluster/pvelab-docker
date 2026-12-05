@@ -127,7 +127,7 @@ member_count() { dx 1 pvecm nodes 2>/dev/null | awk '$1 ~ /^[0-9]+$/' | wc -l; }
 has_members() { [[ $(member_count) -ge $1 ]]; }
 # Quorum as the cluster filesystem sees it, which is what a join checks. corosync reports it a
 # few seconds earlier, and a join in between is refused with "no quorum?".
-quorate() { dx 1 pvesh get /cluster/status --output-format json 2>/dev/null | grep -Eq '"quorate" *: *1'; }
+quorate() { grep -Eq '"quorate" *: *1' <<<"$(dx 1 pvesh get /cluster/status --output-format json 2>/dev/null)"; }
 
 join_node() {
 	local i=$1 before attempt out

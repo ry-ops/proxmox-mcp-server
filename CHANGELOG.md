@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- `PROXMOX_DOTENV=0` skips loading `.env`, so only the environment configures the server. The
+  test suite and the lab smoke test set it: `.env` is found from the package's folder, not the
+  working directory, so a clone's real `.env` (a host, a token, `PROXMOX_READ_ONLY`) used to leak
+  into test runs and could override the lab's TLS settings.
+
 ### Fixed
 - **HA tools report the 4xx Proxmox refused a request with, not the 500 it wraps it in.**
   Proxmox VE's HA API re-raises its own validation errors as `500 create ha rule failed: 400
