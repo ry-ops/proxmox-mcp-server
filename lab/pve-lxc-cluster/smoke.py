@@ -190,17 +190,26 @@ async def ha_rules(s: ClientSession, names: list[str]) -> None:
             f"get_ha_rule after update: strict={rule.get('strict')} comment={rule.get('comment')}",
         )
 
-        # resource-affinity: keep the two VMs on separate nodes, then disable the rule
-        err, out = await call(
-            s,
-            "create_ha_rule",
-            {
-                "rule": RULES[1],
-                "type": "resource-affinity",
-                "resources": ",".join(SIDS),
-                "affinity": "negative",
-            },
+        # Proxmox checks rules against each other: a negative resource-affinity rule may not
+        # include a guest that a node-affinity rule gives more than one priority.
+        apart = {
+            "rule": RULES[1],
+            "type": "resource-affinity",
+            "resources": ",".join(SIDS),
+            "affinity": "negative",
+        }
+        err, out = await call(s, "create_ha_rule", apart)
+        check(
+            err and "multiple priorities" in str(out),
+            f"create_ha_rule conflicting with {RULES[0]} is refused: {str(out)[:200]}",
         )
+        err, out = await call(s, "delete_ha_rule", {"rule": RULES[0]})
+        check(not err, f"delete_ha_rule {RULES[0]}: {out if err else 'ok'}")
+        err, out = await call(s, "get_ha_rule", {"rule": RULES[0]})
+        check(err, f"get_ha_rule after delete is an error: {str(out)[:120]}")
+
+        # resource-affinity: keep the two VMs on separate nodes, then disable the rule
+        err, out = await call(s, "create_ha_rule", apart)
         check(not err, f"create_ha_rule resource-affinity negative: {out if err else 'ok'}")
         err, got = await call(s, "get_ha_rule", {"rule": RULES[1]})
         rule = data(got) or {}
@@ -224,12 +233,13 @@ async def ha_rules(s: ClientSession, names: list[str]) -> None:
         err, out = await call(s, "list_ha_rules", {"type": "resource-affinity"})
         ids = {r.get("rule") for r in data(out) or []}
         check(not err and ids == {RULES[1]}, f"list_ha_rules type=resource-affinity: {ids}")
-        err, out = await call(s, "list_ha_rules", {"resource": SIDS[1]})
+        err, out = await call(s, "list_ha_rules", {"type": "node-affinity"})
         ids = {r.get("rule") for r in data(out) or []}
-        check(not err and ids == {RULES[1]}, f"list_ha_rules resource={SIDS[1]}: {ids}")
-        err, out = await call(s, "list_ha_rules", {"resource": SIDS[0]})
-        ids = {r.get("rule") for r in data(out) or []}
-        check(not err and ids == set(RULES), f"list_ha_rules resource={SIDS[0]}: {ids}")
+        check(not err and not ids, f"list_ha_rules type=node-affinity: {ids}")
+        for sid in SIDS:
+            err, out = await call(s, "list_ha_rules", {"resource": sid})
+            ids = {r.get("rule") for r in data(out) or []}
+            check(not err and ids == {RULES[1]}, f"list_ha_rules resource={sid}: {ids}")
 
         # what Proxmox does with a rule for a guest HA doesn't manage: recorded, not judged
         err, out = await call(
@@ -251,12 +261,10 @@ async def ha_rules(s: ClientSession, names: list[str]) -> None:
         err, out = await call(s, "get_ha_status")
         check(not err, "get_ha_status")
 
-        # delete, and check they're gone
-        for r in RULES:
-            err, out = await call(s, "delete_ha_rule", {"rule": r})
-            check(not err, f"delete_ha_rule {r}: {out if err else 'ok'}")
-        err, out = await call(s, "get_ha_rule", {"rule": RULES[0]})
-        check(err, f"get_ha_rule after delete is an error: {str(out)[:120]}")
+        err, out = await call(s, "delete_ha_rule", {"rule": RULES[1]})
+        check(not err, f"delete_ha_rule {RULES[1]}: {out if err else 'ok'}")
+        err, out = await call(s, "delete_ha_rule", {"rule": "smoke-never-existed"})
+        info(f"delete_ha_rule for a rule that doesn't exist: {'error' if err else 'no error'}")
         err, out = await call(s, "list_ha_rules")
         check(not err and not data(out), f"list_ha_rules is empty again: {data(out)}")
     finally:
