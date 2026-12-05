@@ -11,7 +11,7 @@ Two backends, same cluster:
 |---|---|---|
 | Runs on | a Proxmox VE host (`pct`) | any Linux machine with Docker, and GitHub Actions |
 | Nodes are | privileged LXC containers | privileged systemd containers |
-| Reset | snapshot rollback, seconds | delete and start again from the image, about 3 minutes |
+| Reset | snapshot rollback, seconds | delete and start again from the image, about 1.5 minutes |
 | Status | **not yet run on a real host** | **runs in CI**: Proxmox VE 9.3.1, 3 nodes, smoke test green |
 
 This directory doesn't depend on the server code and nothing in the server depends on it. To
@@ -41,7 +41,7 @@ delete the lab itself.
 ## Docker backend and CI
 
 ```bash
-./pvelab-docker up                       # builds the image the first time (~2.5 min), then ~3 min
+./pvelab-docker up                       # builds the image the first time (~2 min), then ~1.5 min
 ./pvelab-docker env > ~/mcplab.env       # node 1 is 10.99.0.11 on a Docker network
 uv run --locked python lab/pve-lxc-cluster/smoke.py ~/.local/state/pvelab/mcplab/mcp.env
 ./pvelab-docker remove 3 && ./pvelab-docker add 3
@@ -69,7 +69,7 @@ Things the first CI runs taught us:
 choice of `pve-no-subscription` or `pve-test`. It builds the image, starts the cluster, runs
 `smoke.py` (through the MCP server over stdio, with the admin token and then the PVEAuditor
 token, which must get a 403 on writes), takes node 3 out and back in, runs the smoke test
-again, and dumps the node journals if anything fails. A full run takes about 7 minutes.
+again, and dumps the node journals if anything fails. A full run takes under 5 minutes.
 
 `smoke.py` is where live tests go: add a check there and every pull request runs it against
 a real cluster.
