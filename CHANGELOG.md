@@ -6,15 +6,26 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-### Changed
-- The pvelab node image's base, `debian:trixie`, is pinned by digest like the server's image,
-  and Dependabot updates it weekly.
+## [3.1.0] - 2026-12-05
+
+HA fixes found by the new live-cluster test, and `PROXMOX_DOTENV`. Nothing to change when
+upgrading from 3.0.0.
 
 ### Added
+- **A live test against a real Proxmox VE cluster on every pull request** (`lab/pve-lxc-cluster`).
+  `pvelab-docker` starts a 3-node Proxmox VE 9 cluster in containers on the CI runner, and
+  `smoke.py` drives the server against it over MCP: cluster status, pools, HA rules and resources,
+  HA moves, maintenance and arm/disarm, offline VM and container migration, and a PVEAuditor
+  token that must get 403s. It also takes a node out and puts it back. `pvelab` builds the same
+  cluster from LXC containers on a Proxmox VE host. Neither ships in the package or the image.
 - `PROXMOX_DOTENV=0` skips loading `.env`, so only the environment configures the server. The
   test suite and the lab smoke test set it: `.env` is found from the package's folder, not the
   working directory, so a clone's real `.env` (a host, a token, `PROXMOX_READ_ONLY`) used to leak
   into test runs and could override the lab's TLS settings.
+
+### Changed
+- The pvelab node image's base, `debian:trixie`, is pinned by digest like the server's image,
+  and Dependabot updates it weekly.
 
 ### Fixed
 - **HA tools report the 4xx Proxmox refused a request with, not the 500 it wraps it in.**
@@ -613,7 +624,8 @@ released on its own.
 
 Initial release.
 
-[Unreleased]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.4...v3.0.0
 [2.18.4]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.3...v2.18.4
 [2.18.3]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.2...v2.18.3
