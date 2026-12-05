@@ -10,7 +10,7 @@ security updates reach it without a code change.
 
 | Version | Supported |
 | ------- | --------- |
-| 2.18.x (latest) | Yes |
+| 3.0.x (latest) | Yes |
 | Older | No: upgrade to the latest release |
 
 ## Reporting a vulnerability
