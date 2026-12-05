@@ -1,0 +1,70 @@
+name: Live cluster (pvelab)
+
+# Starts a real 3-node Proxmox VE cluster in Docker containers on the runner and drives the
+# MCP server against it. See lab/pve-lxc-cluster/README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: Proxmox VE repository
+        type: choice
+        options: [pve-no-subscription, pve-test]
+        default: pve-no-subscription
+  pull_request:
+    paths:
+      - "proxmox_mcp/**"
+      - "lab/pve-lxc-cluster/**"
+      - ".github/workflows/lab-cluster.yml"
+  push:
+    paths:
+      - "lab/pve-lxc-cluster/**"
+      - ".github/workflows/lab-cluster.yml"
+  schedule:
+    - cron: "17 5 * * 1" # weekly: catch Proxmox package updates that break something
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-cluster-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PVELAB_REPO: ${{ inputs.repo || 'pve-no-subscription' }}
+      PVELAB_STATE: ${{ runner.temp }}/pvelab
+      LAB: lab/pve-lxc-cluster
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+      - name: Runner facts
+        run: |
+          uname -r; docker version --format '{{.Server.Version}}'
+          stat -fc %T /sys/fs/cgroup; ls -l /dev/fuse /dev/watchdog* 2>&1 || true
+      - name: Build the node image
+        run: $LAB/pvelab-docker build
+      - name: Start the cluster
+        run: $LAB/pvelab-docker up
+      - name: MCP smoke test
+        run: |
+          uv sync --locked
+          uv run --locked python $LAB/smoke.py "$PVELAB_STATE/mcp.env"
+      - name: Take node 3 out and put it back
+        run: |
+          $LAB/pvelab-docker remove 3
+          $LAB/pvelab-docker add 3
+          PVELAB_NODES=3 uv run --locked python $LAB/smoke.py "$PVELAB_STATE/mcp.env"
+      - name: Node logs
+        if: failure()
+        run: $LAB/pvelab-docker logs
+      - name: Tear down
+        if: always()
+        run: $LAB/pvelab-docker down

@@ -1,0 +1,13 @@
+[Unit]
+Description=pvelab: per-node setup before Proxmox VE starts
+DefaultDependencies=no
+After=local-fs.target
+Before=pve-cluster.service ssh.service watchdog-mux.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pvelab-firstboot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
