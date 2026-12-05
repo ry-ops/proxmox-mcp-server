@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-05
+
 ### Fixed
 - **A user without a realm stops the server with a clear error.** `PROXMOX_USER=root` (instead of
   `root@pam`) used to start and then fail every call with a bare 401. Now startup says the realm
@@ -631,7 +633,8 @@ released on its own.
 
 Initial release.
 
-[Unreleased]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.4...v3.0.0
 [2.18.4]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.3...v2.18.4
