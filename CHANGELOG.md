@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- **A user without a realm stops the server with a clear error.** `PROXMOX_USER=root` (instead of
+  `root@pam`) used to start and then fail every call with a bare 401. Now startup says the realm
+  is missing and gives examples. A whole token ID in `PROXMOX_TOKEN_NAME` (`root@pam!mcp` instead
+  of `mcp`) is caught the same way. Found installing the Claude Desktop bundle, whose form field
+  now says "root@pam, not root".
+
 ## [3.1.0] - 2026-12-05
 
 HA fixes found by the new live-cluster test, and `PROXMOX_DOTENV`. Nothing to change when

@@ -37,7 +37,7 @@ SETTINGS: list[tuple[str, str, dict]] = [
         "default": 8006, "min": 1, "max": 65535}),
     ("proxmox_user", "PROXMOX_USER", {
         "type": "string", "title": "User",
-        "description": "The token's user with its realm, e.g. root@pam or mcp@pve",
+        "description": "Include the realm: root@pam, not root (or mcp@pve for a Proxmox VE user)",
         "required": True}),
     ("proxmox_token_name", "PROXMOX_TOKEN_NAME", {
         "type": "string", "title": "API token name",
