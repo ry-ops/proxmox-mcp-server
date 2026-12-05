@@ -25,7 +25,7 @@ from typing import Any
 
 import httpx
 
-from . import tlspin
+from . import gates, tlspin
 from .client import (
     _UNSAFE_PATH,
     PROXMOX_READ_ONLY,
@@ -142,6 +142,7 @@ class PdmClient:
             raise PermissionError(f"Read-only mode (PROXMOX_READ_ONLY): refusing {method} {path}")
         if _UNSAFE_PATH.search(path):
             raise PermissionError(f"Refusing {method} {path!r}: unsafe API path")
+        gates.check_request(method, path, body or params)
         if method not in ("GET", "POST", "PUT", "DELETE"):
             raise ValueError(f"Unsupported method: {method}")
         if params:

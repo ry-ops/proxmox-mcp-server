@@ -13,7 +13,7 @@ from typing import Any
 import httpx
 from dotenv import load_dotenv
 
-from . import tlspin
+from . import gates, tlspin
 
 # Load .env before reading the settings below; they are read once, at import time.
 load_dotenv()
@@ -292,6 +292,7 @@ class ProxmoxClient:
             )
         if _UNSAFE_PATH.search(path):
             raise PermissionError(f"Refusing {method} {path!r}: unsafe API path")
+        gates.check_request(method, path, data)
         if method not in ("GET", "POST", "PUT", "DELETE"):
             raise ValueError(f"Unsupported method: {method}")
         url = f"{self.base_url}{path}"

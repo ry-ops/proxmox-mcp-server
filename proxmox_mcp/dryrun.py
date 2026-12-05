@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import audit
+from . import audit, gates
 from .client import _UNSAFE_PATH
 
 WRITE_METHODS = ("POST", "PUT", "DELETE")
@@ -48,6 +48,7 @@ class DryRunClient:
     ) -> Any:
         if _UNSAFE_PATH.search(path):
             raise PermissionError(f"Refusing {method} {path!r}: unsafe API path")
+        gates.check_request(method, path, params)  # a gated action is refused, not planned
         if self.request_plan is not None:  # a handler that swallowed Planned and carried on
             raise Planned()
         plan: dict[str, Any] = {"method": method, "path": path}

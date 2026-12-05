@@ -385,6 +385,7 @@ The tools are generated from PDM's published API schema; [ROADMAP.md](ROADMAP.md
 | `PROXMOX_TOOLSETS` | | all | Comma-separated API areas to load; see below |
 | `PROXMOX_NO_DESTRUCTIVE` | | `false` | Hide the 78 tools that delete, stop, wipe or roll back; see [Safety](#read-only) |
 | `PROXMOX_PROTECTED_VMIDS` | | | Guest IDs and ranges no tool may change, e.g. `100,101,9000-9010` |
+| `PROXMOX_NO_DELETE`, `PROXMOX_NO_GUEST_EXEC`, `PROXMOX_NO_SECRETS`, `PROXMOX_NO_POWER` | | `false` | Switch off one kind of action, by tool and by request; see [Switch off one kind of action](#gates) |
 | `PROXMOX_DENY_TOOLS` | | | Tools never to offer, by name or pattern, e.g. `vm_agent_exec,delete_*`; see [Deny single tools](#deny) |
 | `PROXMOX_WAIT_TIMEOUT` | | `900` | Seconds a `wait` lasts before it returns with the task still running |
 | `MCP_HTTP_HOST` | | `127.0.0.1` | HTTP entrypoint only: bind address |
@@ -540,6 +541,21 @@ Ask "what would that change?" before a write. The `dry_run` tool takes a write t
 ```
 
 Passing `dry_run: true` to the write tool itself does the same. It's one tool rather than an input on each of the 222 write tools because that input would add about 11k tokens to every turn. The argument checks, protected guests and roles apply as usual, so a call that would be refused is refused in the dry run too, and the audit log records it under the write tool's name with the outcome `dry_run`. The read role doesn't see it, and read-only mode leaves it out. A test runs every write tool in dry-run mode and fails if any of them sends a POST, PUT or DELETE. The `deploy_*` tools have no dry run because they download images and build seed ISOs before their first API call. A tool that sends several writes, each built from the last, shows only the first; the five add-rule tools say so when `pos` moves the new rule.
+
+<a id="gates"></a>
+
+### 🎚️ Switch off one kind of action
+
+Between all writes and read-only there are four switches, each off by default:
+
+| Setting | Switches off | Tools hidden |
+|---|---|---|
+| `PROXMOX_NO_DELETE=true` | Deleting anything (guests, snapshots, storage, users, rules, pools…), wiping or unlinking disks, reverting pending network changes, revoking certificates | 53 |
+| `PROXMOX_NO_GUEST_EXEC=true` | Running commands in a guest, reading or writing files in it, setting a guest user's password, opening a console | 5 |
+| `PROXMOX_NO_SECRETS=true` | Creating or setting credentials: API tokens (their secret is shown once), passwords, TFA, custom certificates and keys, the subscription key, ACME accounts, console tickets | 9 |
+| `PROXMOX_NO_POWER=true` | Starting, stopping, shutting down, rebooting, resetting, suspending or resuming guests and nodes, waking nodes | 25 |
+
+Each switch works twice. The matching tools are hidden and refused by name, as with `PROXMOX_DENY_TOOLS`, **and** the API client refuses the matching request whichever tool builds it. So `PROXMOX_NO_POWER` also stops a restore, create or rollback with `start=1` and the `deploy_*` tools' final boot, and `PROXMOX_NO_GUEST_EXEC` stops any path to `agent/exec` or `agent/file-read`. A dry run of a switched-off action is refused too. The switches cover Datacenter Manager tools as well. Tests run every tool in each category and check that its own request is refused, and run every other write tool and check that none is.
 
 <a id="deny"></a>
 
