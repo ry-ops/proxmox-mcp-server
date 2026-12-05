@@ -47,6 +47,23 @@ _UNSAFE_PATH = re.compile(r"(?:^|/)\.{1,2}(?:/|$)|[?#\\]")
 TICKET_LIFETIME = 90 * 60
 
 
+def user_problems(user: str, token_name: str) -> list[str]:
+    """Mistakes in the user and token name that Proxmox would only answer with a bare 401."""
+    problems = []
+    if "@" not in user:
+        problems.append(
+            f"PROXMOX_USER={user!r} has no realm. A Proxmox user is name@realm, e.g. root@pam "
+            "(a Linux user on the node) or mcp@pve (a Proxmox VE user). For an API token it's the "
+            "part before the ! in the token ID."
+        )
+    if "!" in token_name or "@" in token_name:
+        problems.append(
+            f"PROXMOX_TOKEN_NAME={token_name!r} looks like a whole token ID. It's only the part "
+            "after the !: for root@pam!mcp, PROXMOX_USER=root@pam and PROXMOX_TOKEN_NAME=mcp."
+        )
+    return problems
+
+
 def _validate_config() -> None:
     """Check the Proxmox VE settings. Without PROXMOX_HOST there is nothing to check: the
     server may be talking only to Proxmox Datacenter Manager (see server._validate_config)."""
@@ -54,6 +71,10 @@ def _validate_config() -> None:
         return
     if not PROXMOX_USER:
         print("Error: PROXMOX_HOST and PROXMOX_USER must be set", file=sys.stderr)
+        sys.exit(1)
+    problems = user_problems(PROXMOX_USER, PROXMOX_TOKEN_NAME)
+    if problems:
+        print("\n".join(f"Error: {p}" for p in problems), file=sys.stderr)
         sys.exit(1)
     use_token = PROXMOX_TOKEN_NAME and PROXMOX_TOKEN_VALUE
     use_password = PROXMOX_PASSWORD
