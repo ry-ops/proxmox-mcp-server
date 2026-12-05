@@ -125,24 +125,30 @@ start_node() {
 fingerprint() { dx 1 openssl x509 -noout -fingerprint -sha256 -in /etc/pve/local/pve-ssl.pem | cut -d= -f2; }
 member_count() { dx 1 pvecm nodes 2>/dev/null | awk '$1 ~ /^[0-9]+$/' | wc -l; }
 has_members() { [[ $(member_count) -ge $1 ]]; }
-quorate() { dx 1 pvecm status 2>/dev/null | grep -Eq '^Quorate:[[:space:]]+Yes'; }
+# Quorum as the cluster filesystem sees it, which is what a join checks. corosync reports it a
+# few seconds earlier, and a join in between is refused with "no quorum?".
+quorate() { dx 1 pvesh get /cluster/status --output-format json 2>/dev/null | grep -Eq '"quorate" *: *1'; }
 
 join_node() {
-	local i=$1 before attempt
+	local i=$1 before attempt out
 	before=$(member_count)
 	# POST /cluster/config/join, as the web UI does; pvecm add would prompt for the password. It
 	# starts a task and returns, so success is the member count going up. A join right after
 	# the cluster forms can be refused ("no quorum?") while node 1 settles: try again.
 	for attempt in 1 2 3; do
 		log "joining $(cname "$i") (attempt $attempt)"
-		dx "$i" pvesh create /cluster/config/join --hostname "$(ip_of 1)" --fingerprint "$(fingerprint)" \
-			--password "$(root_password)" --link0 "$(ip_of "$i")" || true
-		wait_for 90 "$(cname "$i") to join" has_members $((before + 1)) && break
+		out=$(dx "$i" pvesh create /cluster/config/join --hostname "$(ip_of 1)" --fingerprint "$(fingerprint)" \
+			--password "$(root_password)" --link0 "$(ip_of "$i")" 2>&1 || true)
+		echo "$out" >&2
+		if [[ $out != *"join aborted"* ]]; then
+			wait_for 90 "$(cname "$i") to join" has_members $((before + 1)) && break
+		fi
 		[[ $attempt == 3 ]] && {
 			cmd_logs "$i"
 			cmd_logs 1
 			die "$(cname "$i") didn't join"
 		}
+		sleep 5
 		wait_for 60 "quorum before retrying" quorate || true
 	done
 	wait_for 120 "quorum" quorate || die "no quorum after $(cname "$i") joined"

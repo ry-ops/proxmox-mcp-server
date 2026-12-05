@@ -5,10 +5,14 @@ hardware or nested VMs. Three privileged containers on one Proxmox VE host each 
 and join one corosync cluster. Each node uses about 600 MB of RAM. After the first build,
 `pvelab reset` puts the whole cluster back to a clean state in seconds.
 
-> **Status: not run on a real host yet.** It was written and linted without a Proxmox host
-> (`tests/safety.sh` checks the ownership guard and config parsing against a fake `pct`). The
-> first `pvelab up` is its first live run. Expect to fix a line or two in the provisioning, and
-> watch the first run.
+Two backends, same cluster:
+
+| | `pvelab` | `pvelab-docker` |
+|---|---|---|
+| Runs on | a Proxmox VE host (`pct`) | any Linux machine with Docker, and GitHub Actions |
+| Nodes are | privileged LXC containers | privileged systemd containers |
+| Reset | snapshot rollback, seconds | delete and start again from the image, about 3 minutes |
+| Status | **not yet run on a real host** | **runs in CI**: Proxmox VE 9.3.1, 3 nodes, smoke test green |
 
 This directory doesn't depend on the server code and nothing in the server depends on it. To
 move it to its own repository:
@@ -34,7 +38,43 @@ If the MCP server you point at the *host* can also write, add the lab's VMID ran
 9900–9909) to that server's `PROXMOX_PROTECTED_VMIDS`. Otherwise a test run on the host could
 delete the lab itself.
 
-## How it works
+## Docker backend and CI
+
+```bash
+./pvelab-docker up                       # builds the image the first time (~2.5 min), then ~3 min
+./pvelab-docker env > ~/mcplab.env       # node 1 is 10.99.0.11 on a Docker network
+uv run --locked python lab/pve-lxc-cluster/smoke.py ~/.local/state/pvelab/mcplab/mcp.env
+./pvelab-docker remove 3 && ./pvelab-docker add 3
+./pvelab-docker down
+```
+
+The node image (`docker/Dockerfile`) is Debian trixie with `pve-manager` and systemd as PID 1.
+It has no kernel, masks `watchdog-mux` and `networking`, and runs a boot unit that deletes any
+`/dev/watchdog*` a privileged container inherits and gives each node its own SSH host keys.
+Things the first CI runs taught us:
+
+- **corosync needs more than Docker's 64 MB `/dev/shm`.** Its IPC rings with pmxcfs fail with
+  `No space left on device`, and the cluster never reports quorum. Nodes get 256 MB.
+- **Ask the cluster filesystem about quorum, not corosync.** `pvecm status` says "Quorate" a
+  few seconds before `/cluster/status` does, and a join in that gap is refused with
+  `cluster not ready - no quorum?`. pvelab-docker waits on the API, and retries a join that
+  is refused anyway.
+- The Proxmox keyring is downloaded from `enterprise.proxmox.com` and checked against a pinned
+  sha512 (`PVELAB_KEYRING_SHA512`). The pin is what the first CI build fetched over HTTPS.
+  Compare it once with the checksum on Proxmox's "Install Proxmox VE on Debian 13 Trixie" wiki
+  page.
+
+`.github/workflows/lab-cluster.yml` runs all of this on every pull request that touches
+`proxmox_mcp/` or the lab, weekly (to catch Proxmox package updates), and by hand with a
+choice of `pve-no-subscription` or `pve-test`. It builds the image, starts the cluster, runs
+`smoke.py` (through the MCP server over stdio, with the admin token and then the PVEAuditor
+token, which must get a 403 on writes), takes node 3 out and back in, runs the smoke test
+again, and dumps the node journals if anything fails. A full run takes about 7 minutes.
+
+`smoke.py` is where live tests go: add a check there and every pull request runs it against
+a real cluster.
+
+## How it works (LXC backend)
 
 1. **Golden image (once).** A privileged Debian container (`nesting=1,fuse=1`). It uses the
    Debian release that matches the host and gets the host's Proxmox keyring, so no key is
@@ -85,11 +125,6 @@ can test:
   containers. That is a different trust level from an MCP server that refuses writes by default.
   It also shouldn't ship in the wheel or the image, and it doesn't. Splitting it into its own
   repository costs one command.
-- **Next: a Docker backend for CI.** The same golden-image idea works in privileged Docker
-  containers with systemd. A GitHub Actions job could then start a 3-node cluster and run the
-  live tests in ROADMAP.md on every pull request, with no lab hardware at all. Today the tests
-  only mock the API. The fuse and systemd-in-Docker details are the open question. This lab
-  answers the Proxmox-side questions first.
 - **Dogfooding later.** Once the server has the cluster-join tools from ROADMAP.md, `pvelab`
   could build the nodes and leave the joins to the MCP server. The lab would then test the
   tools that create it.
