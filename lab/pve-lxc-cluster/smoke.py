@@ -18,6 +18,8 @@ from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
 EXPECTED_NODES = int(os.environ.get("PVELAB_NODES", "3"))
+# A node name no lab uses, for checks that a target outside the cluster is refused.
+NOT_A_MEMBER = "pvelab-not-a-member"
 failures: list[str] = []
 
 
@@ -40,7 +42,10 @@ def read_env(path: str) -> dict[str, str]:
 @asynccontextmanager
 async def server(env: dict[str, str]):
     params = StdioServerParameters(
-        command=sys.executable, args=["-m", "proxmox_mcp.server"], env={**os.environ, **env}
+        command=sys.executable,
+        args=["-m", "proxmox_mcp.server"],
+        # PROXMOX_DOTENV=0: only the lab's settings, never a .env in the clone (a real cluster's).
+        env={**os.environ, **env, "PROXMOX_DOTENV": "0"},
     )
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
@@ -369,7 +374,7 @@ async def ha_moves(s: ClientSession, names: list[str]) -> None:
             check(not err, f"update_ha_resource {one} state=stopped: {short(out) if err else 'ok'}")
         # Proxmox would queue this; the tools check the target is a cluster member.
         for tool in ("migrate_ha_resource", "relocate_ha_resource"):
-            err, out = await call(s, tool, {"sid": sid, "node": "mcplab-9"})
+            err, out = await call(s, tool, {"sid": sid, "node": NOT_A_MEMBER})
             check(
                 err and "not in the cluster" in str(out),
                 f"{tool} to a node not in the cluster is refused: {short(out)}",
@@ -462,7 +467,7 @@ async def ha_switches(s: ClientSession, names: list[str]) -> None:
             )
 
         err, out = await call(
-            s, "set_node_maintenance", {"node": "mcplab-9", "maintenance-mode": "enable"}
+            s, "set_node_maintenance", {"node": NOT_A_MEMBER, "maintenance-mode": "enable"}
         )
         check(err, f"set_node_maintenance on a node not in the cluster is refused: {short(out)}")
 
@@ -549,8 +554,9 @@ async def as_auditor(env: dict[str, str]) -> None:
         "PROXMOX_TOKEN_VALUE": env["PVELAB_AUDIT_TOKEN_VALUE"],
     }
     async with server(env) as s:
-        err, _ = await call(s, "list_nodes")
+        err, listed = await call(s, "list_nodes")
         check(not err, "list_nodes works")
+        first = min((n.get("node", "") for n in data(listed) or []), default="")
         err, refused = await call(s, "create_pool", {"poolid": "pvelab-denied"})
         check(err, f"create_pool is refused by Proxmox: {str(refused)[:160]}")
         err, _ = await call(s, "list_ha_rules")
@@ -562,7 +568,7 @@ async def as_auditor(env: dict[str, str]) -> None:
                 "rule": "denied",
                 "type": "node-affinity",
                 "resources": "vm:9101",
-                "nodes": "mcplab-1",
+                "nodes": first,
             },
         )
         check(
@@ -570,7 +576,7 @@ async def as_auditor(env: dict[str, str]) -> None:
             f"create_ha_rule is refused with 403: {str(refused)[:160]}",
         )
         err, refused = await call(
-            s, "set_node_maintenance", {"node": "mcplab-1", "maintenance-mode": "enable"}
+            s, "set_node_maintenance", {"node": first, "maintenance-mode": "enable"}
         )
         check(
             err and "403" in str(refused),

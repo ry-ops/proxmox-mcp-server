@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks pvelab's ownership guard against a fake pct: it must only ever claim containers that
-# carry its own tag. Runs anywhere (no Proxmox needed): bash tests/safety.sh
+# carry its own tag. Needs bash 4 or later (as pvelab does; macOS's /bin/bash 3.2 can't source
+# <(...)), but no Proxmox: bash tests/safety.sh. CI runs it in tests.yml.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 fake=$(mktemp -d)

@@ -405,6 +405,7 @@ The tools are generated from PDM's published API schema; [ROADMAP.md](ROADMAP.md
 | `MCP_AUTH_TOKENS` | | | HTTP entrypoint only: several tokens with roles, `name:role:token,…`; see [Roles](#roles) |
 | `MCP_AUTH_TOKENS_FILE` | | | HTTP entrypoint only: the same, one `name role token` per line |
 | `PROXMOX_AUDIT_LOG` | | | File, or `stderr`, for a JSON-lines log of every write call; see [Audit log](#audit) |
+| `PROXMOX_DOTENV` | | `1` | `0` to skip loading `.env`, so only the environment configures the server |
 | `PROXMOX_AUDIT_READS` | | `false` | Log read calls too |
 | `MCP_HTTP_ALLOW_NO_AUTH` | | `false` | HTTP entrypoint only: allow a non-loopback address with no token |
 | `PDM_HOST` | ✅¹ | | Proxmox Datacenter Manager hostname or IP; loads the `pdm` toolset. See [Datacenter Manager](#pdm) |

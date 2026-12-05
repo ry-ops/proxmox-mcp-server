@@ -17,6 +17,8 @@ on:
       - "lab/pve-lxc-cluster/**"
       - ".github/workflows/lab-cluster.yml"
   push:
+    # Without a branch filter, every tag push runs this too: path filters don't apply to tags.
+    branches: [main]
     paths:
       - "lab/pve-lxc-cluster/**"
       - ".github/workflows/lab-cluster.yml"
@@ -50,21 +52,25 @@ jobs:
           uname -r; docker version --format '{{.Server.Version}}'
           stat -fc %T /sys/fs/cgroup; ls -l /dev/fuse /dev/watchdog* 2>&1 || true
       - name: Build the node image
-        run: $LAB/pvelab-docker build
+        run: |
+          "$LAB"/pvelab-docker build
       - name: Start the cluster
-        run: $LAB/pvelab-docker up
+        run: |
+          "$LAB"/pvelab-docker up
       - name: MCP smoke test
         run: |
           uv sync --locked
-          uv run --locked python $LAB/smoke.py "$PVELAB_STATE/mcp.env"
+          uv run --locked python "$LAB"/smoke.py "$PVELAB_STATE/mcp.env"
       - name: Take node 3 out and put it back
         run: |
-          $LAB/pvelab-docker remove 3
-          $LAB/pvelab-docker add 3
-          PVELAB_NODES=3 uv run --locked python $LAB/smoke.py "$PVELAB_STATE/mcp.env"
+          "$LAB"/pvelab-docker remove 3
+          "$LAB"/pvelab-docker add 3
+          PVELAB_NODES=3 uv run --locked python "$LAB"/smoke.py "$PVELAB_STATE/mcp.env"
       - name: Node logs
         if: failure()
-        run: $LAB/pvelab-docker logs
+        run: |
+          "$LAB"/pvelab-docker logs
       - name: Tear down
         if: always()
-        run: $LAB/pvelab-docker down
+        run: |
+          "$LAB"/pvelab-docker down
