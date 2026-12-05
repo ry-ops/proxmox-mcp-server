@@ -32,6 +32,14 @@ All notable changes to this project are documented here. The format is based on
   2026-12-05 already carried fixable HIGH OpenSSL findings (3.5.9 → 3.5.10) a few hours after it
   was built.
 - CI fails when Trivy finds a fixable HIGH or CRITICAL vulnerability in the image.
+- Images are signed with Sigstore (keyless cosign) and carry a GitHub build-provenance attestation,
+  plus BuildKit provenance and an SBOM in the registry. `SECURITY.md` shows how to verify them.
+- `SECURITY.md`: how to report a vulnerability privately, what's in scope and response times.
+- OpenSSF Scorecard runs weekly and on every push to `main`; results go to code scanning and the
+  README badge.
+- The Docker workflow's token defaults to read-only; only the build job gets write access. No
+  checkout leaves the GitHub token on disk (`persist-credentials: false`), and zizmor finds nothing
+  in the workflows.
 
 ## [2.18.4] - 2026-12-03
 
