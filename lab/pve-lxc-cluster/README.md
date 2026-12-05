@@ -71,6 +71,12 @@ choice of `pve-no-subscription` or `pve-test`. It builds the image, starts the c
 token, which must get a 403 on writes), takes node 3 out and back in, runs the smoke test
 again, and dumps the node journals if anything fails. A full run takes under 5 minutes.
 
+What the HA checks found about Proxmox VE 9.3.1 itself, and what the server's tools pass through:
+a rule for a guest HA doesn't manage is refused (`cannot use unmanaged resource(s)`); a negative
+resource-affinity rule may not include a guest that a node-affinity rule gives several
+priorities; deleting a rule that doesn't exist reports success; and Proxmox's 400s for invalid
+rules arrive wrapped in a 500 (`500 create ha rule failed: 400 Rule ... is invalid`).
+
 `smoke.py` is where live tests go: add a check there and every pull request runs it against
 a real cluster.
 
@@ -107,7 +113,7 @@ can test:
 | Users, groups, tokens, ACLs, realms, pools | ✅ | |
 | Storage definitions, `dir` storage, backup jobs, vzdump of containers | ✅ | No block devices, so no LVM, ZFS or Ceph *inside* the lab. |
 | Cluster options, notifications, firewall config, SDN config | ✅ | SDN *apply* may need ifupdown2/FRR inside the node. Not checked yet. |
-| HA rules and resources: create, update, delete, status, arm/disarm | ✅ (API) | Step 4 in ROADMAP.md's live testing. |
+| HA rules and resources: create, update, delete, status, arm/disarm | ✅ (API) | Rules are covered by `smoke.py` in CI. One exception: **negative resource-affinity rules (keep apart) are always refused in the lab.** Proxmox counts "available nodes" from the HA manager, which reports `standby (CRM watchdog standby)` without a watchdog. |
 | HA failover, fencing, `set_node_maintenance` doing anything | ❌ | **Deliberately.** Fencing needs a watchdog, and the only one a container could reach is the *host's*. If a lab node armed it, the host would reboot when that node stopped. pvelab masks `watchdog-mux` and refuses to run a node that can see `/dev/watchdog`. Use nested VMs for this (ROADMAP-KERNEL.md). |
 | VM configs: create, configure, snapshot config, delete | ✅ | |
 | Starting VMs | ⚠️ | No `/dev/kvm`. A VM with `kvm: 0` (software emulation), no disk and no NIC should start, so start, stop and migrate *flows* can be tested slowly. Not checked yet. |
