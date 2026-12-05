@@ -1,6 +1,6 @@
 {
   "name": "proxmox-mcp-server",
-  "description": "AI agent for managing Proxmox Virtual Environment infrastructure. Provides 371 tools covering nearly the full Proxmox VE API, plus 89 Proxmox Datacenter Manager tools for many clusters and Backup Servers through one PDM: VMs, containers, storage and backup, clustering and HA, access control, firewall, disks, Ceph, ACME certificates, SDN, notifications, resource pools and appliance deployment.",
+  "description": "AI agent for managing Proxmox Virtual Environment infrastructure. Provides 372 tools covering nearly the full Proxmox VE API, plus 89 Proxmox Datacenter Manager tools for many clusters and Backup Servers through one PDM: VMs, containers, storage and backup, clustering and HA, access control, firewall, disks, Ceph, ACME certificates, SDN, notifications, resource pools and appliance deployment.",
   "version": "2.18.4",
   "url": "https://github.com/ry-ops/proxmox-mcp-server",
   "protocol": {
@@ -48,7 +48,10 @@
       "PDM_TOKEN_SECRET": "PDM API token secret",
       "PDM_CA_BUNDLE": "PDM's certificate (or its CA) to verify against",
       "PDM_TLS_NAME": "Name to check PDM's certificate against when PDM_HOST is an IP, e.g. pdm",
-      "PDM_PROTECTED_GUESTS": "remote:ID entries PDM tools may not change, e.g. pve01:104,*:9000-9010"
+      "PDM_PROTECTED_GUESTS": "remote:ID entries PDM tools may not change, e.g. pve01:104,*:9000-9010",
+      "PROXMOX_TLS_FINGERPRINT": "Trust only the node certificate with this SHA-256 fingerprint",
+      "PROXMOX_DENY_TOOLS": "Tools never to offer: names or patterns, e.g. vm_agent_exec,delete_*",
+      "PDM_TLS_FINGERPRINT": "Trust only PDM's certificate with this SHA-256 fingerprint"
     }
   },
   "skills": [
@@ -2387,6 +2390,16 @@
           "inputs": [
             "upid",
             "timeout (optional)"
+          ],
+          "read_only": true,
+          "destructive": false
+        },
+        {
+          "name": "dry_run",
+          "description": "Check a write before making it. Give a write tool's name and the arguments you would call it with: the tool runs up to its first write and returns that request instead of sending it (method, path and parameters, secrets redacted), and for a settings change each key's current and new value. Nothing is changed. The deploy_* tools have no dry run.",
+          "inputs": [
+            "tool",
+            "arguments (optional)"
           ],
           "read_only": true,
           "destructive": false

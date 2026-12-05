@@ -89,7 +89,7 @@
     <text x="48" y="168" font-size="30" font-weight="800">An identity for other</text>
     <text x="48" y="204" font-size="30" font-weight="800">agents</text>
     <text x="48" y="244" font-size="15.5" class="muted">agent-card.json is this server&#x27;s identity and</text>
-    <text x="48" y="267" font-size="15.5" class="muted">capability manifest. It lists all 371 Proxmox VE</text>
+    <text x="48" y="267" font-size="15.5" class="muted">capability manifest. It lists all 372 Proxmox VE</text>
     <text x="48" y="290" font-size="15.5" class="muted">tools in 14 skill categories, plus the 89</text>
     <text x="48" y="313" font-size="15.5" class="muted">Datacenter Manager tools, with authentication</text>
     <text x="48" y="336" font-size="15.5" class="muted">requirements and MCP protocol details.</text>
@@ -101,7 +101,7 @@
     <g class="a5"><text x="532" y="236" font-size="12" class="mono" style="fill:#8b96ad">&quot;protocol&quot;:</text><text x="676" y="236" font-size="12" class="mono" style="fill:#e6ebf5">{&quot;type&quot;: &quot;MCP&quot;, …}</text></g>
     <g class="a6"><text x="532" y="266" font-size="12" class="mono" style="fill:#8b96ad">&quot;authentication&quot;:</text><text x="676" y="266" font-size="12" class="mono" style="fill:#e6ebf5">[&quot;api_token&quot;, &quot;password&quot;]</text></g>
     <g class="a7"><text x="532" y="296" font-size="12" class="mono" style="fill:#8b96ad">&quot;skills&quot;:</text><text x="676" y="296" font-size="12" class="mono" style="fill:#d9c6ff">[… 15 categories]</text></g>
-    <g class="a8"><text x="532" y="326" font-size="12" class="mono" style="fill:#8b96ad">&quot;capabilities&quot;:</text><text x="676" y="326" font-size="12" class="mono" style="fill:#d9c6ff">460 tools</text></g>
+    <g class="a8"><text x="532" y="326" font-size="12" class="mono" style="fill:#8b96ad">&quot;capabilities&quot;:</text><text x="676" y="326" font-size="12" class="mono" style="fill:#d9c6ff">461 tools</text></g>
   </g>
   <g class="a9" opacity="0">
     <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">02 / 5</text>

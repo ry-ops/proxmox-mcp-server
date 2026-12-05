@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/ry-ops/proxmox-mcp-server/releases"><img src="https://img.shields.io/github/v/release/ry-ops/proxmox-mcp-server?color=ff8a1f&label=release" alt="Release"></a>
   <a href="ROADMAP.md#live-testing"><img src="https://img.shields.io/badge/Proxmox_VE_9.3-tested_live-3ddc84" alt="Proxmox VE 9.3: tested live"></a>
-  <img src="https://img.shields.io/badge/tools-371-ff8a1f" alt="371 tools">
+  <img src="https://img.shields.io/badge/tools-372-ff8a1f" alt="372 tools">
   <a href="#pdm"><img src="https://img.shields.io/badge/Datacenter_Manager-89_tools-3ddc84" alt="Proxmox Datacenter Manager: 89 tools"></a>
   <a href="#deploy"><img src="https://img.shields.io/badge/deploy_by_asking-Ubuntu_%C2%B7_Kali_%C2%B7_PDM_%C2%B7_Win11_(untested)-b58cff" alt="Deploy Ubuntu, Kali and PDM by asking; Windows 11 untested"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10+-3ec7ff" alt="Python 3.10+"></a>
@@ -14,14 +14,14 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffb02e" alt="MIT"></a>
 </p>
 
-<p align="center"><b>Talk to your Proxmox cluster.</b> A Model Context Protocol server that gives Claude, or any MCP client, the <b>whole Proxmox VE API</b>: 371 tools across VMs, containers, storage, clustering, Ceph, SDN and more. Add <b>Proxmox Datacenter Manager</b> for 89 more that reach every cluster and Backup Server it manages, and <b>ask for a machine by name</b>: Ubuntu, Kali or a Datacenter Manager (Windows 11 too, not yet tested live).</p>
+<p align="center"><b>Talk to your Proxmox cluster.</b> A Model Context Protocol server that gives Claude, or any MCP client, the <b>whole Proxmox VE API</b>: 372 tools across VMs, containers, storage, clustering, Ceph, SDN and more. Add <b>Proxmox Datacenter Manager</b> for 89 more that reach every cluster and Backup Server it manages, and <b>ask for a machine by name</b>: Ubuntu, Kali or a Datacenter Manager (Windows 11 too, not yet tested live).</p>
 
 <p align="center"><sub>Tested live on Proxmox VE 9.2.24 and 9.3.1 (single node): reads, writes and the Ubuntu, Kali and Datacenter Manager deploys. <a href="ROADMAP.md#live-testing">What was run</a>.</sub></p>
 
 <p align="center">
   <a href="#talk">Talk to it</a> ·
   <a href="#how">How it works</a> ·
-  <a href="#tools">371 tools</a> ·
+  <a href="#tools">372 tools</a> ·
   <a href="#prompts">Prompts</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#clusters">Clusters</a> ·
@@ -40,7 +40,7 @@
 ## ✨ Highlights
 
 <p align="center">
-  <img src="docs/highlights.svg" width="100%" alt="A slide deck of the highlights, one animated slide each: deploy a VM by asking, every cluster through Datacenter Manager, 371 tools in 14 areas, built-in prompts, commands inside guests, read-only mode, guardrails and protected guests, waiting for tasks, toolsets, approval annotations, old and new MCP protocols, tokens or passwords, stdio or HTTP with roles, the audit log, uv or a container, ticket renewal, the A2A agent card, and appliances.">
+  <img src="docs/highlights.svg" width="100%" alt="A slide deck of the highlights, one animated slide each: deploy a VM by asking, every cluster through Datacenter Manager, 372 tools in 14 areas, built-in prompts, commands inside guests, read-only mode, guardrails and protected guests, waiting for tasks, toolsets, approval annotations, old and new MCP protocols, tokens or passwords, stdio or HTTP with roles, the audit log, uv or a container, ticket renewal, the A2A agent card, and appliances.">
 </p>
 
 <a id="talk"></a>
@@ -113,10 +113,10 @@ Each resource is a single read, so resources work in read-only mode and for ever
 
 <a id="tools"></a>
 
-## 🧰 371 tools, 14 areas
+## 🧰 372 tools, 14 areas
 
 <p align="center">
-  <img src="docs/tools.svg" width="100%" alt="A tile map of the server's tools by API area, bigger tiles for more tools: Nodes 50, Cluster and HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME and certs 17, SDN 16, Storage and backup 14, Appliances 7, Pools 5, plus wait_for_task, which every toolset loads: 371 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 139: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.">
+  <img src="docs/tools.svg" width="100%" alt="A tile map of the server's tools by API area, bigger tiles for more tools: Nodes 50, Cluster and HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME and certs 17, SDN 16, Storage and backup 14, Appliances 7, Pools 5, plus wait_for_task and dry_run, which every toolset loads: 372 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 140: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.">
 </p>
 
 | Area | Tools | Highlights |
@@ -376,10 +376,12 @@ The tools are generated from PDM's published API schema; [ROADMAP.md](ROADMAP.md
 | `PROXMOX_PORT` | | `8006` | API port |
 | `PROXMOX_VERIFY_SSL` | | `false` | Verify the server's TLS certificate against the system's trusted CAs |
 | `PROXMOX_CA_BUNDLE` | | | CA file to verify against instead, e.g. a copy of `/etc/pve/pve-root-ca.pem`; works with Proxmox's default self-signed certificates |
+| `PROXMOX_TLS_FINGERPRINT` | | | Trust only the node certificate with this SHA-256 fingerprint (`AB:CD:…`, from the node's System > Certificates); see [Pin the certificate](#pin) |
 | `PROXMOX_READ_ONLY` | | `false` | Refuse every write and advertise only read tools; see below |
 | `PROXMOX_TOOLSETS` | | all | Comma-separated API areas to load; see below |
 | `PROXMOX_NO_DESTRUCTIVE` | | `false` | Hide the 78 tools that delete, stop, wipe or roll back; see [Safety](#read-only) |
 | `PROXMOX_PROTECTED_VMIDS` | | | Guest IDs and ranges no tool may change, e.g. `100,101,9000-9010` |
+| `PROXMOX_DENY_TOOLS` | | | Tools never to offer, by name or pattern, e.g. `vm_agent_exec,delete_*`; see [Deny single tools](#deny) |
 | `PROXMOX_WAIT_TIMEOUT` | | `900` | Seconds a `wait` lasts before it returns with the task still running |
 | `MCP_HTTP_HOST` | | `127.0.0.1` | HTTP entrypoint only: bind address |
 | `MCP_HTTP_PORT` | | `8811` | HTTP entrypoint only: port |
@@ -395,6 +397,7 @@ The tools are generated from PDM's published API schema; [ROADMAP.md](ROADMAP.md
 | `PDM_CA_BUNDLE` | | | PDM's certificate (or its CA) to verify against |
 | `PDM_TLS_NAME` | | | Name to check PDM's certificate against when `PDM_HOST` is an IP it doesn't name, e.g. `pdm` |
 | `PDM_VERIFY_SSL` | | `false` | Verify PDM's certificate against the system's trusted CAs instead |
+| `PDM_TLS_FINGERPRINT` | | | Trust only PDM's certificate with this SHA-256 fingerprint |
 | `PDM_PROTECTED_GUESTS` | | | `remote:ID` entries PDM tools may not change, e.g. `pve01:104,*:9000-9010` |
 
 ¹ Set `PROXMOX_HOST` (with `PROXMOX_USER` and a token or password) to talk to Proxmox VE directly, `PDM_HOST` to go through Datacenter Manager, or both.
@@ -403,7 +406,7 @@ The tools are generated from PDM's published API schema; [ROADMAP.md](ROADMAP.md
 
 ### 🎯 Toolsets: load only what you use
 
-Every tool the server advertises sits in the client's context on every turn, and all 371 schemas come to roughly 48k tokens. Set `PROXMOX_TOOLSETS` to the areas you need:
+Every tool the server advertises sits in the client's context on every turn, and all 372 schemas come to roughly 48k tokens. Set `PROXMOX_TOOLSETS` to the areas you need:
 
 ```bash
 PROXMOX_TOOLSETS=nodes,qemu,lxc,storage
@@ -411,14 +414,14 @@ PROXMOX_TOOLSETS=nodes,qemu,lxc,storage
 
 | Setting | Tools | Approx. tokens |
 |---|--:|--:|
-| all (default) | 371 | 48k |
-| `PROXMOX_NO_DESTRUCTIVE=true` | 292 | 38k |
-| `nodes,qemu,lxc,storage,cluster` | 188 | 27k |
-| `nodes,qemu,lxc,storage` | 139 | 21k |
-| `PROXMOX_READ_ONLY=true` | 158 | 14k |
-| `qemu` | 47 | 8k |
+| all (default) | 372 | 48k |
+| `PROXMOX_NO_DESTRUCTIVE=true` | 294 | 38k |
+| `nodes,qemu,lxc,storage,cluster` | 190 | 27k |
+| `nodes,qemu,lxc,storage` | 140 | 21k |
+| `PROXMOX_READ_ONLY=true` | 159 | 14k |
+| `qemu` | 48 | 8k |
 
-Every count includes `wait_for_task`, which loads with any selection.
+Every count includes `wait_for_task`, which loads with any selection, and `dry_run`, which loads with any write tool.
 
 The names are `nodes`, `qemu`, `lxc`, `storage`, `cluster`, `access`, `firewall`, `disks`, `ceph`, `acme`, `sdn`, `notifications`, `pools` and `appliances`. `vms` and `containers` work as aliases for `qemu` and `lxc`. A misspelt name stops the server at startup with the list of valid ones. Toolsets combine with read-only mode.
 
@@ -426,7 +429,7 @@ The names are `nodes`, `qemu`, `lxc`, `storage`, `cluster`, `access`, `firewall`
 
 Each tool tells the client what it does, through standard MCP annotations:
 
-- **`readOnlyHint: true`** on the 159 tools that only read.
+- **`readOnlyHint: true`** on the 160 tools that only read, `dry_run` among them.
 - **`destructiveHint: true`** on the 78 that delete, stop, wipe, roll back, restore over, or run commands in a guest.
 - **`destructiveHint: false`** on the other writes, such as create, start or update.
 
@@ -467,7 +470,7 @@ claude mcp add --transport http proxmox http://pve-mcp.lan:8811/mcp \
 #### 🎭 One token per client, each with a role
 
 <p align="center">
-  <img src="docs/http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 371 tools, ci with the operator role sees 293, grafana with the read role sees 159, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
+  <img src="docs/http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 372 tools, ci with the operator role sees 294, grafana with the read role sees 159, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
 </p>
 
 Give every client its own token, so you can tell them apart in the [audit log](#audit) and revoke one without the others. Each token carries a role:
@@ -509,15 +512,46 @@ Clone, migrate, backup, restore, disk moves, snapshots and power actions start a
 <a id="audit"></a>
 
 <p align="center">
-  <img src="docs/guardrails.svg" width="100%" alt="A slide deck of the guardrails. The client sees 371 tools by default, 293 with PROXMOX_NO_DESTRUCTIVE=true and 159 with PROXMOX_READ_ONLY=true. Read-only mode sends only GET requests, refuses every write inside the server, and also hides vm_agent_ping, get_vm_vnc_proxy and get_vm_spice_proxy, which POST. No-destructive mode hides the 78 tools that delete, stop, wipe, roll back, restore over a guest or run commands in one. PROXMOX_PROTECTED_VMIDS=100,101,9000-9010 blocks power actions, config changes, snapshots, migration, disk moves, deletion, guest-agent commands, HA changes and deleting the guest's volumes or backups; reads, cloning from a protected template, backups and console access stay allowed. While any guest is protected, bulk start, stop and migrate need an explicit vms list and HA rules naming a protected guest are refused; whole-node shutdown and reboot, HA maintenance mode and disarming HA are not covered. PROXMOX_AUDIT_LOG writes one JSON line per write call (or to stderr), PROXMOX_AUDIT_READS=true logs reads too, secret-looking arguments are written as ***, and a failure to write the log never fails the call. For monitoring, combine PROXMOX_READ_ONLY=true with a PVEAuditor token. The token is the real limit, so grant the minimum and prefer API tokens. Verify TLS by copying /etc/pve/pve-root-ca.pem from a node and setting PROXMOX_CA_BUNDLE, or set PROXMOX_VERIFY_SSL=true with a publicly trusted certificate; keep credentials out of version control and firewall the API.">
+  <img src="docs/guardrails.svg" width="100%" alt="A slide deck of the guardrails. The client sees 372 tools by default, 294 with PROXMOX_NO_DESTRUCTIVE=true and 159 with PROXMOX_READ_ONLY=true. Read-only mode sends only GET requests, refuses every write inside the server, and also hides vm_agent_ping, get_vm_vnc_proxy and get_vm_spice_proxy, which POST. No-destructive mode hides the 78 tools that delete, stop, wipe, roll back, restore over a guest or run commands in one. PROXMOX_PROTECTED_VMIDS=100,101,9000-9010 blocks power actions, config changes, snapshots, migration, disk moves, deletion, guest-agent commands, HA changes and deleting the guest's volumes or backups; reads, cloning from a protected template, backups and console access stay allowed. While any guest is protected, bulk start, stop and migrate need an explicit vms list and HA rules naming a protected guest are refused; whole-node shutdown and reboot, HA maintenance mode and disarming HA are not covered. PROXMOX_AUDIT_LOG writes one JSON line per write call (or to stderr), PROXMOX_AUDIT_READS=true logs reads too, secret-looking arguments are written as ***, and a failure to write the log never fails the call. For monitoring, combine PROXMOX_READ_ONLY=true with a PVEAuditor token. The token is the real limit, so grant the minimum and prefer API tokens. Verify TLS by copying /etc/pve/pve-root-ca.pem from a node and setting PROXMOX_CA_BUNDLE, or set PROXMOX_VERIFY_SSL=true with a publicly trusted certificate; keep credentials out of version control and firewall the API.">
 </p>
+
+<a id="dry-run"></a>
+
+### 🧪 Try a change first: `dry_run`
+
+Ask "what would that change?" before a write. The `dry_run` tool takes a write tool's name and its arguments, runs the tool as far as its first write, and returns that request instead of sending it: the method, the path and the parameters, with secrets shown as `***`. For a settings change it also reads the current values and lists the ones that would change:
+
+```json
+// dry_run {"tool": "set_cluster_options",
+//          "arguments": {"migration": "type=insecure,network=10.10.0.0/24", "delete": "mac_prefix"}}
+{"dry_run": true, "tool": "set_cluster_options",
+ "request": {"method": "PUT", "path": "/cluster/options",
+   "params": {"migration": "type=insecure,network=10.10.0.0/24", "delete": "mac_prefix"},
+   "changes": {"migration": {"from": "type=secure", "to": "type=insecure,network=10.10.0.0/24"},
+               "mac_prefix": {"from": "BC:24:11", "to": null}}},
+ "note": "Nothing was sent. Run the same call without dry_run to make this request."}
+```
+
+Passing `dry_run: true` to the write tool itself does the same. It's one tool rather than an input on each of the 222 write tools because that input would add about 11k tokens to every turn. The argument checks, protected guests and roles apply as usual, so a call that would be refused is refused in the dry run too, and the audit log records it under the write tool's name with the outcome `dry_run`. The read role doesn't see it, and read-only mode leaves it out. A test runs every write tool in dry-run mode and fails if any of them sends a POST, PUT or DELETE. The `deploy_*` tools have no dry run because they download images and build seed ISOs before their first API call. A tool that sends several writes, each built from the last, shows only the first; the five add-rule tools say so when `pos` moves the new rule.
+
+<a id="deny"></a>
+
+### ✂️ Deny single tools
+
+`PROXMOX_DENY_TOOLS=vm_agent_exec,delete_*` removes those tools completely: the client never sees them, and a call by name is refused. Entries are tool names or shell-style patterns. An entry that matches no tool stops the server at startup, so a typo can't leave a tool in place.
+
+<a id="pin"></a>
+
+### 📌 Pin the certificate
+
+A node with Proxmox's default self-signed certificate can be verified without a CA file: set `PROXMOX_TLS_FINGERPRINT` to the certificate's SHA-256 fingerprint, shown under the node's **System > Certificates** (or `openssl x509 -in /etc/pve/local/pve-ssl.pem -noout -fingerprint -sha256`). Each new connection compares the fingerprint right after the TLS handshake, before any request or token is sent; another certificate closes the connection, and the error shows both fingerprints. Proxmox renews a node certificate when it nears expiry, so update the fingerprint when that happens. `PDM_TLS_FINGERPRINT` does the same for Datacenter Manager.
 
 <a id="a2a"></a>
 
 ## 🤝 Agent-to-agent (A2A)
 
 <p align="center">
-  <img src="docs/a2a.svg" width="100%" alt="A slide deck about agent-card.json: the server's identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 460 tools; 371 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 51, access control 33, firewall 31, disk 17, Ceph 33, certificate 17, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it.">
+  <img src="docs/a2a.svg" width="100%" alt="A slide deck about agent-card.json: the server's identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 461 tools; 372 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 52, access control 33, firewall 31, disk 17, Ceph 33, certificate 17, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it.">
 </p>
 
 <details>

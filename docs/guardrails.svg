@@ -133,11 +133,11 @@
     <g class="a3"><text x="520" y="162" font-size="12.5" font-weight="700" class="mono" style="fill:#ffc48a">default</text></g>
     <rect x="520" y="172" width="300" height="18" rx="9" fill="#232c3f"/>
     <rect class="a4" x="520" y="172" width="300" height="18" rx="9" fill="#ff8a1f"/>
-    <g class="a5"><text x="830" y="187" font-size="16" font-weight="800" style="fill:#ffc48a">371</text></g>
+    <g class="a5"><text x="830" y="187" font-size="16" font-weight="800" style="fill:#ffc48a">372</text></g>
     <g class="a6"><text x="520" y="230" font-size="12.5" font-weight="700" class="mono" style="fill:#ffd48a">PROXMOX_NO_DESTRUCTIVE=true</text></g>
     <rect x="520" y="240" width="300" height="18" rx="9" fill="#232c3f"/>
     <rect class="a7" x="520" y="240" width="237" height="18" rx="9" fill="#ffb02e"/>
-    <g class="a8"><text x="767" y="255" font-size="16" font-weight="800" style="fill:#ffd48a">293</text></g>
+    <g class="a8"><text x="767" y="255" font-size="16" font-weight="800" style="fill:#ffd48a">294</text></g>
     <g class="a9"><text x="520" y="298" font-size="12.5" font-weight="700" class="mono" style="fill:#a8e4ff">PROXMOX_READ_ONLY=true</text></g>
     <rect x="520" y="308" width="300" height="18" rx="9" fill="#232c3f"/>
     <rect class="a10" x="520" y="308" width="129" height="18" rx="9" fill="#3ec7ff"/>
@@ -172,7 +172,7 @@
     <text x="48" y="208" font-size="15.5" class="muted">PROXMOX_NO_DESTRUCTIVE=true hides the 78 tools</text>
     <text x="48" y="231" font-size="15.5" class="muted">labelled destructive: deleting, stopping, wiping,</text>
     <text x="48" y="254" font-size="15.5" class="muted">rolling back, restoring over a guest, and running</text>
-    <text x="48" y="277" font-size="15.5" class="muted">commands inside one. Safe writes stay, so 293</text>
+    <text x="48" y="277" font-size="15.5" class="muted">commands inside one. Safe writes stay, so 294</text>
     <text x="48" y="300" font-size="15.5" class="muted">tools remain.</text>
     <circle cx="435.0" cy="412" r="5" fill="#ffb02e"/>
     <text x="520" y="126" font-size="11" font-weight="700" style="fill:#ffd48a" letter-spacing=".1em">HIDDEN</text>

@@ -13,6 +13,8 @@ from typing import Any
 import httpx
 from dotenv import load_dotenv
 
+from . import tlspin
+
 # Load .env before reading the settings below; they are read once, at import time.
 load_dotenv()
 
@@ -26,6 +28,8 @@ PROXMOX_VERIFY_SSL = os.getenv("PROXMOX_VERIFY_SSL", "false").lower() == "true"
 # The Proxmox cluster CA (/etc/pve/pve-root-ca.pem on any node). Set, it turns verification on
 # against that CA, so nodes with their default self-signed certificates can be verified.
 PROXMOX_CA_BUNDLE = os.getenv("PROXMOX_CA_BUNDLE", "")
+# The node certificate's SHA-256 fingerprint. Set, only that certificate is trusted (see tlspin).
+PROXMOX_TLS_FINGERPRINT = os.getenv("PROXMOX_TLS_FINGERPRINT", "")
 PROXMOX_READ_ONLY = os.getenv("PROXMOX_READ_ONLY", "false").lower() == "true"
 
 # A "." or ".." segment would let a tool argument move the request to another endpoint
@@ -77,22 +81,34 @@ def tls_verify() -> ssl.SSLContext | bool:
     """What the client checks the Proxmox certificate against.
 
     PROXMOX_CA_BUNDLE: that CA file. PROXMOX_VERIFY_SSL=true: the system's trusted CAs.
-    Neither: nothing.
+    Neither: nothing. PROXMOX_TLS_FINGERPRINT adds a pin on top (see make_http_client).
     """
     if PROXMOX_CA_BUNDLE:
         return ca_context(PROXMOX_CA_BUNDLE, "PROXMOX_CA_BUNDLE")
+    if PROXMOX_TLS_FINGERPRINT:
+        return tlspin.unverified_context()  # the fingerprint is the check
     return PROXMOX_VERIFY_SSL
+
+
+def make_http_client(
+    verify: ssl.SSLContext | bool, timeout: float, host: str, fingerprint: str, setting: str
+) -> httpx.AsyncClient:
+    """An httpx client; with `fingerprint`, one that only talks to that certificate on `host`."""
+    client = httpx.AsyncClient(verify=verify, timeout=timeout)
+    if fingerprint:
+        tlspin.pin(client, host, tlspin.parse(fingerprint, setting), setting)
+    return client
 
 
 def tls_warning() -> str | None:
     """A startup warning when the Proxmox certificate isn't verified, else None."""
-    if not PROXMOX_HOST or PROXMOX_CA_BUNDLE or PROXMOX_VERIFY_SSL:
+    if not PROXMOX_HOST or PROXMOX_CA_BUNDLE or PROXMOX_VERIFY_SSL or PROXMOX_TLS_FINGERPRINT:
         return None
     return (
         "Warning: the Proxmox TLS certificate is not verified, so anyone on the network path "
         "can read the API token or password. Set PROXMOX_CA_BUNDLE to the cluster CA "
-        "(/etc/pve/pve-root-ca.pem on any node), or PROXMOX_VERIFY_SSL=true for a publicly "
-        "trusted certificate."
+        "(/etc/pve/pve-root-ca.pem on any node), PROXMOX_TLS_FINGERPRINT to the node certificate's "
+        "SHA-256 fingerprint, or PROXMOX_VERIFY_SSL=true for a publicly trusted certificate."
     )
 
 
@@ -109,7 +125,12 @@ def _network_error(
         what = "timed out"
     else:
         what = str(error).strip() or type(error).__name__
-    if "CERTIFICATE_VERIFY_FAILED" in what:
+    if "fingerprint mismatch" in what:
+        hint = (
+            f"This isn't the pinned certificate: if the node's certificate was renewed, update "
+            f"{prefix}_TLS_FINGERPRINT; otherwise something on the network path is answering instead."
+        )
+    elif "CERTIFICATE_VERIFY_FAILED" in what:
         ca = "the cluster CA (/etc/pve/pve-root-ca.pem)" if prefix == "PROXMOX" else "its certificate"
         hint = (
             f"The certificate isn't trusted: set {prefix}_CA_BUNDLE to {ca}, and use a "
@@ -154,7 +175,9 @@ def _api_error(response: httpx.Response) -> httpx.HTTPStatusError:
 class ProxmoxClient:
     def __init__(self) -> None:
         self.base_url = f"https://{PROXMOX_HOST}:{PROXMOX_PORT}/api2/json"
-        self.client = httpx.AsyncClient(verify=tls_verify(), timeout=30.0)
+        self.client = make_http_client(
+            tls_verify(), 30.0, PROXMOX_HOST, PROXMOX_TLS_FINGERPRINT, "PROXMOX_TLS_FINGERPRINT"
+        )
         self.ticket: str | None = None
         self.csrf_token: str | None = None
         self.token: str | None = None
