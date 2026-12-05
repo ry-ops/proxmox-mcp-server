@@ -139,7 +139,7 @@ Each resource is a single read, so resources work in read-only mode and for ever
 
 One more tool, `wait_for_task`, is loaded with every toolset. It waits for any Proxmox task to finish; see [Waiting for long tasks](#wait).
 
-Tool names follow the Proxmox API: `list_*`, `get_*`, `create_*`, `update_*`/`set_*`, `delete_*`, plus actions such as `start_vm`, `migrate_container` or `apply_sdn`. Each area is one module in [`proxmox_mcp/tools/`](proxmox_mcp/tools/). Your MCP client shows every tool with its full input schema, or you can list them all locally:
+Tool names follow the Proxmox API: `list_*`, `get_*`, `create_*`, `update_*`/`set_*`, `delete_*`, plus actions such as `start_vm`, `migrate_container` or `apply_sdn`. Each area is one module in [`proxmox_mcp/tools/`](proxmox_mcp/tools/). **[docs/TOOLS.md](docs/TOOLS.md)** lists every tool, generated from the code: what it does, whether it reads, writes or destroys, which switches turn it off, and its required inputs. Your MCP client shows each tool's full input schema, or you can list them all locally:
 
 ```bash
 uv run python -c "from proxmox_mcp.server import ALL_TOOLS; print('\n'.join(sorted(t.name for t in ALL_TOOLS)))"
@@ -162,6 +162,16 @@ You need **Python 3.10+** with [`uv`](https://github.com/astral-sh/uv), or Docke
 **2. Run the server** with one of these:
 
 <details open>
+<summary><b>Claude Desktop, one click</b></summary>
+
+Download `proxmox-mcp-server-<version>.mcpb` from the [latest release](https://github.com/ry-ops/proxmox-mcp-server/releases/latest) and open it: Claude Desktop installs it and shows a settings form (host, user, token, certificate fingerprint and the guardrails). It needs no Python of your own: Claude Desktop installs the locked dependencies with `uv`. The bundle starts **read-only**; untick *Read-only* to let Claude make changes. Check where it came from first:
+
+```bash
+gh attestation verify proxmox-mcp-server-<version>.mcpb --repo ry-ops/proxmox-mcp-server
+```
+</details>
+
+<details>
 <summary><b>uv, from a clone</b></summary>
 
 ```bash
@@ -173,7 +183,8 @@ export PROXMOX_HOST="192.168.1.100"
 export PROXMOX_USER="root@pam"
 export PROXMOX_TOKEN_NAME="automation"
 export PROXMOX_TOKEN_VALUE="your-token-here"
-./test-connection.sh                                # checks connection, auth and permissions
+export PROXMOX_TLS_FINGERPRINT="AB:CD:…"           # node > System > Certificates; see TLS below
+./test-connection.sh                                # checks TLS, connection, auth and permissions
 ```
 
 A `.env` file in the project directory is loaded automatically; see [`.env.example`](.env.example).

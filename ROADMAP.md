@@ -798,10 +798,14 @@ the convention above (S, M, L). `dry_run`, certificate pinning and the deny list
 - **TLS certificate pinning (S).** Done: `PROXMOX_TLS_FINGERPRINT` and `PDM_TLS_FINGERPRINT`. The
   SHA-256 fingerprint is checked right after the handshake on every new connection, before a
   request (or token) is written, and through an HTTPS proxy too. Tested against a local TLS server.
-- **Finer write gates (M).** Separate switches for deletes, guest command execution, secrets
-  access and VM power, next to `PROXMOX_READ_ONLY` and `PROXMOX_NO_DESTRUCTIVE`. Decide first
-  whether to default to read-only, as the other server does, which would be a breaking change.
-  `PROXMOX_DENY_TOOLS` patterns cover part of this already (`vm_agent_*`, `delete_*`).
+- **Finer write gates (M).** Done (3.0): `PROXMOX_NO_DELETE`, `PROXMOX_NO_GUEST_EXEC`,
+  `PROXMOX_NO_SECRETS` and `PROXMOX_NO_POWER`, each enforced by tool name and again on the API
+  request. The server itself stays read-write by default; the Claude Desktop bundle starts
+  read-only.
+- **TLS checked by default (S).** Done (3.0): no TLS setting means the server won't start, and the
+  error shows the node's fingerprint.
+- **Untrusted text in results (S).** Done (3.0): MCP instructions, a note naming free-text fields,
+  quoted warnings for text that addresses an AI, invisible Unicode removed.
 - **Deny list for single tools (S).** Done: `PROXMOX_DENY_TOOLS` takes names and shell-style
   patterns; an entry that matches no tool stops the server at startup.
 
@@ -815,14 +819,16 @@ the convention above (S, M, L). `dry_run`, certificate pinning and the deny list
 
 **Install**
 
-- **One-click Claude Desktop bundle (S).** Package as an `mcpb` bundle so Claude Desktop installs it
-  without editing JSON.
+- **One-click Claude Desktop bundle (S).** Done (3.0): `scripts/build_mcpb.py` builds a `uv`-type
+  bundle with a settings form, attached to each release with a provenance attestation. Still to
+  do: install it in Claude Desktop by hand and check the form.
 - **Homebrew formula (S).** Lowers the barrier for people who do not use `uv` or Docker.
 
 **Docs**
 
-- **Generated tool reference and a docs site (M).** Build the tool list from the code, so the
-  counts in the README and the agent card cannot drift apart. The count mismatch noted on Dec 4
+- **Generated tool reference and a docs site (M).** Tool reference done (3.0):
+  `docs/TOOLS.md` is generated from the registry, and a test fails when it or the README's counts
+  drift. A docs site is still open. The count mismatch noted on Dec 4
   (346 against 340) was already fixed in 2.18.4's docs: the README, the tile map and the
   registry all say 371.
 
