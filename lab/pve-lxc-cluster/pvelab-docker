@@ -27,8 +27,8 @@ NODES=${PVELAB_NODES:-3}
 SUBNET=${PVELAB_SUBNET:-10.99.0.0/24}
 IMAGE=${PVELAB_IMAGE:-pvelab-node:trixie}
 REPO=${PVELAB_REPO:-pve-no-subscription}
-# Checksum of Proxmox's trixie archive keyring, pinned from the first CI build (see README).
-KEYRING_SHA512=${PVELAB_KEYRING_SHA512:-}
+# sha512 of Proxmox's trixie archive keyring, as first fetched over HTTPS in CI (see README).
+KEYRING_SHA512=${PVELAB_KEYRING_SHA512:-90eb7f053a54ba0d57f67838a522151449a02e6db245b2becb3338dd7f812b516ff77f95a2ade433f8d90f183570be7efade93b23211d2091eeb7ef21fdc918a}
 STATE=${PVELAB_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/pvelab/$NAME}
 
 log() { printf '\e[1;36m==>\e[0m %s\n' "$*" >&2; }
@@ -100,10 +100,11 @@ start_node() {
 	for j in $(seq 1 9); do [[ $j != "$i" ]] && hosts+=(--add-host "$(cname "$j"):$(ip_of "$j")"); done
 	log "starting $(cname "$i") ($(ip_of "$i"))"
 	# Privileged: systemd, the FUSE mount of pmxcfs and corosync all need it. Own cgroup namespace
-	# so each node's systemd sees only its own tree.
+	# so each node's systemd sees only its own tree. corosync's IPC rings live in /dev/shm and
+	# don't fit in Docker's default 64 MB: without more, the cluster never reports quorum.
 	docker run -d --name "$(cname "$i")" --hostname "$(cname "$i")" --label "$LABEL" \
 		--network "$NETWORK" --ip "$(ip_of "$i")" "${hosts[@]}" \
-		--privileged --cgroupns=private --tmpfs /run --tmpfs /run/lock --tmpfs /tmp \
+		--privileged --cgroupns=private --shm-size 256m --tmpfs /run --tmpfs /run/lock --tmpfs /tmp \
 		"$IMAGE" >/dev/null
 	wait_for 120 "$(cname "$i") to boot" booted "$i" || {
 		cmd_logs "$i"
@@ -127,16 +128,23 @@ has_members() { [[ $(member_count) -ge $1 ]]; }
 quorate() { dx 1 pvecm status 2>/dev/null | grep -Eq '^Quorate:[[:space:]]+Yes'; }
 
 join_node() {
-	local i=$1 before
+	local i=$1 before attempt
 	before=$(member_count)
-	log "joining $(cname "$i")"
-	# POST /cluster/config/join, as the web UI does; pvecm add would prompt for the password.
-	dx "$i" pvesh create /cluster/config/join --hostname "$(ip_of 1)" --fingerprint "$(fingerprint)" \
-		--password "$(root_password)" --link0 "$(ip_of "$i")"
-	wait_for 180 "$(cname "$i") to join" has_members $((before + 1)) || {
-		cmd_logs "$i"
-		die "$(cname "$i") didn't join"
-	}
+	# POST /cluster/config/join, as the web UI does; pvecm add would prompt for the password. It
+	# starts a task and returns, so success is the member count going up. A join right after
+	# the cluster forms can be refused ("no quorum?") while node 1 settles: try again.
+	for attempt in 1 2 3; do
+		log "joining $(cname "$i") (attempt $attempt)"
+		dx "$i" pvesh create /cluster/config/join --hostname "$(ip_of 1)" --fingerprint "$(fingerprint)" \
+			--password "$(root_password)" --link0 "$(ip_of "$i")" || true
+		wait_for 90 "$(cname "$i") to join" has_members $((before + 1)) && break
+		[[ $attempt == 3 ]] && {
+			cmd_logs "$i"
+			cmd_logs 1
+			die "$(cname "$i") didn't join"
+		}
+		wait_for 60 "quorum before retrying" quorate || true
+	done
 	wait_for 120 "quorum" quorate || die "no quorum after $(cname "$i") joined"
 	wait_for 120 "the API on $(cname "$i") after joining" dx "$i" pvesh get /cluster/status ||
 		die "the API on $(cname "$i") didn't come back after joining"
