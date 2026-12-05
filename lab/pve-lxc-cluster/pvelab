@@ -1,0 +1,583 @@
+#!/usr/bin/env bash
+# pvelab: a throwaway Proxmox VE cluster made of LXC containers, for testing API clients.
+#
+# Runs as root on a Proxmox VE host. Builds one golden container with Proxmox VE installed,
+# clones it into N nodes, joins them into a cluster, and snapshots the result so a test run
+# can be undone in seconds. NOT for production: the nodes share the host's kernel, have no
+# KVM, no watchdog and no real disks. See README.md for what does and doesn't work.
+#
+#   pvelab image            build the golden image (once; downloads Proxmox VE)
+#   pvelab up               clone N nodes, form the cluster, take the "clean" snapshot
+#   pvelab env              print a .env for proxmox-mcp-server pointing at the lab
+#   pvelab status           containers, quorum and the URL
+#   pvelab reset            put every node back to the "clean" snapshot
+#   pvelab snapshot         retake the "clean" snapshot from the current state
+#   pvelab add <i>          clone node i and join it (decompose and recompose the cluster)
+#   pvelab remove <i>       take node i out of the cluster (pvecm delnode) and destroy it
+#   pvelab shell [i]        a root shell on node i (default 1)
+#   pvelab down             destroy the nodes, keep the golden image
+#   pvelab purge            destroy the nodes and the golden image, forget the state
+
+set -Eeuo pipefail
+
+SELF_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PVELAB_CONF=${PVELAB_CONF:-$SELF_DIR/lab.conf}
+
+# --- configuration -------------------------------------------------------------------------
+
+load_config() {
+	# Environment wins over the file: remember what was set before sourcing it.
+	local -A from_env=()
+	local v
+	for v in $(compgen -v LAB_ || true); do from_env[$v]=${!v}; done
+	if [[ -f $PVELAB_CONF ]]; then
+		# shellcheck source=/dev/null
+		source "$PVELAB_CONF"
+	fi
+	for v in "${!from_env[@]}"; do printf -v "$v" '%s' "${from_env[$v]}"; done
+
+	LAB_NAME=${LAB_NAME:-mcplab}
+	LAB_VMID_BASE=${LAB_VMID_BASE:-9900}
+	LAB_NODES=${LAB_NODES:-3}
+	LAB_STORAGE=${LAB_STORAGE:-local-lvm}
+	LAB_TEMPLATE_STORAGE=${LAB_TEMPLATE_STORAGE:-local}
+	LAB_BRIDGE=${LAB_BRIDGE:-vmbr0}
+	LAB_IP_BASE=${LAB_IP_BASE:-}
+	LAB_PREFIX=${LAB_PREFIX:-24}
+	LAB_GW=${LAB_GW:-}
+	LAB_VLAN=${LAB_VLAN:-}
+	LAB_DNS=${LAB_DNS:-}
+	LAB_MEMORY=${LAB_MEMORY:-1536}
+	LAB_SWAP=${LAB_SWAP:-512}
+	LAB_CORES=${LAB_CORES:-2}
+	LAB_DISK=${LAB_DISK:-8}
+	LAB_REPO=${LAB_REPO:-pve-no-subscription}
+	LAB_NESTED_GUESTS=${LAB_NESTED_GUESTS:-0}
+
+	[[ $LAB_NAME =~ ^[a-z][a-z0-9-]{0,14}$ ]] ||
+		die "LAB_NAME must be lowercase letters, digits and hyphens, at most 15 characters"
+	[[ $LAB_VMID_BASE =~ ^[0-9]+$ && $LAB_VMID_BASE -ge 100 ]] || die "LAB_VMID_BASE must be a number >= 100"
+	[[ $LAB_NODES =~ ^[0-9]+$ && $LAB_NODES -ge 1 && $LAB_NODES -le 9 ]] || die "LAB_NODES must be 1 to 9"
+	[[ -n $LAB_IP_BASE && -n $LAB_GW ]] || die "set LAB_IP_BASE and LAB_GW (see lab.conf.example)"
+	[[ $LAB_IP_BASE =~ ^([0-9]+\.[0-9]+\.[0-9]+)\.([0-9]+)$ ]] || die "LAB_IP_BASE must be an IPv4 address"
+	IP_NET=${BASH_REMATCH[1]}
+	IP_LAST=${BASH_REMATCH[2]}
+	((IP_LAST + 9 <= 254)) || die "LAB_IP_BASE leaves no room for 9 nodes after it"
+	[[ $LAB_REPO == pve-no-subscription || $LAB_REPO == pve-test ]] ||
+		die "LAB_REPO must be pve-no-subscription or pve-test"
+
+	TAG="pvelab-$LAB_NAME"
+	GOLD=$LAB_VMID_BASE
+	STATE=/var/lib/pvelab/$LAB_NAME
+}
+
+# --- helpers -------------------------------------------------------------------------------
+
+log() { printf '\e[1;36m==>\e[0m %s\n' "$*" >&2; }
+warn() { printf '\e[1;33mwarning:\e[0m %s\n' "$*" >&2; }
+die() {
+	printf '\e[1;31merror:\e[0m %s\n' "$*" >&2
+	exit 1
+}
+
+vmid_of() { echo $((LAB_VMID_BASE + $1)); }
+ip_of() { echo "$IP_NET.$((IP_LAST + $1))"; }
+name_of() { echo "$LAB_NAME-$1"; }
+
+exists() { pct config "$1" >/dev/null 2>&1; }
+
+# True only if the container carries this lab's tag. Every destructive step checks it.
+is_ours() {
+	exists "$1" || return 1
+	pct config "$1" | awk -F': ' '$1 == "tags" { print $2 }' | tr ';, ' '\n' | grep -qxF "$TAG"
+}
+
+claim_vmid() {
+	if exists "$1" && ! is_ours "$1"; then
+		die "VMID $1 is in use and isn't tagged $TAG; pick another LAB_VMID_BASE"
+	fi
+}
+
+# Booted means systemd finished starting units; "degraded" is fine (a container has a few).
+booted() {
+	# shellcheck disable=SC2016 # expanded inside the container
+	in_ct "$1" sh -c 'systemctl is-system-running --wait >/dev/null 2>&1; s=$(systemctl is-system-running); [ "$s" = running ] || [ "$s" = degraded ]'
+}
+
+running() { [[ $(pct status "$1" 2>/dev/null) == "status: running" ]]; }
+
+in_ct() {
+	local id=$1
+	shift
+	pct exec "$id" -- "$@"
+}
+
+wait_for() { # wait_for <seconds> <what> <command...>
+	local timeout=$1 what=$2 t=0
+	shift 2
+	until "$@" >/dev/null 2>&1; do
+		((t >= timeout)) && die "timed out after ${timeout}s waiting for $what"
+		sleep 2
+		t=$((t + 2))
+	done
+}
+
+# Node indices of this lab's nodes that exist, in order.
+nodes_present() {
+	local i
+	for i in $(seq 1 9); do
+		is_ours "$(vmid_of "$i")" && echo "$i"
+	done
+	return 0
+}
+
+root_password() {
+	[[ -f $STATE/root-password ]] || die "no state in $STATE; run 'pvelab image' first"
+	cat "$STATE/root-password"
+}
+
+net0_for() { # net0_for <index or 0 for the golden image>
+	local net
+	net="name=eth0,bridge=$LAB_BRIDGE,ip=$(ip_of "$1")/$LAB_PREFIX,gw=$LAB_GW,firewall=0"
+	[[ -n $LAB_VLAN ]] && net+=",tag=$LAB_VLAN"
+	echo "$net"
+}
+
+# The only watchdog a container could reach is the host's. If a lab node ever armed it, the
+# host would reboot when that node stops. Refuse to go on if one is visible.
+assert_no_watchdog() {
+	if in_ct "$1" sh -c 'ls /dev/watchdog* 2>/dev/null | grep -q .'; then
+		pct stop "$1" || true
+		die "CT $1 can see a /dev/watchdog device; stopped it. The lab must never reach the host's watchdog."
+	fi
+}
+
+apply_raw_lxc() {
+	local conf=/etc/pve/lxc/$1.conf
+	if [[ $LAB_NESTED_GUESTS == 1 ]] && ! grep -q '^lxc.apparmor.profile:' "$conf"; then
+		echo 'lxc.apparmor.profile: unconfined' >>"$conf"
+	fi
+}
+
+storage_type() {
+	pvesh get "/storage/$1" --output-format json | sed -n 's/.*"type" *: *"\([a-z0-9]*\)".*/\1/p'
+}
+
+can_snapshot() {
+	case $(storage_type "$LAB_STORAGE") in
+	lvmthin | zfspool | btrfs | rbd) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+
+host_checks() {
+	[[ $EUID -eq 0 ]] || die "run as root on a Proxmox VE host"
+	command -v pct >/dev/null || die "pct not found: run this on a Proxmox VE host"
+	# shellcheck source=/dev/null
+	. /etc/os-release
+	CODENAME=$VERSION_CODENAME
+	case $CODENAME in
+	trixie) DEBIAN_MAJOR=13 ;;
+	bookworm) DEBIAN_MAJOR=12 ;;
+	*) die "unsupported host release '$CODENAME' (Proxmox VE 8 or 9 expected)" ;;
+	esac
+	KEYRING=/usr/share/keyrings/proxmox-archive-keyring.gpg
+	[[ -f $KEYRING ]] || KEYRING=/etc/apt/trusted.gpg.d/proxmox-release-$CODENAME.gpg
+	[[ -f $KEYRING ]] || die "can't find the Proxmox archive keyring on this host"
+}
+
+# --- golden image --------------------------------------------------------------------------
+
+# Runs inside the golden container. Installs Proxmox VE without a kernel (the container uses
+# the host's), then strips everything that must be unique per node so clones start clean.
+provision_script() {
+	cat <<EOF
+#!/bin/bash
+set -euxo pipefail
+export DEBIAN_FRONTEND=noninteractive
+cat >/etc/apt/sources.list.d/pve.sources <<SRC
+Types: deb
+URIs: http://download.proxmox.com/debian/pve
+Suites: $CODENAME
+Components: $LAB_REPO
+Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
+SRC
+echo 'postfix postfix/main_mailer_type select Local only' | debconf-set-selections
+echo 'postfix postfix/mailname string $LAB_NAME.invalid' | debconf-set-selections
+apt-get update
+apt-get -y full-upgrade
+# pve-manager pulls in pve-cluster, corosync, qemu-server, pve-container, pve-ha-manager and
+# pve-firewall. proxmox-ve would also pull a kernel, which a container can't boot.
+apt-get install -y --no-install-recommends pve-manager openssh-server curl
+# HA needs a watchdog; the only one is the host's. Keep watchdog-mux from ever looking for it.
+systemctl mask watchdog-mux.service
+apt-get clean
+EOF
+}
+
+seal_script() {
+	cat <<'EOF'
+#!/bin/bash
+set -euxo pipefail
+systemctl stop pveproxy pvedaemon pvestatd pve-firewall pvescheduler pve-ha-lrm pve-ha-crm spiceproxy 2>/dev/null || true
+systemctl stop pve-cluster corosync 2>/dev/null || true
+# The cluster file system database holds this node's name, certificates and keys: start empty.
+rm -f /var/lib/pve-cluster/config.db*
+rm -f /etc/corosync/corosync.conf /etc/corosync/authkey
+rm -rf /var/lib/corosync/*
+rm -f /etc/ssh/ssh_host_* /root/.ssh/id_* /root/.ssh/known_hosts
+truncate -s 0 /etc/machine-id
+rm -f /var/lib/dbus/machine-id
+rm -rf /var/log/journal/* /tmp/* /root/provision.sh /root/seal.sh
+EOF
+}
+
+# First boot of a clone: new host keys, then let pve-cluster create this node's certificates.
+firstboot_script() {
+	cat <<'EOF'
+#!/bin/bash
+set -euxo pipefail
+[ -s /etc/machine-id ] || systemd-machine-id-setup
+ssh-keygen -A
+systemctl restart ssh
+systemctl restart pve-cluster
+pvecm updatecerts --force
+systemctl restart pvedaemon pveproxy pvestatd
+rm -f /root/firstboot.sh
+EOF
+}
+
+push_and_run() { # push_and_run <vmid> <name> <script-producing function>
+	local tmp
+	tmp=$(mktemp)
+	"$3" >"$tmp"
+	pct push "$1" "$tmp" "/root/$2" --perms 0700
+	rm -f "$tmp"
+	in_ct "$1" bash "/root/$2"
+}
+
+latest_template() {
+	pveam update >/dev/null 2>&1 || warn "pveam update failed; using the cached template index"
+	pveam available --section system | awk -v want="debian-$DEBIAN_MAJOR-standard" '$2 ~ "^" want { print $2 }' | sort -V | tail -n 1
+}
+
+cmd_image() {
+	host_checks
+	claim_vmid "$GOLD"
+	if is_ours "$GOLD"; then
+		[[ ${1:-} == --rebuild ]] || {
+			log "golden image $GOLD already exists (pvelab image --rebuild to start over)"
+			return 0
+		}
+		[[ -z $(nodes_present) ]] || die "run 'pvelab down' before rebuilding the image"
+		pct destroy "$GOLD" --purge
+	fi
+
+	mkdir -p "$STATE"
+	chmod 700 "$STATE"
+	[[ -f $STATE/root-password ]] || (umask 077 && openssl rand -base64 18 | tr -d '/+=' >"$STATE/root-password")
+
+	local tmpl
+	tmpl=$(latest_template)
+	[[ -n $tmpl ]] || die "no debian-$DEBIAN_MAJOR-standard template found by pveam"
+	if ! pveam list "$LAB_TEMPLATE_STORAGE" | grep -qF "$tmpl"; then
+		log "downloading $tmpl"
+		pveam download "$LAB_TEMPLATE_STORAGE" "$tmpl"
+	fi
+
+	log "creating golden container $GOLD from $tmpl"
+	local dns=()
+	[[ -n $LAB_DNS ]] && dns=(--nameserver "$LAB_DNS")
+	pct create "$GOLD" "$LAB_TEMPLATE_STORAGE:vztmpl/$tmpl" \
+		--hostname "$LAB_NAME-golden" --ostype debian --unprivileged 0 \
+		--features nesting=1,fuse=1 \
+		--memory "$LAB_MEMORY" --swap "$LAB_SWAP" --cores "$LAB_CORES" \
+		--rootfs "$LAB_STORAGE:$LAB_DISK" --net0 "$(net0_for 0)" "${dns[@]}" \
+		--password "$(root_password)" --onboot 0 --tags "$TAG" \
+		--description "pvelab golden image for lab '$LAB_NAME'. Managed by pvelab; safe to delete with 'pvelab purge'."
+	apply_raw_lxc "$GOLD"
+	pct start "$GOLD"
+	assert_no_watchdog "$GOLD"
+	wait_for 120 "network in the golden container" in_ct "$GOLD" getent hosts download.proxmox.com
+
+	pct push "$GOLD" "$KEYRING" /usr/share/keyrings/proxmox-archive-keyring.gpg --perms 0644
+	log "installing Proxmox VE in the golden container (the slow part, once)"
+	push_and_run "$GOLD" provision.sh provision_script
+	in_ct "$GOLD" pveversion
+	push_and_run "$GOLD" seal.sh seal_script
+	pct shutdown "$GOLD" --timeout 60 || pct stop "$GOLD"
+	pct template "$GOLD"
+	log "golden image ready: CT $GOLD"
+}
+
+# --- nodes and the cluster -----------------------------------------------------------------
+
+make_node() { # make_node <index>
+	local i=$1 id name
+	id=$(vmid_of "$i")
+	name=$(name_of "$i")
+	claim_vmid "$id"
+	is_ours "$id" && die "$name (CT $id) already exists"
+	is_ours "$GOLD" || die "no golden image; run 'pvelab image' first"
+
+	log "cloning $name (CT $id, $(ip_of "$i"))"
+	pct clone "$GOLD" "$id" --hostname "$name" --full 1 --storage "$LAB_STORAGE" \
+		--description "pvelab node $i of lab '$LAB_NAME'. Managed by pvelab."
+	pct set "$id" --net0 "$(net0_for "$i")" --tags "$TAG" --onboot 0
+	apply_raw_lxc "$id"
+	pct start "$id"
+	assert_no_watchdog "$id"
+	wait_for 90 "$name to boot" booted "$id"
+	push_and_run "$id" firstboot.sh firstboot_script
+	wait_for 90 "the API on $name" in_ct "$id" pvesh get /version
+}
+
+fingerprint_of() {
+	in_ct "$(vmid_of "$1")" openssl x509 -noout -fingerprint -sha256 -in /etc/pve/local/pve-ssl.pem | cut -d= -f2
+}
+
+member_count() {
+	in_ct "$(vmid_of 1)" pvecm nodes 2>/dev/null | awk '$1 ~ /^[0-9]+$/' | wc -l
+}
+
+quorate() { in_ct "$(vmid_of 1)" pvecm status 2>/dev/null | grep -Eq '^Quorate:[[:space:]]+Yes'; }
+
+has_members() { [[ $(member_count) -ge $1 ]]; }
+
+join_node() { # join_node <index>: join node i to node 1's cluster
+	local i=$1 id fp
+	id=$(vmid_of "$i")
+	fp=$(fingerprint_of 1)
+	log "joining $(name_of "$i") to the cluster"
+	local before
+	before=$(member_count)
+	# The API route the web UI uses (POST /cluster/config/join): non-interactive, unlike pvecm add.
+	in_ct "$id" pvesh create /cluster/config/join \
+		--hostname "$(ip_of 1)" --fingerprint "$fp" --password "$(root_password)" --link0 "$(ip_of "$i")"
+	wait_for 180 "$(name_of "$i") to join" has_members $((before + 1))
+	wait_for 120 "quorum" quorate
+	wait_for 90 "the API on $(name_of "$i") after joining" in_ct "$id" pvesh get /cluster/status
+}
+
+write_env() {
+	local id1 admin audit fp
+	id1=$(vmid_of 1)
+	log "creating API tokens on $(name_of 1)"
+	in_ct "$id1" pveum user token remove root@pam mcp-admin >/dev/null 2>&1 || true
+	in_ct "$id1" pveum user token remove root@pam mcp-audit >/dev/null 2>&1 || true
+	admin=$(in_ct "$id1" pveum user token add root@pam mcp-admin --privsep 0 --output-format json |
+		sed -n 's/.*"value" *: *"\([^"]*\)".*/\1/p')
+	audit=$(in_ct "$id1" pveum user token add root@pam mcp-audit --privsep 1 --output-format json |
+		sed -n 's/.*"value" *: *"\([^"]*\)".*/\1/p')
+	in_ct "$id1" pveum acl modify / --tokens 'root@pam!mcp-audit' --roles PVEAuditor
+	[[ -n $admin && -n $audit ]] || die "couldn't read the token secrets from pveum"
+	fp=$(fingerprint_of 1)
+
+	(
+		umask 077
+		cat >"$STATE/mcp.env" <<EOF
+# proxmox-mcp-server -> pvelab cluster '$LAB_NAME' ($(date -u +%Y-%m-%dT%H:%MZ))
+PROXMOX_HOST=$(ip_of 1)
+PROXMOX_PORT=8006
+PROXMOX_USER=root@pam
+PROXMOX_TOKEN_NAME=mcp-admin
+PROXMOX_TOKEN_VALUE=$admin
+PROXMOX_TLS_FINGERPRINT=$fp
+PROXMOX_AUDIT_LOG=stderr
+# Read-only token (PVEAuditor on /):
+# PROXMOX_TOKEN_NAME=mcp-audit
+# PROXMOX_TOKEN_VALUE=$audit
+EOF
+	)
+}
+
+stop_all() {
+	local i
+	for i in $(nodes_present); do
+		running "$(vmid_of "$i")" && pct shutdown "$(vmid_of "$i")" --timeout 60 --forceStop 1
+	done
+	return 0
+}
+
+start_all() {
+	local i
+	for i in $(nodes_present); do pct start "$(vmid_of "$i")"; done
+	for i in $(nodes_present); do assert_no_watchdog "$(vmid_of "$i")"; done
+	[[ -n $(nodes_present) ]] && wait_for 180 "quorum after start" quorate
+	return 0
+}
+
+has_snapshot() { pct listsnapshot "$1" 2>/dev/null | grep -q '\bclean\b'; }
+
+cmd_snapshot() {
+	host_checks
+	[[ -n $(nodes_present) ]] || die "no nodes; run 'pvelab up'"
+	can_snapshot || die "storage $LAB_STORAGE can't take container snapshots; 'pvelab reset' re-clones instead"
+	log "taking the 'clean' snapshot (nodes stop briefly so all of them agree)"
+	stop_all
+	local i id
+	for i in $(nodes_present); do
+		id=$(vmid_of "$i")
+		has_snapshot "$id" && pct delsnapshot "$id" clean
+		pct snapshot "$id" clean --description "pvelab: cluster as built by 'pvelab up'"
+	done
+	start_all
+}
+
+cmd_up() {
+	host_checks
+	is_ours "$GOLD" || cmd_image
+	[[ -z $(nodes_present) ]] || die "the lab already has nodes; 'pvelab status', 'reset' or 'down'"
+	local i
+	for i in $(seq 1 "$LAB_NODES"); do make_node "$i"; done
+	log "creating cluster '$LAB_NAME' on $(name_of 1)"
+	in_ct "$(vmid_of 1)" pvecm create "$LAB_NAME" --link0 "$(ip_of 1)"
+	wait_for 60 "the new cluster" quorate
+	for i in $(seq 2 "$LAB_NODES"); do join_node "$i"; done
+	write_env
+	if can_snapshot; then cmd_snapshot; else warn "$LAB_STORAGE can't snapshot; 'pvelab reset' will re-clone"; fi
+	cmd_status
+	log "MCP server settings: $STATE/mcp.env (or 'pvelab env')"
+}
+
+cmd_reset() {
+	host_checks
+	local i id ok=1
+	for i in $(nodes_present); do has_snapshot "$(vmid_of "$i")" || ok=0; done
+	if [[ $ok == 1 && -n $(nodes_present) ]]; then
+		log "rolling every node back to 'clean'"
+		stop_all
+		for i in $(nodes_present); do
+			id=$(vmid_of "$i")
+			pct rollback "$id" clean
+		done
+		start_all
+	else
+		log "no complete set of snapshots; rebuilding from the golden image"
+		cmd_down
+		cmd_up
+	fi
+	log "reset done"
+}
+
+cmd_add() {
+	host_checks
+	local i=${1:?usage: pvelab add <index 2-9>}
+	[[ $i =~ ^[2-9]$ ]] || die "node index must be 2 to 9 (node 1 holds the cluster)"
+	is_ours "$(vmid_of 1)" || die "node 1 doesn't exist; run 'pvelab up'"
+	make_node "$i"
+	join_node "$i"
+	drop_snapshots "membership changed"
+	cmd_status
+}
+
+cmd_remove() {
+	host_checks
+	local i=${1:?usage: pvelab remove <index 2-9>} id name
+	[[ $i =~ ^[2-9]$ ]] || die "node index must be 2 to 9 (node 1 holds the cluster)"
+	id=$(vmid_of "$i")
+	name=$(name_of "$i")
+	is_ours "$id" || die "$name (CT $id) isn't part of this lab"
+	log "removing $name from the cluster"
+	# Two members and one going away: tell the survivor one vote is enough, or delnode has no quorum.
+	[[ $(member_count) -le 2 ]] && in_ct "$(vmid_of 1)" pvecm expected 1
+	running "$id" && pct shutdown "$id" --timeout 60 --forceStop 1
+	# Proxmox's documented order: power the node off, then delnode from a remaining member.
+	in_ct "$(vmid_of 1)" pvecm delnode "$name"
+	in_ct "$(vmid_of 1)" rm -rf "/etc/pve/nodes/$name"
+	pct destroy "$id" --purge
+	drop_snapshots "membership changed"
+	cmd_status
+}
+
+drop_snapshots() {
+	local i id dropped=0
+	for i in $(nodes_present); do
+		id=$(vmid_of "$i")
+		if has_snapshot "$id"; then
+			pct delsnapshot "$id" clean
+			dropped=1
+		fi
+	done
+	[[ $dropped == 1 ]] && warn "dropped the 'clean' snapshots ($1); 'pvelab snapshot' takes new ones"
+	return 0
+}
+
+cmd_down() {
+	host_checks
+	local i id
+	for i in $(nodes_present); do
+		id=$(vmid_of "$i")
+		log "destroying $(name_of "$i") (CT $id)"
+		running "$id" && pct stop "$id"
+		pct destroy "$id" --purge
+	done
+	rm -f "$STATE/mcp.env"
+}
+
+cmd_purge() {
+	cmd_down
+	if is_ours "$GOLD"; then
+		log "destroying golden image $GOLD"
+		pct destroy "$GOLD" --purge
+	fi
+	rm -rf "$STATE"
+}
+
+cmd_status() {
+	local i id
+	printf '%-4s %-7s %-16s %-16s %-8s %s\n' IDX VMID NAME IP STATE SNAPSHOT
+	is_ours "$GOLD" && printf '%-4s %-7s %-16s %-16s %-8s %s\n' gold "$GOLD" "$LAB_NAME-golden" "-" template -
+	for i in $(nodes_present); do
+		id=$(vmid_of "$i")
+		printf '%-4s %-7s %-16s %-16s %-8s %s\n' "$i" "$id" "$(name_of "$i")" "$(ip_of "$i")" \
+			"$(pct status "$id" | awk '{print $2}')" "$(has_snapshot "$id" && echo clean || echo -)"
+	done
+	if is_ours "$(vmid_of 1)" && running "$(vmid_of 1)"; then
+		echo
+		in_ct "$(vmid_of 1)" pvecm status 2>/dev/null | sed -n '/^Votequorum/,/^Flags/p' || true
+		echo
+		echo "Web UI: https://$(ip_of 1):8006  (root@pam, password in $STATE/root-password)"
+	fi
+}
+
+cmd_env() {
+	[[ -f $STATE/mcp.env ]] || die "no lab env yet; run 'pvelab up'"
+	cat "$STATE/mcp.env"
+}
+
+cmd_shell() {
+	local i=${1:-1}
+	is_ours "$(vmid_of "$i")" || die "node $i doesn't exist"
+	pct enter "$(vmid_of "$i")"
+}
+
+usage() { sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+main() {
+	local cmd=${1:-help}
+	[[ $# -gt 0 ]] && shift
+	case $cmd in
+	help | -h | --help)
+		usage
+		return
+		;;
+	esac
+	load_config
+	case $cmd in
+	image) cmd_image "$@" ;;
+	up) cmd_up ;;
+	env) cmd_env ;;
+	status) cmd_status ;;
+	reset) cmd_reset ;;
+	snapshot) cmd_snapshot ;;
+	add) cmd_add "$@" ;;
+	remove) cmd_remove "$@" ;;
+	shell) cmd_shell "$@" ;;
+	down) cmd_down ;;
+	purge) cmd_purge ;;
+	*) die "unknown command '$cmd' (pvelab help)" ;;
+	esac
+}
+
+main "$@"

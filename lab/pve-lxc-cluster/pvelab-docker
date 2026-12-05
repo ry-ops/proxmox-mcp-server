@@ -1,0 +1,292 @@
+#!/usr/bin/env bash
+# pvelab-docker: a throwaway Proxmox VE cluster made of privileged systemd containers in Docker.
+# The same idea as pvelab, without a Proxmox host: runs on a Linux machine with Docker, or a
+# GitHub Actions runner. NOT for production. See README.md for what it can and can't test.
+#
+#   pvelab-docker build         build the node image (downloads Proxmox VE)
+#   pvelab-docker up            start N nodes and form the cluster (builds the image if needed)
+#   pvelab-docker env           print a .env for proxmox-mcp-server pointing at the lab
+#   pvelab-docker status        containers and quorum
+#   pvelab-docker reset         down, then up (the image is kept, so it's quick)
+#   pvelab-docker add <i>       start node i and join it
+#   pvelab-docker remove <i>    take node i out of the cluster (pvecm delnode) and delete it
+#   pvelab-docker logs [i]      boot journal and failed units of node i (default: all nodes)
+#   pvelab-docker shell [i]     a root shell on node i (default 1)
+#   pvelab-docker down          delete the nodes and the network
+#
+# Settings (environment): PVELAB_NAME (mcplab), PVELAB_NODES (3), PVELAB_SUBNET (10.99.0.0/24),
+# PVELAB_IMAGE (pvelab-node:trixie), PVELAB_REPO (pve-no-subscription or pve-test),
+# PVELAB_KEYRING_SHA512, PVELAB_STATE (~/.local/state/pvelab/<name>).
+
+set -Eeuo pipefail
+
+SELF_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+NAME=${PVELAB_NAME:-mcplab}
+NODES=${PVELAB_NODES:-3}
+SUBNET=${PVELAB_SUBNET:-10.99.0.0/24}
+IMAGE=${PVELAB_IMAGE:-pvelab-node:trixie}
+REPO=${PVELAB_REPO:-pve-no-subscription}
+# sha512 of Proxmox's trixie archive keyring, as first fetched over HTTPS in CI (see README).
+KEYRING_SHA512=${PVELAB_KEYRING_SHA512:-90eb7f053a54ba0d57f67838a522151449a02e6db245b2becb3338dd7f812b516ff77f95a2ade433f8d90f183570be7efade93b23211d2091eeb7ef21fdc918a}
+STATE=${PVELAB_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/pvelab/$NAME}
+
+log() { printf '\e[1;36m==>\e[0m %s\n' "$*" >&2; }
+die() {
+	printf '\e[1;31merror:\e[0m %s\n' "$*" >&2
+	exit 1
+}
+
+[[ $NAME =~ ^[a-z][a-z0-9-]{0,14}$ ]] || die "PVELAB_NAME: lowercase letters, digits, hyphens, at most 15"
+[[ $NODES =~ ^[1-9]$ ]] || die "PVELAB_NODES must be 1 to 9"
+[[ $SUBNET =~ ^([0-9]+\.[0-9]+\.[0-9]+)\.0/24$ ]] || die "PVELAB_SUBNET must be a /24 like 10.99.0.0/24"
+NET_PREFIX=${BASH_REMATCH[1]}
+NETWORK=pvelab-$NAME
+LABEL=pvelab.lab=$NAME
+
+cname() { echo "$NAME-$1"; }
+ip_of() { echo "$NET_PREFIX.$((10 + $1))"; }
+dx() {
+	local i=$1
+	shift
+	docker exec "$(cname "$i")" "$@"
+}
+
+# Only containers carrying this lab's label are ever touched.
+is_ours() { [[ $(docker inspect -f '{{index .Config.Labels "pvelab.lab"}}' "$(cname "$1")" 2>/dev/null) == "$NAME" ]]; }
+nodes_present() {
+	local i
+	for i in $(seq 1 9); do is_ours "$i" && echo "$i"; done
+	return 0
+}
+
+wait_for() { # wait_for <seconds> <what> <command...>
+	local timeout=$1 what=$2 t=0
+	shift 2
+	until "$@" >/dev/null 2>&1; do
+		if ((t >= timeout)); then
+			log "timed out after ${timeout}s waiting for $what"
+			return 1
+		fi
+		sleep 2
+		t=$((t + 2))
+	done
+}
+
+root_password() {
+	mkdir -p "$STATE"
+	chmod 700 "$STATE"
+	[[ -s $STATE/root-password ]] || (umask 077 && head -c 18 /dev/urandom | base64 | tr -d '/+=' >"$STATE/root-password")
+	cat "$STATE/root-password"
+}
+
+cmd_build() {
+	log "building $IMAGE (Proxmox VE from $REPO)"
+	docker build -t "$IMAGE" --build-arg "PVE_REPO=$REPO" \
+		--build-arg "PVE_KEYRING_SHA512=$KEYRING_SHA512" "$SELF_DIR/docker"
+}
+
+booted() { # systemd done; "degraded" is fine, a container has a few units that can't start
+	local s
+	s=$(dx "$1" systemctl is-system-running --wait 2>/dev/null || true)
+	[[ $s == running || $s == degraded ]]
+}
+
+api_up() { dx "$1" pvesh get /version; }
+
+start_node() {
+	local i=$1 hosts=() j
+	is_ours "$i" && die "$(cname "$i") already exists"
+	for j in $(seq 1 9); do [[ $j != "$i" ]] && hosts+=(--add-host "$(cname "$j"):$(ip_of "$j")"); done
+	log "starting $(cname "$i") ($(ip_of "$i"))"
+	# Privileged: systemd, the FUSE mount of pmxcfs and corosync all need it. Own cgroup namespace
+	# so each node's systemd sees only its own tree. corosync's IPC rings live in /dev/shm and
+	# don't fit in Docker's default 64 MB: without more, the cluster never reports quorum.
+	docker run -d --name "$(cname "$i")" --hostname "$(cname "$i")" --label "$LABEL" \
+		--network "$NETWORK" --ip "$(ip_of "$i")" "${hosts[@]}" \
+		--privileged --cgroupns=private --shm-size 256m --tmpfs /run --tmpfs /run/lock --tmpfs /tmp \
+		"$IMAGE" >/dev/null
+	wait_for 120 "$(cname "$i") to boot" booted "$i" || {
+		cmd_logs "$i"
+		die "$(cname "$i") didn't boot"
+	}
+	# Belt and braces: the boot unit removes them, check nothing brought them back.
+	if dx "$i" sh -c 'ls /dev/watchdog* 2>/dev/null | grep -q .'; then
+		docker rm -f "$(cname "$i")" >/dev/null
+		die "$(cname "$i") can see a watchdog device; removed it"
+	fi
+	printf 'root:%s\n' "$(root_password)" | docker exec -i "$(cname "$i")" chpasswd
+	wait_for 90 "the API on $(cname "$i")" api_up "$i" || {
+		cmd_logs "$i"
+		die "the API on $(cname "$i") didn't come up"
+	}
+}
+
+fingerprint() { dx 1 openssl x509 -noout -fingerprint -sha256 -in /etc/pve/local/pve-ssl.pem | cut -d= -f2; }
+member_count() { dx 1 pvecm nodes 2>/dev/null | awk '$1 ~ /^[0-9]+$/' | wc -l; }
+has_members() { [[ $(member_count) -ge $1 ]]; }
+# Quorum as the cluster filesystem sees it, which is what a join checks. corosync reports it a
+# few seconds earlier, and a join in between is refused with "no quorum?".
+quorate() { dx 1 pvesh get /cluster/status --output-format json 2>/dev/null | grep -Eq '"quorate" *: *1'; }
+
+join_node() {
+	local i=$1 before attempt out
+	before=$(member_count)
+	# POST /cluster/config/join, as the web UI does; pvecm add would prompt for the password. It
+	# starts a task and returns, so success is the member count going up. A join right after
+	# the cluster forms can be refused ("no quorum?") while node 1 settles: try again.
+	for attempt in 1 2 3; do
+		log "joining $(cname "$i") (attempt $attempt)"
+		out=$(dx "$i" pvesh create /cluster/config/join --hostname "$(ip_of 1)" --fingerprint "$(fingerprint)" \
+			--password "$(root_password)" --link0 "$(ip_of "$i")" 2>&1 || true)
+		echo "$out" >&2
+		if [[ $out != *"join aborted"* ]]; then
+			wait_for 90 "$(cname "$i") to join" has_members $((before + 1)) && break
+		fi
+		[[ $attempt == 3 ]] && {
+			cmd_logs "$i"
+			cmd_logs 1
+			die "$(cname "$i") didn't join"
+		}
+		sleep 5
+		wait_for 60 "quorum before retrying" quorate || true
+	done
+	wait_for 120 "quorum" quorate || die "no quorum after $(cname "$i") joined"
+	wait_for 120 "the API on $(cname "$i") after joining" dx "$i" pvesh get /cluster/status ||
+		die "the API on $(cname "$i") didn't come back after joining"
+}
+
+token_value() { sed -n 's/.*"value" *: *"\([^"]*\)".*/\1/p'; }
+
+write_env() {
+	local admin audit
+	log "creating API tokens"
+	admin=$(dx 1 pveum user token add root@pam mcp-admin --privsep 0 --output-format json | token_value)
+	audit=$(dx 1 pveum user token add root@pam mcp-audit --privsep 1 --output-format json | token_value)
+	dx 1 pveum acl modify / --tokens 'root@pam!mcp-audit' --roles PVEAuditor
+	[[ -n $admin && -n $audit ]] || die "couldn't read the token secrets"
+	(
+		umask 077
+		cat >"$STATE/mcp.env" <<EOF
+# proxmox-mcp-server -> pvelab-docker cluster '$NAME'
+PROXMOX_HOST=$(ip_of 1)
+PROXMOX_PORT=8006
+PROXMOX_USER=root@pam
+PROXMOX_TOKEN_NAME=mcp-admin
+PROXMOX_TOKEN_VALUE=$admin
+PROXMOX_TLS_FINGERPRINT=$(fingerprint)
+# Read-only token (PVEAuditor on /), for the smoke test and your own checks:
+PVELAB_AUDIT_TOKEN_NAME=mcp-audit
+PVELAB_AUDIT_TOKEN_VALUE=$audit
+EOF
+	)
+}
+
+cmd_up() {
+	[[ -z $(nodes_present) ]] || die "the lab already has nodes; 'status', 'reset' or 'down'"
+	docker image inspect "$IMAGE" >/dev/null 2>&1 || cmd_build
+	if ! docker network inspect "$NETWORK" >/dev/null 2>&1; then
+		docker network create --label "$LABEL" --subnet "$SUBNET" "$NETWORK" >/dev/null
+	fi
+	local i
+	for i in $(seq 1 "$NODES"); do start_node "$i"; done
+	log "creating cluster '$NAME'"
+	dx 1 pvecm create "$NAME" --link0 "$(ip_of 1)"
+	wait_for 90 "the new cluster" quorate || {
+		cmd_logs 1
+		die "no quorum on the new cluster"
+	}
+	for i in $(seq 2 "$NODES"); do join_node "$i"; done
+	write_env
+	cmd_status
+	log "MCP server settings: $STATE/mcp.env (or 'pvelab-docker env')"
+}
+
+cmd_add() {
+	local i=${1:?usage: pvelab-docker add <2-9>}
+	[[ $i =~ ^[2-9]$ ]] || die "node index must be 2 to 9 (node 1 holds the cluster)"
+	is_ours 1 || die "no lab; run 'pvelab-docker up'"
+	start_node "$i"
+	join_node "$i"
+	cmd_status
+}
+
+cmd_remove() {
+	local i=${1:?usage: pvelab-docker remove <2-9>}
+	[[ $i =~ ^[2-9]$ ]] || die "node index must be 2 to 9 (node 1 holds the cluster)"
+	is_ours "$i" || die "$(cname "$i") isn't part of this lab"
+	[[ $(member_count) -le 2 ]] && dx 1 pvecm expected 1
+	docker stop "$(cname "$i")" >/dev/null
+	# Proxmox's documented order: power the node off, then delnode from a remaining member.
+	dx 1 pvecm delnode "$(cname "$i")"
+	dx 1 rm -rf "/etc/pve/nodes/$(cname "$i")"
+	docker rm "$(cname "$i")" >/dev/null
+	cmd_status
+}
+
+cmd_down() {
+	local i
+	for i in $(nodes_present); do
+		log "deleting $(cname "$i")"
+		docker rm -f "$(cname "$i")" >/dev/null
+	done
+	if [[ $(docker network inspect -f '{{index .Labels "pvelab.lab"}}' "$NETWORK" 2>/dev/null) == "$NAME" ]]; then
+		docker network rm "$NETWORK" >/dev/null
+	fi
+	rm -f "$STATE/mcp.env"
+}
+
+cmd_status() {
+	local i
+	printf '%-4s %-16s %-14s %s\n' IDX NAME IP STATE
+	for i in $(nodes_present); do
+		printf '%-4s %-16s %-14s %s\n' "$i" "$(cname "$i")" "$(ip_of "$i")" \
+			"$(docker inspect -f '{{.State.Status}}' "$(cname "$i")")"
+	done
+	if is_ours 1; then
+		echo
+		dx 1 pvecm status 2>/dev/null | sed -n '/^Votequorum/,/^Flags/p' || true
+	fi
+}
+
+cmd_logs() {
+	local i nodes
+	nodes=${1:-$(nodes_present)}
+	for i in $nodes; do
+		is_ours "$i" || continue
+		echo "===== $(cname "$i"): failed units ====="
+		dx "$i" systemctl --failed --no-pager 2>&1 || true
+		echo "===== $(cname "$i"): journal (pve, corosync) ====="
+		dx "$i" journalctl -b --no-pager -n 300 -u pve-cluster -u corosync -u pveproxy -u pvedaemon \
+			-u pvestatd -u pvelab-firstboot 2>&1 || true
+	done
+}
+
+cmd_env() {
+	[[ -f $STATE/mcp.env ]] || die "no lab env yet; run 'pvelab-docker up'"
+	cat "$STATE/mcp.env"
+}
+
+cmd_shell() { docker exec -it "$(cname "${1:-1}")" bash; }
+
+usage() { sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+cmd=${1:-help}
+[[ $# -gt 0 ]] && shift
+case $cmd in
+build) cmd_build ;;
+up) cmd_up ;;
+env) cmd_env ;;
+status) cmd_status ;;
+reset)
+	cmd_down
+	cmd_up
+	;;
+add) cmd_add "$@" ;;
+remove) cmd_remove "$@" ;;
+logs) cmd_logs "$@" ;;
+shell) cmd_shell "$@" ;;
+down) cmd_down ;;
+help | -h | --help) usage ;;
+*) die "unknown command '$cmd' (pvelab-docker help)" ;;
+esac

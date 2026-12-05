@@ -1,0 +1,39 @@
+# pvelab configuration. Copy to lab.conf (next to the pvelab script) or point PVELAB_CONF at it.
+# Every value can also be set in the environment, which wins over this file.
+
+# Cluster name: lowercase letters, digits and hyphens, at most 15 characters (corosync's limit).
+# Nodes are called <name>-1, <name>-2, ... and every container carries the tag pvelab-<name>.
+LAB_NAME=mcplab
+
+# The golden image gets LAB_VMID_BASE, node i gets LAB_VMID_BASE + i. Pick a range nothing
+# else on the host uses: pvelab refuses to touch a VMID that doesn't carry its tag.
+LAB_VMID_BASE=9900
+LAB_NODES=3
+
+# Storage for node root disks. A snapshot-capable one (lvmthin, zfspool, btrfs, rbd) makes
+# `pvelab reset` a rollback that takes seconds; anything else falls back to re-cloning.
+LAB_STORAGE=local-lvm
+# Storage that holds container templates (vztmpl content).
+LAB_TEMPLATE_STORAGE=local
+
+# Network. The golden image uses LAB_IP_BASE, node i uses LAB_IP_BASE + i (last octet).
+# The golden image needs internet access to download Proxmox VE packages.
+LAB_BRIDGE=vmbr0
+LAB_IP_BASE=192.168.1.190
+LAB_PREFIX=24
+LAB_GW=192.168.1.1
+# LAB_VLAN=
+# LAB_DNS=1.1.1.1
+
+# Size of each node. Proxmox VE idles at about 600 MB in a container.
+LAB_MEMORY=1536
+LAB_SWAP=512
+LAB_CORES=2
+LAB_DISK=8
+
+# Repository for the nodes: pve-no-subscription or pve-test. The Debian release follows the host.
+LAB_REPO=pve-no-subscription
+
+# Experimental: let the lab nodes start their own containers. Runs the nodes with AppArmor
+# unconfined. Containers can be created, configured and deleted without it.
+LAB_NESTED_GUESTS=0
