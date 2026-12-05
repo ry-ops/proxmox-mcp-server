@@ -27,6 +27,12 @@ All notable changes to this project are documented here. The format is based on
   Argument checks, protected guests and roles still apply, and the audit log records the outcome
   `dry_run`. One tool instead of an input on all 222 write tools keeps about 11k tokens out of
   every turn. A test runs all 222 in dry-run mode and fails if any sends a write.
+- Four switches between full access and read-only, each off by default: `PROXMOX_NO_DELETE`,
+  `PROXMOX_NO_GUEST_EXEC`, `PROXMOX_NO_SECRETS` and `PROXMOX_NO_POWER`. Each hides its tools
+  and also makes the API client refuse the matching requests whichever tool builds them, so a
+  restore with `start=1` or a deploy's final boot is stopped by `PROXMOX_NO_POWER`. Dry runs and
+  Datacenter Manager tools are covered. Tests run every tool in each category against the request
+  check, and every other write tool to make sure none is refused by mistake.
 
 ### Changed
 - `.gitignore` covers every `.env.*` file except `.env.example`, so a second environment file

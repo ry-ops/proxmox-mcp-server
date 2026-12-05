@@ -19,6 +19,8 @@ Configuration (environment variables). Set PROXMOX_HOST, PDM_HOST, or both:
     PROXMOX_NO_DESTRUCTIVE   Hide tools that delete, stop, wipe or roll back (default: false)
     PROXMOX_PROTECTED_VMIDS  Guest IDs/ranges no tool may change, e.g. 100,9000-9010
     PROXMOX_DENY_TOOLS       Tools never to offer: names or patterns, e.g. vm_agent_exec,delete_*
+    PROXMOX_NO_DELETE, PROXMOX_NO_GUEST_EXEC, PROXMOX_NO_SECRETS, PROXMOX_NO_POWER
+                             Switch off one kind of action, by tool and by request (see gates.py)
     PROXMOX_WAIT_TIMEOUT     Seconds a `wait` lasts before returning (default: 900)
     PROXMOX_AUDIT_LOG        File (or "stderr") for a JSON-lines log of every write call
     PROXMOX_AUDIT_READS      Log read calls too (default: false)
@@ -57,7 +59,7 @@ from mcp.types import (
     Tool,
 )
 
-from . import audit, auth, dryrun, guards, pdm_client, prompts, registry, resources, tasks
+from . import audit, auth, dryrun, gates, guards, pdm_client, prompts, registry, resources, tasks
 from .client import PROXMOX_HOST, PROXMOX_READ_ONLY, ProxmoxClient, tls_problem, tls_warning
 from .client import _validate_config as _validate_pve_config
 from .tools import pdm as pdm_tools
@@ -94,12 +96,13 @@ try:
     PROTECTED = guards.parse_protected(os.getenv("PROXMOX_PROTECTED_VMIDS"))
     PDM_PROTECTED = guards.parse_pdm_protected(os.getenv("PDM_PROTECTED_GUESTS"))
     DENIED = registry.parse_deny(os.getenv("PROXMOX_DENY_TOOLS"))
+    GATED = gates.hidden(registry.all_tool_names())
 except ValueError as e:
     print(f"Error: {e}", file=sys.stderr)
     sys.exit(1)
 
 ALL_TOOLS, TOOL_MODULE = registry.build(
-    TOOLSETS, read_only=PROXMOX_READ_ONLY, no_destructive=NO_DESTRUCTIVE, core=WITH_CORE, deny=DENIED
+    TOOLSETS, read_only=PROXMOX_READ_ONLY, no_destructive=NO_DESTRUCTIVE, core=WITH_CORE, deny=DENIED | GATED
 )
 SCHEMAS = {t.name: t.input_schema for t in ALL_TOOLS}
 
@@ -114,6 +117,8 @@ def startup_summary() -> str:
         scope += ", read-only"
     elif NO_DESTRUCTIVE:
         scope += ", no destructive tools"
+    if gates.ENABLED:
+        scope += f", switched off: {gates.summary()}"
     if DENIED:
         scope += f", {len(DENIED)} denied tools"
     if PROTECTED:
@@ -240,7 +245,8 @@ async def call_tool(name: str, arguments: Any, who: auth.Principal = auth.STDIO)
         if mod is None:
             raise ValueError(
                 f"Unknown or disabled tool: {name} (check PROXMOX_TOOLSETS; "
-                "PROXMOX_READ_ONLY, PROXMOX_NO_DESTRUCTIVE and PROXMOX_DENY_TOOLS hide tools)"
+                "PROXMOX_READ_ONLY, PROXMOX_NO_DESTRUCTIVE, PROXMOX_NO_DELETE, PROXMOX_NO_GUEST_EXEC, "
+                "PROXMOX_NO_SECRETS, PROXMOX_NO_POWER and PROXMOX_DENY_TOOLS hide tools)"
             )
         if not auth.allows(who.role, name):
             raise PermissionError(f"{name} is not allowed for {who.name} (role: {who.role})")
