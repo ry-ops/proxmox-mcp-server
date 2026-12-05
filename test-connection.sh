@@ -134,6 +134,46 @@ else
 fi
 
 # ========================================
+# TLS: how the certificate is checked before a token is sent
+# ========================================
+print_header "TLS"
+
+cert_fingerprint() {
+    echo | openssl s_client -connect "${PROXMOX_HOST}:${PROXMOX_PORT}" -servername "${PROXMOX_HOST}" 2>/dev/null \
+        | openssl x509 -noout -fingerprint -sha256 2>/dev/null | cut -d= -f2
+}
+
+if [ -n "${PROXMOX_CA_BUNDLE:-}" ]; then
+    CURL_TLS=(--cacert "${PROXMOX_CA_BUNDLE}")
+    print_success "Verifying against PROXMOX_CA_BUNDLE"
+elif [ "${PROXMOX_VERIFY_SSL:-false}" = "true" ]; then
+    CURL_TLS=()
+    print_success "Verifying against the system's trusted CAs"
+elif [ -n "${PROXMOX_TLS_FINGERPRINT:-}" ]; then
+    SEEN=$(cert_fingerprint | tr -d ':' | tr 'a-f' 'A-F')
+    WANT=$(echo "${PROXMOX_TLS_FINGERPRINT}" | tr -d ':' | tr 'a-f' 'A-F')
+    if [ -z "$SEEN" ] || [ "$SEEN" != "$WANT" ]; then
+        print_error "Certificate fingerprint mismatch: the server sent ${SEEN:-nothing readable}"
+        exit 1
+    fi
+    # curl then pins the same key on every request, so the token only goes to that certificate.
+    PIN=$(echo | openssl s_client -connect "${PROXMOX_HOST}:${PROXMOX_PORT}" -servername "${PROXMOX_HOST}" 2>/dev/null \
+        | openssl x509 -noout -pubkey | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
+    CURL_TLS=(-k --pinnedpubkey "sha256//${PIN}")
+    print_success "Certificate matches PROXMOX_TLS_FINGERPRINT"
+elif [ "${PROXMOX_INSECURE_TLS:-false}" = "true" ]; then
+    CURL_TLS=(-k)
+    print_warning "PROXMOX_INSECURE_TLS=true: the certificate is not checked"
+else
+    print_error "Nothing checks the TLS certificate, so the token won't be sent. Set one of:"
+    echo "   PROXMOX_TLS_FINGERPRINT=$(cert_fingerprint)   (confirm it under the node's System > Certificates)"
+    echo "   PROXMOX_CA_BUNDLE=/path/to/pve-root-ca.pem"
+    echo "   PROXMOX_VERIFY_SSL=true"
+    echo "   PROXMOX_INSECURE_TLS=true   (not recommended)"
+    exit 1
+fi
+
+# ========================================
 # Test 2: Authentication
 # ========================================
 print_header "Test 2: Authentication"
@@ -143,7 +183,7 @@ if [ "$AUTH_METHOD" = "token" ]; then
     print_info "Testing API token authentication"
     
     AUTH_HEADER="Authorization: PVEAPIToken=${PROXMOX_USER}!${PROXMOX_TOKEN_NAME}=${PROXMOX_TOKEN_VALUE}"
-    RESULT=$(curl -k -s --max-time 10 -H "$AUTH_HEADER" \
+    RESULT=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "$AUTH_HEADER" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/access/permissions" 2>/dev/null)
     
     if echo "$RESULT" | grep -q "data"; then
@@ -165,7 +205,7 @@ else
     # Test password authentication - get ticket
     print_info "Testing password authentication"
     
-    TICKET_RESULT=$(curl -k -s --max-time 10 \
+    TICKET_RESULT=$(curl "${CURL_TLS[@]}" -s --max-time 10 \
         -d "username=${PROXMOX_USER}&password=${PROXMOX_PASSWORD}" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/access/ticket" 2>/dev/null)
     
@@ -193,10 +233,10 @@ print_header "Test 3: API Version"
 print_info "Checking API availability with authentication"
 
 if [ "$AUTH_METHOD" = "token" ]; then
-    VERSION=$(curl -k -s --max-time 10 -H "$AUTH_HEADER" \
+    VERSION=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "$AUTH_HEADER" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/version" 2>/dev/null)
 else
-    VERSION=$(curl -k -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
+    VERSION=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/version" 2>/dev/null)
 fi
 
@@ -228,10 +268,10 @@ print_header "Test 4: List Nodes"
 print_info "Testing permissions to list nodes"
 
 if [ "$AUTH_METHOD" = "token" ]; then
-    NODES=$(curl -k -s --max-time 10 -H "$AUTH_HEADER" \
+    NODES=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "$AUTH_HEADER" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/nodes" 2>/dev/null)
 else
-    NODES=$(curl -k -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
+    NODES=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/nodes" 2>/dev/null)
 fi
 
@@ -265,10 +305,10 @@ print_header "Test 5: Cluster Resources"
 print_info "Testing access to cluster resources"
 
 if [ "$AUTH_METHOD" = "token" ]; then
-    RESOURCES=$(curl -k -s --max-time 10 -H "$AUTH_HEADER" \
+    RESOURCES=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "$AUTH_HEADER" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/cluster/resources" 2>/dev/null)
 else
-    RESOURCES=$(curl -k -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
+    RESOURCES=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/cluster/resources" 2>/dev/null)
 fi
 
@@ -304,10 +344,10 @@ PERMS_OK=true
 
 # Test VM permissions
 if [ "$AUTH_METHOD" = "token" ]; then
-    VM_TEST=$(curl -k -s --max-time 10 -H "$AUTH_HEADER" \
+    VM_TEST=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "$AUTH_HEADER" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/cluster/resources?type=vm" 2>/dev/null)
 else
-    VM_TEST=$(curl -k -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
+    VM_TEST=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/cluster/resources?type=vm" 2>/dev/null)
 fi
 
@@ -320,10 +360,10 @@ fi
 
 # Test storage permissions
 if [ "$AUTH_METHOD" = "token" ]; then
-    STORAGE_TEST=$(curl -k -s --max-time 10 -H "$AUTH_HEADER" \
+    STORAGE_TEST=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "$AUTH_HEADER" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/storage" 2>/dev/null)
 else
-    STORAGE_TEST=$(curl -k -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
+    STORAGE_TEST=$(curl "${CURL_TLS[@]}" -s --max-time 10 -H "Cookie: PVEAuthCookie=${TICKET}" \
         "https://${PROXMOX_HOST}:${PROXMOX_PORT}/api2/json/storage" 2>/dev/null)
 fi
 

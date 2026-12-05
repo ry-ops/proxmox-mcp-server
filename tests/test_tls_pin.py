@@ -160,12 +160,24 @@ def test_no_fingerprint_means_no_pinning():
     assert not isinstance(client._transport._pool._network_backend, tlspin._PinningBackend)
 
 
-def test_fingerprint_silences_the_unverified_tls_warning(monkeypatch):
-    monkeypatch.setattr(client_mod, "PROXMOX_HOST", "pve1")
+def test_fingerprint_satisfies_the_startup_check(monkeypatch):
+    monkeypatch.setattr(client_mod, "PROXMOX_HOST", "127.0.0.1")
+    monkeypatch.setattr(client_mod, "PROXMOX_PORT", "1")
     monkeypatch.setattr(client_mod, "PROXMOX_CA_BUNDLE", "")
     monkeypatch.setattr(client_mod, "PROXMOX_VERIFY_SSL", False)
+    monkeypatch.setattr(client_mod, "PROXMOX_INSECURE_TLS", False)
     monkeypatch.setattr(client_mod, "PROXMOX_TLS_FINGERPRINT", "")
-    assert "PROXMOX_TLS_FINGERPRINT" in client_mod.tls_warning()
+    assert "PROXMOX_TLS_FINGERPRINT" in client_mod.tls_problem()
     monkeypatch.setattr(client_mod, "PROXMOX_TLS_FINGERPRINT", "ab" * 32)
+    assert client_mod.tls_problem() is None
     assert client_mod.tls_warning() is None
     assert isinstance(client_mod.tls_verify(), ssl.SSLContext)
+
+
+async def test_fetch_fingerprint_reads_the_presented_certificate(tls_server):
+    port = int(tls_server["url"].rsplit(":", 1)[1].split("/")[0])
+    # A blocking call; run it off the event loop that serves the handshake.
+    seen = await asyncio.to_thread(tlspin.fetch_fingerprint, "127.0.0.1", port)
+    assert seen == tls_server["fingerprint"]
+    await asyncio.sleep(0.05)
+    assert tls_server["received"] == []  # only the handshake, nothing sent

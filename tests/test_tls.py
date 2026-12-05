@@ -1,6 +1,7 @@
-"""PROXMOX_CA_BUNDLE, PROXMOX_VERIFY_SSL and the startup warning."""
+"""PROXMOX_CA_BUNDLE, PROXMOX_VERIFY_SSL, PROXMOX_INSECURE_TLS, the startup refusal and warning."""
 
 import datetime
+import hashlib
 import http.server
 import ipaddress
 import ssl
@@ -9,6 +10,7 @@ import threading
 import pytest
 
 from proxmox_mcp import client as client_mod
+from proxmox_mcp import pdm_client, tlspin
 
 x509 = pytest.importorskip("cryptography.x509")
 from cryptography.hazmat.primitives import hashes, serialization  # noqa: E402
@@ -86,10 +88,13 @@ def pve(tmp_path_factory):
     server.shutdown()
 
 
-def settings(monkeypatch, ca="", verify=False):
-    monkeypatch.setattr(client_mod, "PROXMOX_HOST", "pve.test")
+def settings(monkeypatch, ca="", verify=False, insecure=False, fingerprint="", host="pve.test", port="8006"):
+    monkeypatch.setattr(client_mod, "PROXMOX_HOST", host)
+    monkeypatch.setattr(client_mod, "PROXMOX_PORT", port)
     monkeypatch.setattr(client_mod, "PROXMOX_CA_BUNDLE", ca)
     monkeypatch.setattr(client_mod, "PROXMOX_VERIFY_SSL", verify)
+    monkeypatch.setattr(client_mod, "PROXMOX_INSECURE_TLS", insecure)
+    monkeypatch.setattr(client_mod, "PROXMOX_TLS_FINGERPRINT", fingerprint)
 
 
 async def get_version(port):
@@ -124,10 +129,82 @@ async def test_verify_ssl_uses_system_cas_which_reject_the_proxmox_ca(pve, monke
         await get_version(port)
 
 
-async def test_default_does_not_verify(pve, monkeypatch):
+async def test_default_verifies_against_system_cas(pve, monkeypatch):
+    # Nothing set: the startup check refuses (below), and the client itself still verifies.
     _, port = pve
     settings(monkeypatch)
+    with pytest.raises(ConnectionError, match="CERTIFICATE_VERIFY_FAILED"):
+        await get_version(port)
+
+
+async def test_insecure_tls_must_be_asked_for_by_name(pve, monkeypatch):
+    _, port = pve
+    settings(monkeypatch, insecure=True)
     assert (await get_version(port))["data"]["version"] == "9.2"
+
+
+async def test_verify_ssl_wins_over_insecure_tls(pve, monkeypatch):
+    _, port = pve
+    settings(monkeypatch, verify=True, insecure=True)
+    with pytest.raises(ConnectionError, match="CERTIFICATE_VERIFY_FAILED"):
+        await get_version(port)
+
+
+def test_nothing_set_refuses_to_start_and_shows_the_fingerprint(pve, monkeypatch):
+    tmp, port = pve
+    der = ssl.PEM_cert_to_DER_cert((tmp / "cert.pem").read_text())
+    expected = tlspin.pretty(hashlib.sha256(der).hexdigest())
+    settings(monkeypatch, host="127.0.0.1", port=str(port))
+    problem = client_mod.tls_problem()
+    assert problem.startswith("Error: nothing checks the Proxmox VE TLS certificate")
+    assert f"PROXMOX_TLS_FINGERPRINT={expected}" in problem
+    assert "Confirm it under" in problem
+    for other in ("PROXMOX_CA_BUNDLE", "PROXMOX_VERIFY_SSL=true", "PROXMOX_INSECURE_TLS=true"):
+        assert other in problem
+
+
+def test_unreachable_host_still_explains_what_to_set(monkeypatch):
+    settings(monkeypatch, host="127.0.0.1", port="1")
+    problem = client_mod.tls_problem()
+    assert "couldn't reach 127.0.0.1:1" in problem
+    assert "PROXMOX_TLS_FINGERPRINT=AB:CD:..." in problem
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [{"ca": "/ca.pem"}, {"verify": True}, {"fingerprint": "ab" * 32}, {"insecure": True}],
+)
+def test_any_choice_lets_it_start(monkeypatch, kw):
+    settings(monkeypatch, **kw)
+    assert client_mod.tls_problem() is None
+
+
+def test_server_validate_config_exits_on_a_tls_problem(monkeypatch, capsys):
+    from proxmox_mcp import server
+
+    monkeypatch.setattr(server, "PROXMOX_HOST", "pve.test")
+    monkeypatch.setattr(server, "_validate_pve_config", lambda: None)
+    monkeypatch.setattr(server, "tls_problem", lambda: "Error: nothing checks it")
+    monkeypatch.setattr(server.pdm_client, "startup_errors", lambda: None)
+    monkeypatch.setattr(server.pdm_client, "tls_problem", lambda: None)
+    with pytest.raises(SystemExit):
+        server._validate_config()
+    assert "nothing checks it" in capsys.readouterr().err
+
+
+def test_pdm_refuses_too(monkeypatch):
+    monkeypatch.setattr(pdm_client, "PDM_HOST", "127.0.0.1")
+    monkeypatch.setattr(pdm_client, "PDM_PORT", "1")
+    for name in ("PDM_CA_BUNDLE", "PDM_TLS_FINGERPRINT"):
+        monkeypatch.setattr(pdm_client, name, "")
+    monkeypatch.setattr(pdm_client, "PDM_VERIFY_SSL", False)
+    monkeypatch.setattr(pdm_client, "PDM_INSECURE_TLS", False)
+    problem = pdm_client.tls_problem()
+    assert "Datacenter Manager" in problem and "PDM_INSECURE_TLS=true" in problem
+    assert pdm_client.tls_warning() is None
+    monkeypatch.setattr(pdm_client, "PDM_INSECURE_TLS", True)
+    assert pdm_client.tls_problem() is None
+    assert "PDM_INSECURE_TLS=true" in pdm_client.tls_warning()
 
 
 def test_missing_ca_bundle_stops_the_server(tmp_path, monkeypatch, capsys):
@@ -138,14 +215,20 @@ def test_missing_ca_bundle_stops_the_server(tmp_path, monkeypatch, capsys):
 
 
 @pytest.mark.parametrize(
-    "ca,verify,warns", [("", False, True), ("/ca.pem", False, False), ("", True, False)]
+    "kw,warns",
+    [
+        ({"insecure": True}, True),
+        ({}, False),  # refused at startup instead
+        ({"insecure": True, "ca": "/ca.pem"}, False),
+        ({"insecure": True, "fingerprint": "ab" * 32}, False),
+    ],
 )
-def test_warning_only_when_nothing_is_verified(monkeypatch, ca, verify, warns):
-    settings(monkeypatch, ca=ca, verify=verify)
+def test_warning_only_for_an_explicit_insecure_choice(monkeypatch, kw, warns):
+    settings(monkeypatch, **kw)
     warning = client_mod.tls_warning()
     assert (warning is not None) == warns
     if warns:
-        assert "PROXMOX_CA_BUNDLE" in warning
+        assert "PROXMOX_INSECURE_TLS=true" in warning
 
 
 def test_ca_bundle_still_checks_the_hostname(pve, monkeypatch):
@@ -157,6 +240,7 @@ def test_ca_bundle_still_checks_the_hostname(pve, monkeypatch):
 
 def test_no_warning_without_a_proxmox_ve_host(monkeypatch):
     # A server that only talks to Datacenter Manager has no Proxmox VE certificate to check.
-    settings(monkeypatch)
+    settings(monkeypatch, insecure=True)
     monkeypatch.setattr(client_mod, "PROXMOX_HOST", "")
     assert client_mod.tls_warning() is None
+    assert client_mod.tls_problem() is None

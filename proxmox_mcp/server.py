@@ -9,9 +9,11 @@ Configuration (environment variables). Set PROXMOX_HOST, PDM_HOST, or both:
     PROXMOX_TOKEN_NAME  API token name (required if no password)
     PROXMOX_TOKEN_VALUE API token value (required if no password)
     PROXMOX_PASSWORD    Password (alternative to token auth)
-    PROXMOX_VERIFY_SSL  Verify SSL certs (default: false)
-    PROXMOX_CA_BUNDLE   CA file to verify the Proxmox certificate against, e.g. pve-root-ca.pem
     PROXMOX_TLS_FINGERPRINT  Trust only the node certificate with this SHA-256 fingerprint
+    PROXMOX_CA_BUNDLE   CA file to verify the Proxmox certificate against, e.g. pve-root-ca.pem
+    PROXMOX_VERIFY_SSL  Verify against the system's trusted CAs (a publicly trusted certificate)
+    PROXMOX_INSECURE_TLS  Don't check the certificate (not recommended). One of these four must be
+                        set: since 3.0 the server won't start without a way to check it.
     PROXMOX_READ_ONLY   Block all writes (POST/PUT/DELETE); GET only (default: false)
     PROXMOX_TOOLSETS    Comma-separated API areas to load, e.g. nodes,qemu,lxc (default: all)
     PROXMOX_NO_DESTRUCTIVE   Hide tools that delete, stop, wipe or roll back (default: false)
@@ -21,7 +23,7 @@ Configuration (environment variables). Set PROXMOX_HOST, PDM_HOST, or both:
     PROXMOX_AUDIT_LOG        File (or "stderr") for a JSON-lines log of every write call
     PROXMOX_AUDIT_READS      Log read calls too (default: false)
     PDM_HOST, PDM_PORT, PDM_TOKEN_ID, PDM_TOKEN_SECRET, PDM_CA_BUNDLE, PDM_TLS_NAME, PDM_VERIFY_SSL,
-    PDM_TLS_FINGERPRINT
+    PDM_TLS_FINGERPRINT, PDM_INSECURE_TLS
                              Proxmox Datacenter Manager; loads the `pdm` toolset (see pdm_client.py)
     PDM_PROTECTED_GUESTS     remote:ID entries PDM tools may not change, e.g. pve01:104,*:9000-9010
 """
@@ -56,7 +58,7 @@ from mcp.types import (
 )
 
 from . import audit, auth, dryrun, guards, pdm_client, prompts, registry, resources, tasks
-from .client import PROXMOX_HOST, PROXMOX_READ_ONLY, ProxmoxClient, tls_warning
+from .client import PROXMOX_HOST, PROXMOX_READ_ONLY, ProxmoxClient, tls_problem, tls_warning
 from .client import _validate_config as _validate_pve_config
 from .tools import pdm as pdm_tools
 
@@ -159,6 +161,10 @@ def _validate_config() -> None:
         sys.exit(1)
     _validate_pve_config()
     pdm_client.startup_errors()
+    problems = [p for p in (tls_problem(), pdm_client.tls_problem()) if p]
+    if problems:
+        print("\n\n".join(problems), file=sys.stderr)
+        sys.exit(1)
 
 
 def tls_warnings() -> list[str]:

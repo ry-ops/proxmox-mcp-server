@@ -496,10 +496,16 @@ cp your-key.pem /etc/pve/local/pveproxy-ssl.key
 systemctl restart pveproxy
 ```
 
-**Last resort: turn verification off (testing only).** The token can then be read by anyone on
-the network path, and the server warns about it at startup.
+**Option 4: Pin the node certificate (no CA file needed)**
 ```bash
-export PROXMOX_VERIFY_SSL=false
+# The fingerprint is under Datacenter > node > System > Certificates (pve-ssl.pem)
+export PROXMOX_TLS_FINGERPRINT=AB:CD:...:EF
+```
+
+**Last resort: turn checking off (testing only).** The token can then be read by anyone on the
+network path, and the server warns about it at startup.
+```bash
+export PROXMOX_INSECURE_TLS=true
 ```
 
 ### "Token shows 'Privilege Separation: Yes'"
@@ -743,7 +749,7 @@ Edit your Claude Desktop configuration file:
         "PROXMOX_USER": "mcp-api@pve",
         "PROXMOX_TOKEN_NAME": "automation",
         "PROXMOX_TOKEN_VALUE": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-        "PROXMOX_VERIFY_SSL": "false"
+        "PROXMOX_TLS_FINGERPRINT": "AB:CD:...:EF"
       }
     }
   }
@@ -762,7 +768,7 @@ Edit your Claude Desktop configuration file:
         "PROXMOX_HOST": "192.168.1.100",
         "PROXMOX_USER": "mcp-api@pve",
         "PROXMOX_PASSWORD": "your-secure-password",
-        "PROXMOX_VERIFY_SSL": "false"
+        "PROXMOX_TLS_FINGERPRINT": "AB:CD:...:EF"
       }
     }
   }
@@ -912,9 +918,10 @@ curl -k https://localhost:8006/api2/json/version
 
 If you see SSL errors but want to use the server:
 
-**Temporary:**
+**Quickest fix:** pin the node certificate. Start the server with no TLS setting and it prints the
+fingerprint the node presents; confirm it under System > Certificates, then:
 ```bash
-export PROXMOX_VERIFY_SSL="false"
+export PROXMOX_TLS_FINGERPRINT="AB:CD:...:EF"
 ```
 
 **Permanent Solution:**

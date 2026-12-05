@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Breaking
+- **The Proxmox certificate is checked by default.** The server no longer starts when nothing
+  says how to check the Proxmox VE (or Datacenter Manager) TLS certificate, because it would send
+  the API token or password where anyone on the network path could read it. Set one of
+  `PROXMOX_TLS_FINGERPRINT`, `PROXMOX_CA_BUNDLE`, `PROXMOX_VERIFY_SSL=true` or the new
+  `PROXMOX_INSECURE_TLS=true` (and the `PDM_` equivalents). The error shows the fingerprint the
+  node presented, read with a bare TLS handshake that sends nothing, ready to paste once it's
+  confirmed on the node. `PROXMOX_VERIFY_SSL=false` on its own no longer turns checking off.
+  Upgrading: start the server once, confirm the fingerprint it prints under the node's
+  System > Certificates, and set `PROXMOX_TLS_FINGERPRINT`.
+- `test-connection.sh` follows the same settings and won't send the token over an unchecked
+  connection. With a fingerprint it pins the certificate's key for every request.
+
 ### Added
 - `dry_run` tool: give it a write tool's name and arguments, and that tool runs up to its first
   write and returns the request (method, path, parameters with secrets redacted) without sending
@@ -16,6 +29,8 @@ All notable changes to this project are documented here. The format is based on
   every turn. A test runs all 222 in dry-run mode and fails if any sends a write.
 
 ### Changed
+- `.gitignore` covers every `.env.*` file except `.env.example`, so a second environment file
+  (`.env.readonly`, say) can't be committed with its token.
 - One more tool: 372 Proxmox VE tools (461 with Datacenter Manager). The README's toolset table
   had drifted (292, 188, 158, 47) and now matches the registry.
 - `PROXMOX_DENY_TOOLS`: tool names or patterns (`vm_agent_exec,delete_*`) the server never offers.

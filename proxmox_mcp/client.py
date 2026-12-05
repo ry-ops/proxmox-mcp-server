@@ -30,6 +30,8 @@ PROXMOX_VERIFY_SSL = os.getenv("PROXMOX_VERIFY_SSL", "false").lower() == "true"
 PROXMOX_CA_BUNDLE = os.getenv("PROXMOX_CA_BUNDLE", "")
 # The node certificate's SHA-256 fingerprint. Set, only that certificate is trusted (see tlspin).
 PROXMOX_TLS_FINGERPRINT = os.getenv("PROXMOX_TLS_FINGERPRINT", "")
+# Since 3.0 an unverified connection must be asked for by name; nothing set means refuse to start.
+PROXMOX_INSECURE_TLS = os.getenv("PROXMOX_INSECURE_TLS", "false").lower() == "true"
 PROXMOX_READ_ONLY = os.getenv("PROXMOX_READ_ONLY", "false").lower() == "true"
 
 # A "." or ".." segment would let a tool argument move the request to another endpoint
@@ -80,14 +82,17 @@ def ca_context(ca_bundle: str, setting: str) -> ssl.SSLContext:
 def tls_verify() -> ssl.SSLContext | bool:
     """What the client checks the Proxmox certificate against.
 
-    PROXMOX_CA_BUNDLE: that CA file. PROXMOX_VERIFY_SSL=true: the system's trusted CAs.
-    Neither: nothing. PROXMOX_TLS_FINGERPRINT adds a pin on top (see make_http_client).
+    PROXMOX_CA_BUNDLE: that CA file. PROXMOX_TLS_FINGERPRINT: only that certificate (see
+    make_http_client). PROXMOX_INSECURE_TLS=true: nothing. Otherwise the system's trusted CAs;
+    with none of these set the server has already refused to start (see tls_problem).
     """
     if PROXMOX_CA_BUNDLE:
         return ca_context(PROXMOX_CA_BUNDLE, "PROXMOX_CA_BUNDLE")
     if PROXMOX_TLS_FINGERPRINT:
         return tlspin.unverified_context()  # the fingerprint is the check
-    return PROXMOX_VERIFY_SSL
+    if PROXMOX_INSECURE_TLS and not PROXMOX_VERIFY_SSL:
+        return tlspin.unverified_context()  # asked for by name; tls_warning says so at startup
+    return True
 
 
 def make_http_client(
@@ -100,15 +105,62 @@ def make_http_client(
     return client
 
 
+def tls_trust_set() -> bool:
+    """Whether the settings say how to check the Proxmox VE certificate."""
+    return bool(PROXMOX_CA_BUNDLE or PROXMOX_VERIFY_SSL or PROXMOX_TLS_FINGERPRINT)
+
+
+def tls_problem() -> str | None:
+    """Why the server must not start, when nothing says how to check the Proxmox VE certificate."""
+    if not PROXMOX_HOST or tls_trust_set() or PROXMOX_INSECURE_TLS:
+        return None
+    return unverified_tls_error(
+        product="Proxmox VE",
+        prefix="PROXMOX",
+        host=PROXMOX_HOST,
+        port=int(PROXMOX_PORT),
+        server_name="",
+        where="the node's System > Certificates, or run "
+        "`openssl x509 -in /etc/pve/local/pve-ssl.pem -noout -fingerprint -sha256` on it",
+        ca_hint="/etc/pve/pve-root-ca.pem from any node",
+    )
+
+
+def unverified_tls_error(
+    product: str, prefix: str, host: str, port: int, server_name: str, where: str, ca_hint: str
+) -> str:
+    """The startup error for a product whose certificate nothing checks, with the fingerprint the
+    host presents filled in when it can be read."""
+    seen = tlspin.fetch_fingerprint(host, port, server_name)
+    if seen:
+        pin = (
+            f"  {prefix}_TLS_FINGERPRINT={tlspin.pretty(seen)}\n"
+            f"      This is the certificate {host}:{port} presented just now. Confirm it under "
+            f"{where} before you trust it.\n"
+        )
+    else:
+        pin = (
+            f"  {prefix}_TLS_FINGERPRINT=AB:CD:...  (couldn't reach {host}:{port} to read it; see "
+            f"{where})\n"
+        )
+    return (
+        f"Error: nothing checks the {product} TLS certificate, so anyone on the network path could "
+        f"read the API token. Since 3.0 the server won't start like this. Set one of:\n"
+        f"{pin}"
+        f"  {prefix}_CA_BUNDLE=/path/to/ca.pem   (copy {ca_hint})\n"
+        f"  {prefix}_VERIFY_SSL=true             (a publicly trusted certificate)\n"
+        f"  {prefix}_INSECURE_TLS=true           (no check at all; not recommended)"
+    )
+
+
 def tls_warning() -> str | None:
-    """A startup warning when the Proxmox certificate isn't verified, else None."""
-    if not PROXMOX_HOST or PROXMOX_CA_BUNDLE or PROXMOX_VERIFY_SSL or PROXMOX_TLS_FINGERPRINT:
+    """A startup warning when PROXMOX_INSECURE_TLS turned verification off, else None."""
+    if not PROXMOX_HOST or tls_trust_set() or not PROXMOX_INSECURE_TLS:
         return None
     return (
-        "Warning: the Proxmox TLS certificate is not verified, so anyone on the network path "
-        "can read the API token or password. Set PROXMOX_CA_BUNDLE to the cluster CA "
-        "(/etc/pve/pve-root-ca.pem on any node), PROXMOX_TLS_FINGERPRINT to the node certificate's "
-        "SHA-256 fingerprint, or PROXMOX_VERIFY_SSL=true for a publicly trusted certificate."
+        "Warning: PROXMOX_INSECURE_TLS=true, so the Proxmox TLS certificate is not checked and "
+        "anyone on the network path can read the API token or password. Set "
+        "PROXMOX_TLS_FINGERPRINT or PROXMOX_CA_BUNDLE instead."
     )
 
 
