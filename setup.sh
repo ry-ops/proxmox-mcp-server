@@ -151,8 +151,10 @@ PROXMOX_TOKEN_VALUE=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 # Authentication Method 2: Password (Alternative)
 # PROXMOX_PASSWORD=your-secure-password
 
-# Optional: SSL certificate verification (default: false)
-PROXMOX_VERIFY_SSL=false
+# TLS (required since 3.0): pin the node certificate's SHA-256 fingerprint
+# (Datacenter > node > System > Certificates). Start the server without it to see the value.
+# Alternatives: PROXMOX_CA_BUNDLE=/path/to/pve-root-ca.pem or PROXMOX_VERIFY_SSL=true
+PROXMOX_TLS_FINGERPRINT=AB:CD:...:EF
 EOF
     print_success ".env.example created"
 else

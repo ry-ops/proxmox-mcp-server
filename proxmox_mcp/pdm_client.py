@@ -7,8 +7,10 @@
     PDM_CA_BUNDLE      File with PDM's certificate (or the CA that signed it) to verify against
     PDM_TLS_NAME       Name to check the certificate against when PDM_HOST is an IP it doesn't
                        name. PDM's self-signed certificate names `pdm` and `localhost`, not its IP.
-    PDM_VERIFY_SSL     Verify against the system's trusted CAs instead (default: false)
+    PDM_VERIFY_SSL     Verify against the system's trusted CAs instead
     PDM_TLS_FINGERPRINT  Trust only the certificate with this SHA-256 fingerprint (see tlspin)
+    PDM_INSECURE_TLS   Don't check the certificate at all (not recommended). One of these four
+                       must be set: since 3.0 the server won't start without a way to check it.
 
 PDM tokens get their permissions from ACL entries on the token itself (Configuration ->
 Access Control -> Permissions in PDM's UI).
@@ -31,6 +33,7 @@ from .client import (
     _network_error,
     ca_context,
     make_http_client,
+    unverified_tls_error,
 )
 
 PDM_HOST = os.getenv("PDM_HOST", "")
@@ -41,6 +44,7 @@ PDM_CA_BUNDLE = os.getenv("PDM_CA_BUNDLE", "")
 PDM_VERIFY_SSL = os.getenv("PDM_VERIFY_SSL", "false").lower() == "true"
 PDM_TLS_NAME = os.getenv("PDM_TLS_NAME", "")
 PDM_TLS_FINGERPRINT = os.getenv("PDM_TLS_FINGERPRINT", "")
+PDM_INSECURE_TLS = os.getenv("PDM_INSECURE_TLS", "false").lower() == "true"
 
 # The Authorization scheme PDM's API expects for tokens: PDMAPIToken=user@realm!name:secret.
 TOKEN_SCHEME = "PDMAPIToken"
@@ -67,18 +71,38 @@ def tls_verify() -> ssl.SSLContext | bool:
         return ca_context(PDM_CA_BUNDLE, "PDM_CA_BUNDLE")
     if PDM_TLS_FINGERPRINT:
         return tlspin.unverified_context()  # the fingerprint is the check
-    return PDM_VERIFY_SSL
+    if PDM_INSECURE_TLS and not PDM_VERIFY_SSL:
+        return tlspin.unverified_context()  # asked for by name; tls_warning says so at startup
+    return True
+
+
+def tls_trust_set() -> bool:
+    return bool(PDM_CA_BUNDLE or PDM_VERIFY_SSL or PDM_TLS_FINGERPRINT)
+
+
+def tls_problem() -> str | None:
+    """Why the server must not start, when nothing says how to check PDM's certificate."""
+    if not PDM_HOST or tls_trust_set() or PDM_INSECURE_TLS:
+        return None
+    return unverified_tls_error(
+        product="Datacenter Manager",
+        prefix="PDM",
+        host=PDM_HOST,
+        port=int(PDM_PORT),
+        server_name=PDM_TLS_NAME,
+        where="Datacenter Manager's dashboard, or run `openssl x509 -in "
+        "/etc/proxmox-datacenter-manager/auth/api.pem -noout -fingerprint -sha256` on its host",
+        ca_hint="/etc/proxmox-datacenter-manager/auth/api.pem from the PDM host",
+    )
 
 
 def tls_warning() -> str | None:
-    if not PDM_HOST or PDM_CA_BUNDLE or PDM_VERIFY_SSL or PDM_TLS_FINGERPRINT:
+    if not PDM_HOST or tls_trust_set() or not PDM_INSECURE_TLS:
         return None
     return (
-        "Warning: the Datacenter Manager TLS certificate is not verified, so anyone on the "
-        "network path can read the API token. Set PDM_CA_BUNDLE to a copy of PDM's certificate "
-        "(/etc/proxmox-datacenter-manager/auth/api.pem on the PDM host), PDM_TLS_FINGERPRINT to its "
-        "SHA-256 fingerprint, or PDM_VERIFY_SSL=true "
-        "for a publicly trusted certificate."
+        "Warning: PDM_INSECURE_TLS=true, so the Datacenter Manager TLS certificate is not checked "
+        "and anyone on the network path can read the API token. Set PDM_TLS_FINGERPRINT or "
+        "PDM_CA_BUNDLE instead."
     )
 
 

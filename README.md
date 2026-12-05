@@ -377,9 +377,10 @@ The tools are generated from PDM's published API schema; [ROADMAP.md](ROADMAP.md
 | `PROXMOX_TOKEN_NAME` + `PROXMOX_TOKEN_VALUE` | one of | | API token auth (recommended) |
 | `PROXMOX_PASSWORD` | one of | | Password auth |
 | `PROXMOX_PORT` | | `8006` | API port |
-| `PROXMOX_VERIFY_SSL` | | `false` | Verify the server's TLS certificate against the system's trusted CAs |
-| `PROXMOX_CA_BUNDLE` | | | CA file to verify against instead, e.g. a copy of `/etc/pve/pve-root-ca.pem`; works with Proxmox's default self-signed certificates |
-| `PROXMOX_TLS_FINGERPRINT` | | | Trust only the node certificate with this SHA-256 fingerprint (`AB:CD:…`, from the node's System > Certificates); see [Pin the certificate](#pin) |
+| `PROXMOX_TLS_FINGERPRINT` | one of² | | Trust only the node certificate with this SHA-256 fingerprint (`AB:CD:…`, from the node's System > Certificates); see [TLS](#pin) |
+| `PROXMOX_CA_BUNDLE` | one of² | | CA file to verify against, e.g. a copy of `/etc/pve/pve-root-ca.pem`; works with Proxmox's default self-signed certificates |
+| `PROXMOX_VERIFY_SSL` | one of² | `false` | Verify against the system's trusted CAs (a publicly trusted certificate) |
+| `PROXMOX_INSECURE_TLS` | one of² | `false` | Don't check the certificate at all. Not recommended: anyone on the network path can read the token |
 | `PROXMOX_READ_ONLY` | | `false` | Refuse every write and advertise only read tools; see below |
 | `PROXMOX_TOOLSETS` | | all | Comma-separated API areas to load; see below |
 | `PROXMOX_NO_DESTRUCTIVE` | | `false` | Hide the 78 tools that delete, stop, wipe or roll back; see [Safety](#read-only) |
@@ -401,9 +402,12 @@ The tools are generated from PDM's published API schema; [ROADMAP.md](ROADMAP.md
 | `PDM_TLS_NAME` | | | Name to check PDM's certificate against when `PDM_HOST` is an IP it doesn't name, e.g. `pdm` |
 | `PDM_VERIFY_SSL` | | `false` | Verify PDM's certificate against the system's trusted CAs instead |
 | `PDM_TLS_FINGERPRINT` | | | Trust only PDM's certificate with this SHA-256 fingerprint |
+| `PDM_INSECURE_TLS` | | `false` | Don't check PDM's certificate at all (not recommended). With `PDM_HOST`, one of the four PDM TLS settings is required² |
 | `PDM_PROTECTED_GUESTS` | | | `remote:ID` entries PDM tools may not change, e.g. `pve01:104,*:9000-9010` |
 
 ¹ Set `PROXMOX_HOST` (with `PROXMOX_USER` and a token or password) to talk to Proxmox VE directly, `PDM_HOST` to go through Datacenter Manager, or both.
+
+² Since 3.0 the server checks the certificate before it sends a token, and won't start until one of these says how. Not sure which? Start it without any: the error shows the fingerprint your node presents, ready to paste once you've confirmed it on the node.
 
 <a id="toolsets"></a>
 
@@ -545,9 +549,19 @@ Passing `dry_run: true` to the write tool itself does the same. It's one tool ra
 
 <a id="pin"></a>
 
-### 📌 Pin the certificate
+### 📌 TLS is checked by default
 
-A node with Proxmox's default self-signed certificate can be verified without a CA file: set `PROXMOX_TLS_FINGERPRINT` to the certificate's SHA-256 fingerprint, shown under the node's **System > Certificates** (or `openssl x509 -in /etc/pve/local/pve-ssl.pem -noout -fingerprint -sha256`). Each new connection compares the fingerprint right after the TLS handshake, before any request or token is sent; another certificate closes the connection, and the error shows both fingerprints. Proxmox renews a node certificate when it nears expiry, so update the fingerprint when that happens. `PDM_TLS_FINGERPRINT` does the same for Datacenter Manager.
+Since 3.0 the server won't send a token or password over a connection whose certificate nothing checks. Start it with none of `PROXMOX_TLS_FINGERPRINT`, `PROXMOX_CA_BUNDLE`, `PROXMOX_VERIFY_SSL=true` or `PROXMOX_INSECURE_TLS=true` set and it stops with the fingerprint your node presented (read with a bare TLS handshake, nothing sent), ready to paste once you've confirmed it on the node:
+
+```text
+Error: nothing checks the Proxmox VE TLS certificate, so anyone on the network path could read the API token. Since 3.0 the server won't start like this. Set one of:
+  PROXMOX_TLS_FINGERPRINT=8A:76:54:…:BD:AF
+      This is the certificate 10.0.0.5:8006 presented just now. Confirm it under the node's System > Certificates, …
+```
+
+`PROXMOX_VERIFY_SSL=false` on its own no longer turns checking off; `PROXMOX_INSECURE_TLS=true` does, with a warning at every start.
+
+**Pin the certificate.** A node with Proxmox's default self-signed certificate can be verified without a CA file: set `PROXMOX_TLS_FINGERPRINT` to the certificate's SHA-256 fingerprint, shown under the node's **System > Certificates** (or `openssl x509 -in /etc/pve/local/pve-ssl.pem -noout -fingerprint -sha256`). Each new connection compares the fingerprint right after the TLS handshake, before any request or token is sent; another certificate closes the connection, and the error shows both fingerprints. Proxmox renews a node certificate when it nears expiry, so update the fingerprint when that happens. `PDM_TLS_FINGERPRINT` does the same for Datacenter Manager.
 
 <a id="a2a"></a>
 
@@ -636,6 +650,7 @@ async def backup_workflow():
 
 - Check `PROXMOX_HOST` (no scheme, no port) and `PROXMOX_PORT`.
 - Check you can reach the host: `curl -k https://YOUR_HOST:8006/api2/json/version`
+- "nothing checks the Proxmox VE TLS certificate": set one of the settings the message lists; see [TLS](#pin).
 - If `PROXMOX_VERIFY_SSL=true` or `PROXMOX_CA_BUNDLE` is set, the certificate must be valid for `PROXMOX_HOST`. Proxmox's node certificates name the node's hostname and IP addresses, so use one of those.
 </details>
 

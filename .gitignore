@@ -238,6 +238,8 @@ $RECYCLE.BIN/
 # ========================================
 # Credentials and secrets (CRITICAL)
 .env
+.env.*
+!.env.example
 .env.local
 .env.production
 .env.development

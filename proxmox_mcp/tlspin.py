@@ -4,7 +4,7 @@
     PDM_TLS_FINGERPRINT=AB:CD:...:EF         # Datacenter Manager's dashboard shows it too
 
 A lab node with Proxmox's default self-signed certificate can then be verified without a CA
-file and without PROXMOX_VERIFY_SSL=false. The fingerprint is checked right after the TLS
+file and without PROXMOX_INSECURE_TLS=true. The fingerprint is checked right after the TLS
 handshake, on every new connection and before any request (or its token) is sent: a
 connection to a server with another certificate is closed and the call fails.
 
@@ -44,9 +44,27 @@ def pretty(digits: str) -> str:
     return ":".join(digits[i : i + 2] for i in range(0, len(digits), 2)).upper()
 
 
+def fetch_fingerprint(host: str, port: int, server_name: str = "", timeout: float = 5.0) -> str | None:
+    """The SHA-256 fingerprint of the certificate host:port presents, or None if it can't be read.
+
+    Only the TLS handshake happens: nothing is sent after it, so no token or password leaves.
+    Used to fill in the startup error; the user is told to confirm the value on the node.
+    """
+    import socket
+
+    try:
+        with socket.create_connection((host, port), timeout=timeout) as sock:
+            with unverified_context().wrap_socket(sock, server_hostname=server_name or host) as tls:
+                der = tls.getpeercert(binary_form=True)
+    except (OSError, ValueError):
+        return None
+    return hashlib.sha256(der).hexdigest() if der else None
+
+
 def unverified_context() -> ssl.SSLContext:
     """A context that completes the handshake with any certificate; the pin is the check."""
     ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     return ctx
