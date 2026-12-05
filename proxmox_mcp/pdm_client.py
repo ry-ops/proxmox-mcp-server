@@ -8,6 +8,7 @@
     PDM_TLS_NAME       Name to check the certificate against when PDM_HOST is an IP it doesn't
                        name. PDM's self-signed certificate names `pdm` and `localhost`, not its IP.
     PDM_VERIFY_SSL     Verify against the system's trusted CAs instead (default: false)
+    PDM_TLS_FINGERPRINT  Trust only the certificate with this SHA-256 fingerprint (see tlspin)
 
 PDM tokens get their permissions from ACL entries on the token itself (Configuration ->
 Access Control -> Permissions in PDM's UI).
@@ -22,7 +23,15 @@ from typing import Any
 
 import httpx
 
-from .client import _UNSAFE_PATH, PROXMOX_READ_ONLY, _api_error, _network_error, ca_context
+from . import tlspin
+from .client import (
+    _UNSAFE_PATH,
+    PROXMOX_READ_ONLY,
+    _api_error,
+    _network_error,
+    ca_context,
+    make_http_client,
+)
 
 PDM_HOST = os.getenv("PDM_HOST", "")
 PDM_PORT = os.getenv("PDM_PORT", "8443")
@@ -31,6 +40,7 @@ PDM_TOKEN_SECRET = os.getenv("PDM_TOKEN_SECRET", "")
 PDM_CA_BUNDLE = os.getenv("PDM_CA_BUNDLE", "")
 PDM_VERIFY_SSL = os.getenv("PDM_VERIFY_SSL", "false").lower() == "true"
 PDM_TLS_NAME = os.getenv("PDM_TLS_NAME", "")
+PDM_TLS_FINGERPRINT = os.getenv("PDM_TLS_FINGERPRINT", "")
 
 # The Authorization scheme PDM's API expects for tokens: PDMAPIToken=user@realm!name:secret.
 TOKEN_SCHEME = "PDMAPIToken"
@@ -55,16 +65,19 @@ def config_errors() -> list[str]:
 def tls_verify() -> ssl.SSLContext | bool:
     if PDM_CA_BUNDLE:
         return ca_context(PDM_CA_BUNDLE, "PDM_CA_BUNDLE")
+    if PDM_TLS_FINGERPRINT:
+        return tlspin.unverified_context()  # the fingerprint is the check
     return PDM_VERIFY_SSL
 
 
 def tls_warning() -> str | None:
-    if not PDM_HOST or PDM_CA_BUNDLE or PDM_VERIFY_SSL:
+    if not PDM_HOST or PDM_CA_BUNDLE or PDM_VERIFY_SSL or PDM_TLS_FINGERPRINT:
         return None
     return (
         "Warning: the Datacenter Manager TLS certificate is not verified, so anyone on the "
         "network path can read the API token. Set PDM_CA_BUNDLE to a copy of PDM's certificate "
-        "(/etc/proxmox-datacenter-manager/auth/api.pem on the PDM host), or PDM_VERIFY_SSL=true "
+        "(/etc/proxmox-datacenter-manager/auth/api.pem on the PDM host), PDM_TLS_FINGERPRINT to its "
+        "SHA-256 fingerprint, or PDM_VERIFY_SSL=true "
         "for a publicly trusted certificate."
     )
 
@@ -81,7 +94,10 @@ class PdmClient:
     def client(self) -> httpx.AsyncClient:
         # Created on first use, so a server without PDM settings never loads a CA bundle.
         if self._client is None:
-            self._client = httpx.AsyncClient(verify=tls_verify(), timeout=60.0)
+            # The handshake names PDM_TLS_NAME when it's set, so that's the host the pin covers.
+            self._client = make_http_client(
+                tls_verify(), 60.0, PDM_TLS_NAME or PDM_HOST, PDM_TLS_FINGERPRINT, "PDM_TLS_FINGERPRINT"
+            )
         return self._client
 
     @client.setter

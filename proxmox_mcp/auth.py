@@ -47,7 +47,8 @@ def allows(role: str, tool: str) -> bool:
         return True
     if role == "operator":
         return not registry.is_destructive(tool)
-    return registry.is_read_only(tool)
+    # dry_run only reads, but it exists to check writes, which the read role can't make.
+    return registry.is_read_only(tool) and tool != "dry_run"
 
 
 def _entry(name: str, role: str, token: str, where: str) -> Principal:

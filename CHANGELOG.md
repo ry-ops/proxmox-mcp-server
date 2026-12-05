@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- `dry_run` tool: give it a write tool's name and arguments, and that tool runs up to its first
+  write and returns the request (method, path, parameters with secrets redacted) without sending
+  it; for a settings change it also lists each key's current and new value. `dry_run: true` on
+  the write tool itself works too. Every write tool but the `deploy_*` tools can be checked.
+  Argument checks, protected guests and roles still apply, and the audit log records the outcome
+  `dry_run`. One tool instead of an input on all 222 write tools keeps about 11k tokens out of
+  every turn. A test runs all 222 in dry-run mode and fails if any sends a write.
+
+### Changed
+- One more tool: 372 Proxmox VE tools (461 with Datacenter Manager). The README's toolset table
+  had drifted (292, 188, 158, 47) and now matches the registry.
+- `PROXMOX_DENY_TOOLS`: tool names or patterns (`vm_agent_exec,delete_*`) the server never offers.
+  An entry that matches no tool stops the server at startup.
+- `PROXMOX_TLS_FINGERPRINT` and `PDM_TLS_FINGERPRINT`: pin the certificate by its SHA-256
+  fingerprint, so a self-signed lab node can be verified without a CA file or
+  `PROXMOX_VERIFY_SSL=false`. The fingerprint is checked after the handshake, before anything is
+  sent, including through an HTTPS proxy.
+
 ## [2.18.4] - 2026-12-03
 
 ### Security

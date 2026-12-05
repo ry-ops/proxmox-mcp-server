@@ -11,14 +11,17 @@ Configuration (environment variables). Set PROXMOX_HOST, PDM_HOST, or both:
     PROXMOX_PASSWORD    Password (alternative to token auth)
     PROXMOX_VERIFY_SSL  Verify SSL certs (default: false)
     PROXMOX_CA_BUNDLE   CA file to verify the Proxmox certificate against, e.g. pve-root-ca.pem
+    PROXMOX_TLS_FINGERPRINT  Trust only the node certificate with this SHA-256 fingerprint
     PROXMOX_READ_ONLY   Block all writes (POST/PUT/DELETE); GET only (default: false)
     PROXMOX_TOOLSETS    Comma-separated API areas to load, e.g. nodes,qemu,lxc (default: all)
     PROXMOX_NO_DESTRUCTIVE   Hide tools that delete, stop, wipe or roll back (default: false)
     PROXMOX_PROTECTED_VMIDS  Guest IDs/ranges no tool may change, e.g. 100,9000-9010
+    PROXMOX_DENY_TOOLS       Tools never to offer: names or patterns, e.g. vm_agent_exec,delete_*
     PROXMOX_WAIT_TIMEOUT     Seconds a `wait` lasts before returning (default: 900)
     PROXMOX_AUDIT_LOG        File (or "stderr") for a JSON-lines log of every write call
     PROXMOX_AUDIT_READS      Log read calls too (default: false)
-    PDM_HOST, PDM_PORT, PDM_TOKEN_ID, PDM_TOKEN_SECRET, PDM_CA_BUNDLE, PDM_TLS_NAME, PDM_VERIFY_SSL
+    PDM_HOST, PDM_PORT, PDM_TOKEN_ID, PDM_TOKEN_SECRET, PDM_CA_BUNDLE, PDM_TLS_NAME, PDM_VERIFY_SSL,
+    PDM_TLS_FINGERPRINT
                              Proxmox Datacenter Manager; loads the `pdm` toolset (see pdm_client.py)
     PDM_PROTECTED_GUESTS     remote:ID entries PDM tools may not change, e.g. pve01:104,*:9000-9010
 """
@@ -52,7 +55,7 @@ from mcp.types import (
     Tool,
 )
 
-from . import audit, auth, guards, pdm_client, prompts, registry, resources, tasks
+from . import audit, auth, dryrun, guards, pdm_client, prompts, registry, resources, tasks
 from .client import PROXMOX_HOST, PROXMOX_READ_ONLY, ProxmoxClient, tls_warning
 from .client import _validate_config as _validate_pve_config
 from .tools import pdm as pdm_tools
@@ -88,12 +91,13 @@ try:
     )
     PROTECTED = guards.parse_protected(os.getenv("PROXMOX_PROTECTED_VMIDS"))
     PDM_PROTECTED = guards.parse_pdm_protected(os.getenv("PDM_PROTECTED_GUESTS"))
+    DENIED = registry.parse_deny(os.getenv("PROXMOX_DENY_TOOLS"))
 except ValueError as e:
     print(f"Error: {e}", file=sys.stderr)
     sys.exit(1)
 
 ALL_TOOLS, TOOL_MODULE = registry.build(
-    TOOLSETS, read_only=PROXMOX_READ_ONLY, no_destructive=NO_DESTRUCTIVE, core=WITH_CORE
+    TOOLSETS, read_only=PROXMOX_READ_ONLY, no_destructive=NO_DESTRUCTIVE, core=WITH_CORE, deny=DENIED
 )
 SCHEMAS = {t.name: t.input_schema for t in ALL_TOOLS}
 
@@ -108,6 +112,8 @@ def startup_summary() -> str:
         scope += ", read-only"
     elif NO_DESTRUCTIVE:
         scope += ", no destructive tools"
+    if DENIED:
+        scope += f", {len(DENIED)} denied tools"
     if PROTECTED:
         scope += f", {len(PROTECTED)} protected guests"
     if PDM_PROTECTED:
@@ -168,9 +174,47 @@ def list_tools(who: auth.Principal = auth.STDIO) -> list[Tool]:
     return [t for t in ALL_TOOLS if auth.allows(who.role, t.name)]
 
 
+async def _dry_run(mod: Any, name: str, args: dict[str, Any], target: Any) -> Any:
+    """Run the handler against a client that stops at the first write (see dryrun.py)."""
+    planner = dryrun.DryRunClient(target, name)
+    try:
+        handled = await mod.handle(name, args, planner)
+    except Exception as e:  # dryrun.Planned at the first write, or a real error before it
+        return dryrun.result(name, args, planner, error=None if planner.request_plan else e)
+    return dryrun.result(name, args, planner, handled)
+
+
+async def _run(
+    mod: Any, name: str, args: dict[str, Any], target: Any, is_pdm: bool, wait: bool, entry: dict[str, Any]
+) -> Any:
+    """Run the handler, then follow its task when the caller asked to wait."""
+    result = await mod.handle(name, args, target)
+    upid = result.get("data") if isinstance(result, dict) else None
+    if wait and isinstance(upid, str):
+        if is_pdm and pdm_tools.is_task_id(upid):
+            path, node = pdm_tools.task_path(name, args, upid)
+            task = await tasks.wait(target, upid, task_path=path, node=node)
+            result = {**result, "task": task}
+        elif tasks.is_upid(upid):
+            result = {**result, "task": await tasks.wait(target, upid)}
+    if isinstance(result, dict):
+        if tasks.is_upid(upid) or (is_pdm and pdm_tools.is_task_id(upid)):
+            entry["upid"] = upid
+        if isinstance(result.get("task"), dict):
+            entry["task_ok"] = result["task"].get("ok")
+    return result
+
+
 async def call_tool(name: str, arguments: Any, who: auth.Principal = auth.STDIO) -> CallToolResult:
     started = time.monotonic()
     args = dict(arguments or {})
+    planning = name == "dry_run" and "dry_run" in TOOL_MODULE
+    if planning:
+        # dry_run(tool, arguments) is the tool's own call with dry_run on: the same checks,
+        # roles and audit entry, under the tool's own name.
+        name = str(args.get("tool") or "")
+        inner = args.get("arguments") or {}
+        args = {**inner, "dry_run": True} if isinstance(inner, dict) else {"dry_run": True}
     entry: dict[str, Any] = {
         "who": who.name,
         "via": _via(who),
@@ -179,16 +223,26 @@ async def call_tool(name: str, arguments: Any, who: auth.Principal = auth.STDIO)
     }
     failed = False
     try:
+        if planning and not name:
+            raise ValueError("dry_run needs tool: the name of the write tool to check")
         mod = TOOL_MODULE.get(name)
+        if planning and mod is not None and not registry.takes_dry_run(name):
+            raise ValueError(
+                f"dry_run checks write tools; {name} "
+                + ("has no dry run" if name in registry.NO_DRY_RUN else "only reads, so call it directly")
+            )
         if mod is None:
             raise ValueError(
                 f"Unknown or disabled tool: {name} (check PROXMOX_TOOLSETS; "
-                "PROXMOX_READ_ONLY and PROXMOX_NO_DESTRUCTIVE hide tools)"
+                "PROXMOX_READ_ONLY, PROXMOX_NO_DESTRUCTIVE and PROXMOX_DENY_TOOLS hide tools)"
             )
         if not auth.allows(who.role, name):
             raise PermissionError(f"{name} is not allowed for {who.name} (role: {who.role})")
         # Only tools that wait take `wait` away: some PDM endpoints have a `wait` of their own.
         wait = name in registry.WAITABLE and bool(args.pop("wait", False))
+        dry_run = registry.takes_dry_run(name) and bool(args.pop("dry_run", False))
+        if dry_run:
+            entry["dry_run"] = True
         guards.check_args(name, args, SCHEMAS.get(name))
         is_pdm = mod is pdm_tools
         if not registry.is_read_only(name):
@@ -196,21 +250,13 @@ async def call_tool(name: str, arguments: Any, who: auth.Principal = auth.STDIO)
                 guards.check_pdm(name, args, PDM_PROTECTED)
             else:
                 guards.check(name, args, PROTECTED)
-        result = await mod.handle(name, args, pdm if is_pdm else proxmox)
-        upid = result.get("data") if isinstance(result, dict) else None
-        if wait and isinstance(upid, str):
-            if is_pdm and pdm_tools.is_task_id(upid):
-                path, node = pdm_tools.task_path(name, args, upid)
-                task = await tasks.wait(pdm, upid, task_path=path, node=node)
-                result = {**result, "task": task}
-            elif tasks.is_upid(upid):
-                result = {**result, "task": await tasks.wait(proxmox, upid)}
-        entry["outcome"] = "ok"
-        if isinstance(result, dict):
-            if tasks.is_upid(upid) or (is_pdm and pdm_tools.is_task_id(upid)):
-                entry["upid"] = upid
-            if isinstance(result.get("task"), dict):
-                entry["task_ok"] = result["task"].get("ok")
+        target = pdm if is_pdm else proxmox
+        if dry_run:
+            result = await _dry_run(mod, name, args, target)
+            entry["outcome"] = "dry_run"
+        else:
+            result = await _run(mod, name, args, target, is_pdm, wait, entry)
+            entry["outcome"] = "ok"
         text = _dump(result)
     except Exception as e:
         failed = True

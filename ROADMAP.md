@@ -776,6 +776,56 @@ each with its reason. QEMU and LXC versions of the same call share one tool with
 
 </details>
 
+### Ideas from comparing other Proxmox MCP servers
+
+**Status:** started. Found on Dec 4, 2026, by comparing this server with another Proxmox MCP
+server written in Go. Nothing here was copied; these are gaps in what we ship today. Sizes follow
+the convention above (S, M, L). `dry_run`, certificate pinning and the deny list are done
+(Unreleased), covered by unit tests; not yet run against a live node.
+
+**Safety and trust**
+
+- **`dry_run` on every write tool (M).** Done, as one `dry_run` tool that takes a write tool's
+  name and arguments (an input on all 222 write tools would have cost about 11k tokens a turn;
+  `dry_run: true` on the tool itself is accepted too). The tool runs to its first write and
+  returns that request with secrets redacted; for a settings change (a PUT, or a POST to `.../config`) it also
+  reads the current values and lists the keys that would change. Argument checks, protected
+  guests and roles still apply, and the audit log records `dry_run`. Left out: the six `deploy_*`
+  tools, which download images and build seed ISOs before their first API call. The five
+  add-rule tools show only the first request when `pos` is set (the move that follows is built
+  from its result), and say so. Live check still to do: compare a dry run's `changes` with the
+  web UI on a VM config, cluster options and a firewall rule.
+- **TLS certificate pinning (S).** Done: `PROXMOX_TLS_FINGERPRINT` and `PDM_TLS_FINGERPRINT`. The
+  SHA-256 fingerprint is checked right after the handshake on every new connection, before a
+  request (or token) is written, and through an HTTPS proxy too. Tested against a local TLS server.
+- **Finer write gates (M).** Separate switches for deletes, guest command execution, secrets
+  access and VM power, next to `PROXMOX_READ_ONLY` and `PROXMOX_NO_DESTRUCTIVE`. Decide first
+  whether to default to read-only, as the other server does, which would be a breaking change.
+  `PROXMOX_DENY_TOOLS` patterns cover part of this already (`vm_agent_*`, `delete_*`).
+- **Deny list for single tools (S).** Done: `PROXMOX_DENY_TOOLS` takes names and shell-style
+  patterns; an entry that matches no tool stops the server at startup.
+
+**Keeping the model's context small**
+
+- **`search`, `fields` and `limit` on every list tool (S to M).** Check which list tools already
+  have them. With 371 Proxmox VE tools, large cluster listings are the main source of wasted
+  context.
+- **Address a guest by VMID alone (S).** Look up the node from the VMID so the model does not need
+  node names. Check how many tools still require `node`.
+
+**Install**
+
+- **One-click Claude Desktop bundle (S).** Package as an `mcpb` bundle so Claude Desktop installs it
+  without editing JSON.
+- **Homebrew formula (S).** Lowers the barrier for people who do not use `uv` or Docker.
+
+**Docs**
+
+- **Generated tool reference and a docs site (M).** Build the tool list from the code, so the
+  counts in the README and the agent card cannot drift apart. The count mismatch noted on Dec 4
+  (346 against 340) was already fixed in 2.18.4's docs: the README, the tile map and the
+  registry all say 371.
+
 ## Done
 
 ### Container restores: `restore_container_backup`

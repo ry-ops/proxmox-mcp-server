@@ -12,11 +12,13 @@ auto-approve reads and ask before anything that deletes, stops or overwrites.
 
 from __future__ import annotations
 
+import fnmatch
 from types import ModuleType
 from typing import Any
 
 from mcp.types import Tool, ToolAnnotations
 
+from . import dryrun
 from .tools import (
     access,
     acme,
@@ -85,7 +87,7 @@ ALIASES = {"vms": "qemu", "vm": "qemu", "containers": "lxc", "ct": "lxc"}
 
 # Tools whose name does not say what they do to the cluster.
 # These only GET, though their names do not start with get_/list_:
-_READS = {"vm_agent_exec_status", "wait_for_task"}
+_READS = {"vm_agent_exec_status", "wait_for_task", "dry_run"}
 # These POST (they open a console ticket), though their names start with get_:
 _WRITES = {"get_vm_vnc_proxy", "get_vm_spice_proxy"}
 
@@ -158,14 +160,76 @@ def parse_toolsets(value: str | None) -> list[str]:
     return [n for n in TOOLSETS if n in chosen]
 
 
+def all_tool_names() -> list[str]:
+    """Every tool this server can offer, whichever toolsets load."""
+    return [d["name"] for mod in [*TOOLSETS.values(), *CORE] for d in mod.TOOLS] + ["dry_run"]
+
+
+def parse_deny(value: str | None) -> frozenset[str]:
+    """Turn a PROXMOX_DENY_TOOLS value into tool names.
+
+    Entries are tool names or shell-style patterns ("delete_*", "pdm_pve_*_snapshot"). An entry
+    that matches no tool is an error, so a typo can't leave a tool you meant to remove in place.
+    """
+    known = all_tool_names()
+    denied: set[str] = set()
+    unknown: list[str] = []
+    for entry in (value or "").split(","):
+        entry = entry.strip()
+        if not entry:
+            continue
+        hits = fnmatch.filter(known, entry) if any(c in entry for c in "*?[") else [entry] if entry in known else []
+        if not hits:
+            unknown.append(entry)
+        denied.update(hits)
+    if unknown:
+        raise ValueError(f"PROXMOX_DENY_TOOLS: no tool is named {', '.join(map(repr, unknown))}")
+    return frozenset(denied)
+
+
+# Writes that take dry_run. The deploy tools fetch images and build seed ISOs before their
+# first API write, and every later step depends on the one before, so a dry run of them would
+# do real work and still show only part of the plan.
+NO_DRY_RUN = {"deploy_ubuntu_vm", "deploy_kali_vm", "deploy_pdm_vm", "deploy_windows11_vm",
+              "deploy_cloud_vms", "deploy_fortigate_vm"}
+# One tool for every dry run, rather than a dry_run input on each write tool: that input
+# would add its schema to some 220 tools, about 11k tokens on every turn.
+DRY_RUN_TOOL: dict[str, Any] = {
+    "name": "dry_run",
+    "description": (
+        "Check a write before making it. Give a write tool's name and the arguments you would "
+        "call it with: the tool runs up to its first write and returns that request instead of "
+        "sending it (method, path and parameters, secrets redacted), and for a settings change "
+        "each key's current and new value. Nothing is changed. The deploy_* tools have no dry run."
+    ),
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "tool": {"type": "string", "description": "The write tool to check, e.g. set_vm_config"},
+            "arguments": {"type": "object", "description": "Its arguments, as you would pass them"},
+        },
+        "required": ["tool"],
+    },
+}
+
+
+def takes_dry_run(name: str) -> bool:
+    """Whether `name` can be checked with dry_run (every write tool but the deploy tools)."""
+    return not is_read_only(name) and name not in NO_DRY_RUN
+
+
 def build(
-    toolsets: list[str], read_only: bool, no_destructive: bool = False, core: bool = True
+    toolsets: list[str],
+    read_only: bool,
+    no_destructive: bool = False,
+    core: bool = True,
+    deny: frozenset[str] = frozenset(),
 ) -> tuple[list[Tool], dict[str, ModuleType]]:
     """The tools to advertise, and the module that handles each one.
 
-    read_only drops every write tool; no_destructive drops only the destructive ones.
-    core=False leaves out the Proxmox VE core tools (wait_for_task), for a server that only
-    talks to Datacenter Manager.
+    read_only drops every write tool; no_destructive drops only the destructive ones; deny
+    drops the named tools (PROXMOX_DENY_TOOLS). core=False leaves out the Proxmox VE core
+    tools (wait_for_task), for a server that only talks to Datacenter Manager.
     """
     tools: list[Tool] = []
     handlers: dict[str, Any] = {}
@@ -176,6 +240,8 @@ def build(
             if read_only and not ro:
                 continue
             if no_destructive and is_destructive(name):
+                continue
+            if name in deny:
                 continue
             schema = d["inputSchema"]
             if name in WAITABLE:
@@ -192,4 +258,14 @@ def build(
                 )
             )
             handlers[name] = mod
+    if any(takes_dry_run(n) for n in handlers) and "dry_run" not in deny:
+        tools.append(
+            Tool(
+                name="dry_run",
+                description=DRY_RUN_TOOL["description"],
+                input_schema=DRY_RUN_TOOL["inputSchema"],
+                annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False),
+            )
+        )
+        handlers["dry_run"] = dryrun
     return tools, handlers
