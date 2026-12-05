@@ -103,6 +103,168 @@ async def as_admin(env: dict[str, str]) -> None:
         err, deleted = await call(s, "delete_pool", {"poolid": pool})
         check(not err, f"delete_pool: {deleted if err else 'deleted'}")
 
+        await ha_rules(s, names)
+
+
+def items(value) -> set[str]:
+    """`vm:1,vm:2` or `pve1:2,pve2` as a set, so order and spacing don't matter."""
+    return {p.strip() for p in str(value or "").split(",") if p.strip()}
+
+
+def info(what: str) -> None:
+    print("  info  " + what, flush=True)
+
+
+# Two diskless VMs that are never started, managed by HA in the "ignored" state so the HA
+# manager never acts on them (the lab has no watchdog, so it couldn't fence anyway).
+HA_VMS = (9101, 9102)
+SIDS = tuple(f"vm:{v}" for v in HA_VMS)
+RULES = ("smoke-node", "smoke-apart")
+
+
+async def ha_cleanup(s: ClientSession, node: str) -> None:
+    for rule in RULES:
+        await call(s, "delete_ha_rule", {"rule": rule})
+    for sid in SIDS:
+        await call(s, "delete_ha_resource", {"sid": sid})
+    for vmid in HA_VMS:
+        await call(s, "delete_vm", {"node": node, "vmid": vmid, "purge": True, "wait": True})
+
+
+async def ha_rules(s: ClientSession, names: list[str]) -> None:
+    """Step 4 of ROADMAP.md's live testing: HA rules, create, read, update, filter, delete."""
+    print("HA rules:")
+    if len(names) < 2:
+        check(False, f"HA rules need two nodes, have {names}")
+        return
+    n1, n2 = names[0], names[1]
+    await ha_cleanup(s, n1)  # leftovers from an aborted run
+    try:
+        for vmid in HA_VMS:
+            err, out = await call(
+                s,
+                "create_vm",
+                {"node": n1, "vmid": vmid, "name": f"ha-smoke-{vmid}", "memory": 64, "wait": True},
+            )
+            check(not err, f"create_vm {vmid} (no disks, never started): {out if err else 'ok'}")
+        for sid in SIDS:
+            err, out = await call(s, "add_ha_resource", {"sid": sid, "state": "ignored"})
+            check(not err, f"add_ha_resource {sid} state=ignored: {out if err else 'ok'}")
+        err, res = await call(s, "list_ha_resources", {"type": "vm"})
+        listed = {r.get("sid") for r in data(res) or []}
+        check(not err and set(SIDS) <= listed, f"list_ha_resources: {sorted(listed)}")
+
+        # node-affinity: create, read back, update, read back
+        nodes = f"{n1}:2,{n2}:1"
+        err, out = await call(
+            s,
+            "create_ha_rule",
+            {
+                "rule": RULES[0],
+                "type": "node-affinity",
+                "resources": SIDS[0],
+                "nodes": nodes,
+                "comment": "pvelab smoke",
+            },
+        )
+        check(not err, f"create_ha_rule node-affinity: {out if err else 'ok'}")
+        err, got = await call(s, "get_ha_rule", {"rule": RULES[0]})
+        rule = data(got) or {}
+        check(
+            not err
+            and rule.get("type") == "node-affinity"
+            and items(rule.get("resources")) == {SIDS[0]}
+            and items(rule.get("nodes")) == items(nodes),
+            f"get_ha_rule {RULES[0]}: {rule}",
+        )
+        err, out = await call(
+            s,
+            "update_ha_rule",
+            {"rule": RULES[0], "type": "node-affinity", "strict": True, "comment": "updated"},
+        )
+        check(not err, f"update_ha_rule strict=true: {out if err else 'ok'}")
+        err, got = await call(s, "get_ha_rule", {"rule": RULES[0]})
+        rule = data(got) or {}
+        check(
+            not err and rule.get("strict") in (1, True) and rule.get("comment") == "updated",
+            f"get_ha_rule after update: strict={rule.get('strict')} comment={rule.get('comment')}",
+        )
+
+        # resource-affinity: keep the two VMs on separate nodes, then disable the rule
+        err, out = await call(
+            s,
+            "create_ha_rule",
+            {
+                "rule": RULES[1],
+                "type": "resource-affinity",
+                "resources": ",".join(SIDS),
+                "affinity": "negative",
+            },
+        )
+        check(not err, f"create_ha_rule resource-affinity negative: {out if err else 'ok'}")
+        err, got = await call(s, "get_ha_rule", {"rule": RULES[1]})
+        rule = data(got) or {}
+        check(
+            not err
+            and rule.get("affinity") == "negative"
+            and items(rule.get("resources")) == set(SIDS),
+            f"get_ha_rule {RULES[1]}: {rule}",
+        )
+        err, out = await call(
+            s, "update_ha_rule", {"rule": RULES[1], "type": "resource-affinity", "disable": True}
+        )
+        check(not err, f"update_ha_rule disable=true: {out if err else 'ok'}")
+        err, got = await call(s, "get_ha_rule", {"rule": RULES[1]})
+        check(
+            not err and (data(got) or {}).get("disable") in (1, True),
+            f"get_ha_rule after disable: disable={(data(got) or {}).get('disable')}",
+        )
+
+        # filters
+        err, out = await call(s, "list_ha_rules", {"type": "resource-affinity"})
+        ids = {r.get("rule") for r in data(out) or []}
+        check(not err and ids == {RULES[1]}, f"list_ha_rules type=resource-affinity: {ids}")
+        err, out = await call(s, "list_ha_rules", {"resource": SIDS[1]})
+        ids = {r.get("rule") for r in data(out) or []}
+        check(not err and ids == {RULES[1]}, f"list_ha_rules resource={SIDS[1]}: {ids}")
+        err, out = await call(s, "list_ha_rules", {"resource": SIDS[0]})
+        ids = {r.get("rule") for r in data(out) or []}
+        check(not err and ids == set(RULES), f"list_ha_rules resource={SIDS[0]}: {ids}")
+
+        # what Proxmox does with a rule for a guest HA doesn't manage: recorded, not judged
+        err, out = await call(
+            s,
+            "create_ha_rule",
+            {
+                "rule": "smoke-unmanaged",
+                "type": "node-affinity",
+                "resources": "vm:9199",
+                "nodes": n1,
+            },
+        )
+        info(f"create_ha_rule for an unmanaged guest: {'refused' if err else 'accepted'}: {out}")
+        if not err:
+            await call(s, "delete_ha_rule", {"rule": "smoke-unmanaged"})
+
+        err, out = await call(s, "get_ha_manager_status")
+        check(not err, "get_ha_manager_status")
+        err, out = await call(s, "get_ha_status")
+        check(not err, "get_ha_status")
+
+        # delete, and check they're gone
+        for r in RULES:
+            err, out = await call(s, "delete_ha_rule", {"rule": r})
+            check(not err, f"delete_ha_rule {r}: {out if err else 'ok'}")
+        err, out = await call(s, "get_ha_rule", {"rule": RULES[0]})
+        check(err, f"get_ha_rule after delete is an error: {str(out)[:120]}")
+        err, out = await call(s, "list_ha_rules")
+        check(not err and not data(out), f"list_ha_rules is empty again: {data(out)}")
+    finally:
+        await ha_cleanup(s, n1)
+        err, res = await call(s, "list_ha_resources")
+        left = {r.get("sid") for r in data(res) or []} & set(SIDS)
+        check(not left, f"cleanup: no HA resources left ({sorted(left)})")
+
 
 async def as_auditor(env: dict[str, str]) -> None:
     print("read-only token (PVEAuditor):")
@@ -116,6 +278,22 @@ async def as_auditor(env: dict[str, str]) -> None:
         check(not err, "list_nodes works")
         err, refused = await call(s, "create_pool", {"poolid": "pvelab-denied"})
         check(err, f"create_pool is refused by Proxmox: {str(refused)[:160]}")
+        err, _ = await call(s, "list_ha_rules")
+        check(not err, "list_ha_rules works")
+        err, refused = await call(
+            s,
+            "create_ha_rule",
+            {
+                "rule": "denied",
+                "type": "node-affinity",
+                "resources": "vm:9101",
+                "nodes": "mcplab-1",
+            },
+        )
+        check(
+            err and "403" in str(refused),
+            f"create_ha_rule is refused with 403: {str(refused)[:160]}",
+        )
 
 
 async def main(path: str) -> int:
