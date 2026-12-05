@@ -59,7 +59,19 @@ from mcp.types import (
     Tool,
 )
 
-from . import audit, auth, dryrun, gates, guards, pdm_client, prompts, registry, resources, tasks
+from . import (
+    audit,
+    auth,
+    dryrun,
+    gates,
+    guards,
+    pdm_client,
+    prompts,
+    registry,
+    resources,
+    tasks,
+    untrusted,
+)
 from .client import PROXMOX_HOST, PROXMOX_READ_ONLY, ProxmoxClient, tls_problem, tls_warning
 from .client import _validate_config as _validate_pve_config
 from .tools import pdm as pdm_tools
@@ -233,6 +245,7 @@ async def call_tool(name: str, arguments: Any, who: auth.Principal = auth.STDIO)
         "args": audit.redact(args, name),
     }
     failed = False
+    report = untrusted.Report()
     try:
         if planning and not name:
             raise ValueError("dry_run needs tool: the name of the write tool to check")
@@ -269,7 +282,10 @@ async def call_tool(name: str, arguments: Any, who: auth.Principal = auth.STDIO)
         else:
             result = await _run(mod, name, args, target, is_pdm, wait, entry)
             entry["outcome"] = "ok"
+        result, report = untrusted.inspect(result)
         text = _dump(result)
+        if report.suspicious:
+            entry["untrusted"] = [path for path, _ in report.suspicious]
     except Exception as e:
         failed = True
         entry["outcome"] = "refused" if isinstance(e, PermissionError) else "error"
@@ -279,7 +295,13 @@ async def call_tool(name: str, arguments: Any, who: auth.Principal = auth.STDIO)
     if audit.enabled() and (audit.AUDIT_READS or not registry.is_read_only(name)):
         entry["ms"] = round((time.monotonic() - started) * 1000)
         audit.record(entry)
-    return CallToolResult(content=[TextContent(type="text", text=text)], is_error=failed)
+    content = [TextContent(type="text", text=text)]
+    note = None if failed else untrusted.notice(report)
+    if note:
+        # After the JSON: clients that parse content[0] keep working; the instructions sent at
+        # connect tell the model to look for it.
+        content.append(TextContent(type="text", text=note))
+    return CallToolResult(content=content, is_error=failed)
 
 
 async def read_resource(uri: str, who: auth.Principal = auth.STDIO) -> ReadResourceResult:
@@ -346,6 +368,7 @@ async def _on_read_resource(
 app = Server(
     "proxmox-mcp-server",
     version=VERSION,
+    instructions=untrusted.INSTRUCTIONS,
     on_list_tools=_on_list_tools,
     on_call_tool=_on_call_tool,
     on_list_prompts=_on_list_prompts,

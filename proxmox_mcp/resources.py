@@ -14,6 +14,7 @@ from typing import Any
 
 from mcp.types import Resource, ResourceTemplate
 
+from . import untrusted
 from .client import ProxmoxClient
 
 MIME = "application/json"
@@ -115,4 +116,5 @@ def api_path(uri: str) -> str:
 
 async def read(client: ProxmoxClient, uri: str) -> str:
     result: Any = await client.get(api_path(uri))
+    result, _ = untrusted.inspect(result)  # drop invisible characters; INSTRUCTIONS cover the rest
     return json.dumps(result, separators=(",", ":"), ensure_ascii=False, default=str)
