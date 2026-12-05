@@ -44,3 +44,11 @@ jobs:
           docker run --rm -e PROXMOX_HOST=pve.invalid -e PROXMOX_USER=ci@pve \
             -e PROXMOX_TOKEN_NAME=ci -e PROXMOX_TOKEN_VALUE=ci proxmox-mcp-server:ci \
             python -c "import importlib.metadata as m, proxmox_mcp.server as s, proxmox_mcp.server_http; print('mcp', m.version('mcp'), 'tools', len(s.ALL_TOOLS))"
+      - name: Fail on fixable HIGH/CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: proxmox-mcp-server:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
