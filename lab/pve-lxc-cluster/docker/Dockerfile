@@ -1,7 +1,7 @@
 # A Proxmox VE node as a systemd container, for pvelab-docker. Not for production: no kernel,
 # no KVM, no watchdog. Build context is this directory.
-ARG DEBIAN_IMAGE=debian:trixie
-FROM ${DEBIAN_IMAGE}
+# Pinned by digest (multi-arch index); Dependabot keeps it current.
+FROM debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 
 ARG PVE_REPO=pve-no-subscription
 # sha512 of proxmox-archive-keyring-trixie.gpg. Empty: print it and go on (first build only).

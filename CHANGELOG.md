@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+- The pvelab node image's base, `debian:trixie`, is pinned by digest like the server's image,
+  and Dependabot updates it weekly.
+
 ### Added
 - `PROXMOX_DOTENV=0` skips loading `.env`, so only the environment configures the server. The
   test suite and the lab smoke test set it: `.env` is found from the package's folder, not the
