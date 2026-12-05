@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import httpx
+
 from .. import topology
 from ..client import ProxmoxClient
 
@@ -705,6 +707,30 @@ def _sid(args: dict[str, Any]) -> str:
     return sid
 
 
+async def _check_target_node(client: ProxmoxClient, node: str) -> None:
+    """Refuse an HA move to a node that isn't a cluster member.
+
+    Proxmox's HA API accepts any node name for migrate and relocate and queues the move, which
+    then never happens (seen on Proxmox VE 9.3.1). If the member list can't be read, the
+    request goes through and Proxmox decides, as before.
+    """
+    try:
+        status = await client.get("/cluster/status")
+    except httpx.HTTPError:
+        return
+    entries = status.get("data") if isinstance(status, dict) else None
+    members = sorted(
+        str(e["name"])
+        for e in entries or []
+        if isinstance(e, dict) and e.get("type") == "node" and e.get("name")
+    )
+    if members and node not in members:
+        raise ValueError(
+            f"node {node!r} is not in the cluster (members: {', '.join(members)}). "
+            "Proxmox's HA API would accept it and queue a move that never happens."
+        )
+
+
 def _rule(args: dict[str, Any]) -> str:
     rule = str(args["rule"]).strip()
     if not _CONFIG_ID.fullmatch(rule):
@@ -725,7 +751,56 @@ def _check_rule_fields(args: dict[str, Any], creating: bool) -> None:
         raise ValueError("A node-affinity rule needs nodes, e.g. pve1:2,pve2:1")
 
 
+# Proxmox's HA API catches its own validation errors and re-raises them as a 500, e.g.
+# "500 create ha rule failed: 400 Rule 'r1' is invalid." The caller did nothing wrong on the
+# server's side: the request was refused. These tools report the inner 4xx instead.
+_HA_TOOL = re.compile(r"(^|_)ha(_|$)")
+_WRAPPED_4XX = re.compile(r"^(?P<what>[^\n]*? failed): (?P<code>4\d\d) (?P<detail>.+)$", re.S)
+
+
+def _proxmox_message(response: httpx.Response) -> str:
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if isinstance(body, dict) and body.get("message"):
+        return str(body["message"]).strip()
+    return response.reason_phrase.strip()
+
+
+def _unwrap_ha_error(e: httpx.HTTPStatusError) -> httpx.HTTPStatusError | None:
+    """The 4xx inside a Proxmox HA 500, as its own error; None if there isn't one."""
+    response = e.response
+    if response.status_code != 500:
+        return None
+    found = _WRAPPED_4XX.match(_proxmox_message(response))
+    if not found:
+        return None
+    code = int(found["code"])
+    detail = " ".join(line.strip() for line in found["detail"].splitlines() if line.strip())
+    inner = httpx.Response(
+        code, headers=response.headers, content=response.content, request=response.request
+    )
+    message = (
+        f"{code} {detail} for {response.request.method} {response.request.url.path} "
+        f'(Proxmox VE answered 500 "{found["what"]}"; the request was refused, not a server fault)'
+    )
+    return httpx.HTTPStatusError(message, request=response.request, response=inner)
+
+
 async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
+    if not _HA_TOOL.search(name):
+        return await _handle(name, args, client)
+    try:
+        return await _handle(name, args, client)
+    except httpx.HTTPStatusError as e:
+        inner = _unwrap_ha_error(e)
+        if inner is None:
+            raise
+        raise inner from e
+
+
+async def _handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
     if name == "get_cluster_status":
         return await client.get("/cluster/status")
 
@@ -835,8 +910,11 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
 
     elif name in ("migrate_ha_resource", "relocate_ha_resource"):
         action = "migrate" if name == "migrate_ha_resource" else "relocate"
-        data = {k: v for k, v in args.items() if k != "sid"}
-        return await client.post(f"/cluster/ha/resources/{_sid(args)}/{action}", data)
+        sid = _sid(args)
+        node = str(args["node"]).strip()
+        await _check_target_node(client, node)
+        data = {**{k: v for k, v in args.items() if k != "sid"}, "node": node}
+        return await client.post(f"/cluster/ha/resources/{sid}/{action}", data)
 
     elif name == "set_node_maintenance":
         return await client.put(f"/nodes/{args['node']}/maintenance", {"maintenance-mode": args["maintenance-mode"]})

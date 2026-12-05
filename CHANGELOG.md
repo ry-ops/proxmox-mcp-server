@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- **HA tools report the 4xx Proxmox refused a request with, not the 500 it wraps it in.**
+  Proxmox VE's HA API re-raises its own validation errors as `500 create ha rule failed: 400
+  Rule 'r1' is invalid.`, so a refused HA rule or resource looked like a server fault. The HA
+  tools now return `400 Rule 'r1' is invalid. resources: ...`, note what Proxmox answered, and
+  the error's status is the inner one. 500s with no inner 4xx are unchanged. Found by the new
+  live-cluster smoke test on Proxmox VE 9.3.1.
+- **`migrate_ha_resource` and `relocate_ha_resource` check the target node.** Proxmox VE's HA API
+  accepts any node name and queues a move that never happens (seen on 9.3.1 with a node that
+  isn't in the cluster). The tools now read `/cluster/status` first and refuse a target that
+  isn't a member, naming the members. If the member list can't be read, the request goes to
+  Proxmox as before.
+
 ## [3.0.0] - 2026-12-05
 
 A security release. The one breaking change: the server checks the Proxmox certificate by default,
