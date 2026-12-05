@@ -213,6 +213,12 @@ TOOLS = [
                 "all": OPT_BOOL("Backup all guests"),
                 "fleecing": OPT_STR("VMs only: fleecing, e.g. enabled=1,storage=local-lvm, so a slow backup target doesn't stall the guest"),
                 "pbs-change-detection-mode": OPT_STR("Containers to Proxmox Backup Server: legacy, data or metadata"),
+                "exclude": OPT_STR("Comma-separated VMIDs to skip (with all=true)"),
+                "tmpdir": OPT_STR(
+                    "Local temporary directory, e.g. /var/tmp. Unprivileged containers need it when the "
+                    "target is NFS/CIFS, where their mapped root user cannot write"
+                ),
+                "notification-mode": OPT_STR("auto, legacy-sendmail, or notification-system"),
             },
             "required": ["node"],
         },

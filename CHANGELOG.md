@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- `backup_vm`, `create_backup_job` and `update_backup_job` take `exclude`, `tmpdir` and
+  `notification-mode` (and `update_backup_job` takes `all`). Without `exclude`, `all: true` could
+  not skip a guest. Without `tmpdir`, unprivileged containers fail to back up to NFS or CIFS with
+  `Permission denied`, because their mapped root user cannot write the temporary directory there.
+
 ## [3.1.1] - 2026-12-05
 
 ### Fixed
