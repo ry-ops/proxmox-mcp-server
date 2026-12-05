@@ -11,6 +11,10 @@ on:
       - '.gitignore'
   pull_request:
     branches: [main]
+  # Weekly rebuild so Debian security fixes (applied by apt-get upgrade in the Dockerfile) reach the
+  # published image even when nothing in the repo changes.
+  schedule:
+    - cron: '17 6 * * 1'
   workflow_dispatch:
     inputs:
       tag:

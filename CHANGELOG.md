@@ -24,6 +24,14 @@ All notable changes to this project are documented here. The format is based on
   fingerprint, so a self-signed lab node can be verified without a CA file or
   `PROXMOX_VERIFY_SSL=false`. The fingerprint is checked after the handshake, before anything is
   sent, including through an HTTPS proxy.
+- Base images bumped: `python:3.12-slim` to the current digest, `uv` 0.12.10 → 0.13.13.
+
+### Security
+- The image is rebuilt and republished every Monday, so Debian security fixes reach
+  `ghcr.io/ry-ops/proxmox-mcp-server:latest` without a code change. The image published on
+  2026-12-05 already carried fixable HIGH OpenSSL findings (3.5.9 → 3.5.10) a few hours after it
+  was built.
+- CI fails when Trivy finds a fixable HIGH or CRITICAL vulnerability in the image.
 
 ## [2.18.4] - 2026-12-03
 
