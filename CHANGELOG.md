@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format is based on
   not skip a guest. Without `tmpdir`, unprivileged containers fail to back up to NFS or CIFS with
   `Permission denied`, because their mapped root user cannot write the temporary directory there.
 
+### Fixed
+- `backup_vm` and `create_backup_job` refuse `vmid` together with `all`, `exclude` or `pool` and say
+  why, instead of passing on a request Proxmox rejects. `update_backup_job` still takes them: there
+  Proxmox replaces the job's old selection. The `vmid` description no longer suggests `'all'`.
+
 ## [3.1.1] - 2026-12-05
 
 ### Fixed

@@ -196,7 +196,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "node": NODE,
-                "vmid": OPT_INT("VM/CT ID to backup"),
+                "vmid": OPT_INT("VM/CT ID to backup. Leave it out with all, exclude or pool"),
                 "storage": OPT_STR("Target storage ID for backup"),
                 "mode": OPT_STR("Backup mode: snapshot, suspend, or stop"),
                 "compress": OPT_STR("Compression: 0 (none), lzo, gzip, or zstd"),
@@ -287,6 +287,18 @@ TOOLS = [
 ]
 
 
+
+def check_backup_selection(args: dict[str, Any]) -> None:
+    """Refuse vmid with all, exclude or pool before the call: vzdump rejects the pair anyway."""
+    if not args.get("vmid"):
+        return
+    clash = [k for k in ("all", "exclude", "pool") if args.get(k)]
+    if clash:
+        raise ValueError(
+            f"vmid conflicts with {', '.join(clash)}: give vmid for chosen guests, "
+            "or all (with exclude to skip some) or pool, not both"
+        )
+
 async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
     if name == "list_storage":
         node = args.get("node")
@@ -348,6 +360,7 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         return await client.post(f"/nodes/{args['node']}/storage/{args['storage']}/download-url", data)
 
     elif name == "backup_vm":
+        check_backup_selection(args)
         node = args["node"]
         data = {k: v for k, v in args.items() if k != "node"}
         return await client.post(f"/nodes/{node}/vzdump", data)

@@ -33,7 +33,7 @@ def _props(tools, name):
 )
 def test_schema_offers_new_options(tools, name):
     props = _props(tools, name)
-    for key in ("exclude", "tmpdir", "notification-mode"):
+    for key in ("all", "exclude", "tmpdir", "notification-mode"):
         assert key in props, f"{name} lacks {key}"
 
 
@@ -57,3 +57,31 @@ async def test_update_backup_job_sends_exclude():
     rec = Recorder()
     await cluster.handle("update_backup_job", {"id": "daily", "exclude": "100,101"}, rec)
     assert rec.calls == [("PUT", "/cluster/backup/daily", {"exclude": "100,101"})]
+
+
+async def test_update_backup_job_sends_all():
+    # Proxmox drops the job's vmid list itself when all is set, so no delete is needed.
+    rec = Recorder()
+    await cluster.handle("update_backup_job", {"id": "daily", "all": True, "exclude": "101"}, rec)
+    assert rec.calls == [("PUT", "/cluster/backup/daily", {"all": True, "exclude": "101"})]
+
+
+@pytest.mark.parametrize("other", [{"all": True}, {"exclude": "101"}, {"pool": "prod"}])
+@pytest.mark.parametrize(
+    "module,name,base",
+    [
+        (storage, "backup_vm", {"node": "pve", "vmid": 100}),
+        (cluster, "create_backup_job", {"id": "daily", "vmid": "100"}),
+    ],
+)
+async def test_vmid_with_all_exclude_or_pool_is_refused(module, name, base, other):
+    rec = Recorder()
+    with pytest.raises(ValueError, match="vmid conflicts with"):
+        await module.handle(name, {**base, **other}, rec)
+    assert rec.calls == []
+
+
+async def test_vmid_with_all_false_is_sent():
+    rec = Recorder()
+    await storage.handle("backup_vm", {"node": "pve", "vmid": 100, "all": False}, rec)
+    assert rec.calls == [("POST", "/nodes/pve/vzdump", {"vmid": 100, "all": False})]

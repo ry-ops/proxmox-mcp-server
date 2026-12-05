@@ -9,6 +9,7 @@ import httpx
 
 from .. import topology
 from ..client import ProxmoxClient
+from .storage import check_backup_selection
 
 OPT_INT = lambda desc: {"type": "integer", "description": desc}  # noqa: E731
 OPT_STR = lambda desc: {"type": "string", "description": desc}  # noqa: E731
@@ -530,7 +531,7 @@ TOOLS = [
             "properties": {
                 "id": OPT_STR("Job ID (auto-generated if omitted)"),
                 "node": OPT_STR("Node to run backup on"),
-                "vmid": OPT_STR("Comma-separated VMIDs (or 'all')"),
+                "vmid": OPT_STR("Comma-separated VMIDs. Leave it out with all, exclude or pool"),
                 "all": OPT_BOOL("Backup all guests"),
                 "storage": OPT_STR("Target storage ID"),
                 "schedule": OPT_STR("Schedule (e.g. daily, 02:00, or cron expression)"),
@@ -562,8 +563,8 @@ TOOLS = [
                 "id": OPT_STR("Job ID"),
                 "schedule": OPT_STR("New schedule"),
                 "storage": OPT_STR("Target storage"),
-                "vmid": OPT_STR("VMIDs to backup"),
-                "all": OPT_BOOL("Backup all guests"),
+                "vmid": OPT_STR("VMIDs to backup; replaces all, exclude and pool on the job"),
+                "all": OPT_BOOL("Backup all guests; replaces the job's vmid list"),
                 "exclude": OPT_STR("Comma-separated VMIDs to skip (with all=true)"),
                 "tmpdir": OPT_STR("Local temporary directory, e.g. /var/tmp"),
                 "notification-mode": OPT_STR("auto, legacy-sendmail, or notification-system"),
@@ -959,6 +960,7 @@ async def _handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any
         return await client.get(f"/cluster/backup/{args['id']}")
 
     elif name == "create_backup_job":
+        check_backup_selection(args)
         data = dict(args.items())
         return await client.post("/cluster/backup", data)
 
