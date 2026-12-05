@@ -36,7 +36,6 @@ jobs:
     timeout-minutes: 30
     env:
       PVELAB_REPO: ${{ inputs.repo || 'pve-no-subscription' }}
-      PVELAB_STATE: ${{ runner.temp }}/pvelab
       LAB: lab/pve-lxc-cluster
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,6 +46,7 @@ jobs:
           python-version: "3.12"
       - name: Runner facts
         run: |
+          echo "PVELAB_STATE=$RUNNER_TEMP/pvelab" >> "$GITHUB_ENV"
           uname -r; docker version --format '{{.Server.Version}}'
           stat -fc %T /sys/fs/cgroup; ls -l /dev/fuse /dev/watchdog* 2>&1 || true
       - name: Build the node image
