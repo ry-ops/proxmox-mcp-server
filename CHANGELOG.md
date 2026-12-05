@@ -40,6 +40,14 @@ All notable changes to this project are documented here. The format is based on
   still the JSON), quotes any field that reads like instructions to an AI and logs it in the audit
   log, and removes invisible Unicode (tag characters, bidi overrides, zero-width characters) from
   every string in tool results and resources.
+- **Claude Desktop bundle.** Each release carries `proxmox-mcp-server-<version>.mcpb`: open it
+  and Claude Desktop installs the server with a settings form (host, user, token, certificate
+  fingerprint and guardrails) and its own `uv`-managed Python. It starts read-only. The manifest
+  is generated from the code (`scripts/build_mcpb.py`), validated with the `mcpb` CLI in CI, and
+  the release asset carries a build-provenance attestation.
+- **`docs/TOOLS.md`**, generated from the registry: every tool with its kind (read, write,
+  destructive), the switches that turn it off and its required inputs. A test fails when it or the
+  README's tool counts go stale.
 
 ### Changed
 - `.gitignore` covers every `.env.*` file except `.env.example`, so a second environment file
