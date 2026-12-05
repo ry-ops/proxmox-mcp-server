@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-05
+
+A security release. The one breaking change: the server checks the Proxmox certificate by default,
+so set `PROXMOX_TLS_FINGERPRINT` (or a CA bundle) before upgrading; see below.
+
 ### Breaking
 - **The Proxmox certificate is checked by default.** The server no longer starts when nothing
   says how to check the Proxmox VE (or Datacenter Manager) TLS certificate, because it would send
@@ -48,18 +53,18 @@ All notable changes to this project are documented here. The format is based on
 - **`docs/TOOLS.md`**, generated from the registry: every tool with its kind (read, write,
   destructive), the switches that turn it off and its required inputs. A test fails when it or the
   README's tool counts go stale.
+- `PROXMOX_TLS_FINGERPRINT` and `PDM_TLS_FINGERPRINT`: pin the certificate by its SHA-256
+  fingerprint, so a self-signed lab node can be verified without a CA file or
+  `PROXMOX_VERIFY_SSL=false`. The fingerprint is checked after the handshake, before anything is
+  sent, including through an HTTPS proxy.
+- `PROXMOX_DENY_TOOLS`: tool names or patterns (`vm_agent_exec,delete_*`) the server never offers.
+  An entry that matches no tool stops the server at startup.
 
 ### Changed
 - `.gitignore` covers every `.env.*` file except `.env.example`, so a second environment file
   (`.env.readonly`, say) can't be committed with its token.
 - One more tool: 372 Proxmox VE tools (461 with Datacenter Manager). The README's toolset table
   had drifted (292, 188, 158, 47) and now matches the registry.
-- `PROXMOX_DENY_TOOLS`: tool names or patterns (`vm_agent_exec,delete_*`) the server never offers.
-  An entry that matches no tool stops the server at startup.
-- `PROXMOX_TLS_FINGERPRINT` and `PDM_TLS_FINGERPRINT`: pin the certificate by its SHA-256
-  fingerprint, so a self-signed lab node can be verified without a CA file or
-  `PROXMOX_VERIFY_SSL=false`. The fingerprint is checked after the handshake, before anything is
-  sent, including through an HTTPS proxy.
 - Base images bumped: `python:3.12-slim` to the current digest, `uv` 0.12.10 → 0.13.13.
 
 ### Security
@@ -585,6 +590,8 @@ released on its own.
 
 Initial release.
 
+[Unreleased]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.4...v3.0.0
 [2.18.4]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.3...v2.18.4
 [2.18.3]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.2...v2.18.3
 [2.18.2]: https://github.com/ry-ops/proxmox-mcp-server/compare/v2.18.1...v2.18.2
