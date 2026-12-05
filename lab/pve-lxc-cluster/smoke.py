@@ -208,14 +208,23 @@ async def ha_rules(s: ClientSession, names: list[str]) -> None:
         err, out = await call(s, "get_ha_rule", {"rule": RULES[0]})
         check(err, f"get_ha_rule after delete is an error: {str(out)[:120]}")
 
-        # resource-affinity: keep the two VMs on separate nodes, then disable the rule
+        # A negative rule needs as many "available" nodes as resources, counted by the HA
+        # manager. The lab has no watchdog, so its HA manager never runs and counts none.
         err, out = await call(s, "create_ha_rule", apart)
-        check(not err, f"create_ha_rule resource-affinity negative: {out if err else 'ok'}")
+        info(f"create_ha_rule negative (keep apart): {'refused' if err else 'accepted'}: {out}")
+        if not err:
+            await call(s, "delete_ha_rule", {"rule": RULES[1]})
+        err, out = await call(s, "get_ha_status")
+        info(f"get_ha_status: {data(out)}")
+
+        # resource-affinity: keep the two VMs together, then disable the rule
+        err, out = await call(s, "create_ha_rule", {**apart, "affinity": "positive"})
+        check(not err, f"create_ha_rule resource-affinity positive: {out if err else 'ok'}")
         err, got = await call(s, "get_ha_rule", {"rule": RULES[1]})
         rule = data(got) or {}
         check(
             not err
-            and rule.get("affinity") == "negative"
+            and rule.get("affinity") == "positive"
             and items(rule.get("resources")) == set(SIDS),
             f"get_ha_rule {RULES[1]}: {rule}",
         )
