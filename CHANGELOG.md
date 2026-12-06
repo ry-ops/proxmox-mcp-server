@@ -16,6 +16,21 @@ All notable changes to this project are documented here. The format is based on
 - `backup_vm` and `create_backup_job` refuse `vmid` together with `all`, `exclude` or `pool` and say
   why, instead of passing on a request Proxmox rejects. `update_backup_job` still takes them: there
   Proxmox replaces the job's old selection. The `vmid` description no longer suggests `'all'`.
+- **`vm_agent_exec` refuses calls that Proxmox VE would garble, and says how to fix them.**
+  Checked on a Proxmox VE 9.3 lab node:
+  - An unsplit command (`command` `docker ps` with no `args`) made the guest agent look for a
+    program named "docker ps". Its error text has curly quotes, which pvedaemon can't send back,
+    so the call failed with a bare `596 Broken pipe`. Now a command with spaces and no `args` is
+    refused with the split form (`command` `docker`, `args` `["ps"]`) and the `/bin/sh -c` form
+    for shell syntax. Windows paths with spaces (`C:\Program Files\...`) still run.
+  - Non-ASCII text (an em-dash, curly quotes) in `command` or `args` garbled the request and left
+    the VM's guest agent unresponsive to every later call, Proxmox's own included, until its
+    parser was reset. In `input-data` it failed with "Wide character in subroutine entry". Now
+    non-ASCII text in any of the three is refused before anything is sent, naming the field and
+    the character.
+  - A `596` from `agent/exec` now says what it usually means: the program couldn't be started.
+  - The tool description says there is no shell, gives the `args` and `/bin/sh -c` forms, and
+    asks for ASCII. The README's highlight and chat examples used the unsplit form; fixed.
 
 ## [3.1.1] - 2026-12-05
 

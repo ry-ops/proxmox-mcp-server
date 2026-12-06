@@ -258,7 +258,7 @@ def v_agent(s, e, f):
         )
     o.append(t(PX + PW / 2, PY + 38, "VM 120 · guest agent", 11, MUTED, "mono", "middle"))
     lines = [
-        (0.3, '> vm_agent_exec vmid=120 command="df -h /"', BLUE_T),
+        (0.3, '> vm_agent_exec vmid=120 command=df args=["-h","/"]', BLUE_T),
         (0.9, '  {"pid": 4211}', MUTED),
         (1.5, "> vm_agent_exec_status vmid=120 pid=4211", BLUE_T),
         (2.1, "  exited: true   exitcode: 0", GREEN_T),
