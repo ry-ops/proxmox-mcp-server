@@ -1,5 +1,6 @@
 import sys
 
+import counts as C
 from common import (
     AMBER,
     BLUE,
@@ -23,8 +24,8 @@ A = Anim(18)
 END = 17.4
 b = []
 b.append(
-    """  <text x="40" y="52" font-size="28" font-weight="800">One connection, every cluster</text>
-  <text x="40" y="78" font-size="15" class="muted">Point the server at Proxmox Datacenter Manager and 89 tools reach every remote it manages.</text>"""
+    f"""  <text x="40" y="52" font-size="28" font-weight="800">One connection, every cluster</text>
+  <text x="40" y="78" font-size="15" class="muted">Point the server at Proxmox Datacenter Manager and {C.PDM} tools reach every remote it manages.</text>"""
 )
 
 # Server -> PDM -> remotes

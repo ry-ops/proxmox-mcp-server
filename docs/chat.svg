@@ -1,85 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d">
-  <title id="t">Talk to your cluster</title>
-  <desc id="d">You ask to run df -h inside VM 120. The assistant calls vm_agent_exec, labelled destructive, through the QEMU guest agent, gets a PID, calls vm_agent_exec_status, labelled read-only, and shows the disk usage: root is 69 percent full. It offers resize_vm_disk. A side panel cycles through other questions and the tools that answer them.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="t d">
+  <title id="t">Talk to your Proxmox cluster in plain English</title>
+  <desc id="d">Four questions and the tools that answer them. Which guests use the most memory: get_cluster_resources, read-only, lists db-01 at 14.2 GB first. Run df -h / inside VM 120: vm_agent_exec with command df and args -h and /, labelled destructive, then vm_agent_exec_status, read-only, shows 71% used. What failed overnight: list_cluster_tasks and get_task_log find a vzdump backup of 118 that failed because storage nas is full. Draw my lab: get_cluster_topology with format mermaid draws the cluster, its three nodes and their guests.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #e6ebf5; }
     .muted { fill: #8b96ad; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    @keyframes u { 0%,2.14% { opacity: 0; transform: translateY(6px); } 4.64%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .u { animation: u 14.0s infinite; }
-    @keyframes t1 { 0%,11.43% { opacity: 0; transform: translateY(6px); } 13.93%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .t1 { animation: t1 14.0s infinite; }
-    @keyframes r1 { 0%,18.57% { opacity: 0; transform: translateY(6px); } 21.07%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .r1 { animation: r1 14.0s infinite; }
-    @keyframes t2 { 0%,24.29% { opacity: 0; transform: translateY(6px); } 26.79%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .t2 { animation: t2 14.0s infinite; }
-    @keyframes r2 { 0%,30.71% { opacity: 0; transform: translateY(6px); } 33.21%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .r2 { animation: r2 14.0s infinite; }
-    @keyframes o0 { 0%,35.71% { opacity: 0; transform: translateY(0px); } 38.21%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .o0 { animation: o0 14.0s infinite; }
-    @keyframes o1 { 0%,38.93% { opacity: 0; transform: translateY(0px); } 41.43%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .o1 { animation: o1 14.0s infinite; }
-    @keyframes o2 { 0%,42.14% { opacity: 0; transform: translateY(0px); } 44.64%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .o2 { animation: o2 14.0s infinite; }
-    @keyframes o3 { 0%,45.36% { opacity: 0; transform: translateY(0px); } 47.86%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .o3 { animation: o3 14.0s infinite; }
-    @keyframes a { 0%,52.86% { opacity: 0; transform: translateY(6px); } 55.36%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .a { animation: a 14.0s infinite; }
-    @keyframes chip { 0%,61.43% { opacity: 0; transform: translateY(6px); } 63.93%,95.71% { opacity: 1; transform: translateY(0); } 97.86%,100% { opacity: 0; } } .chip { animation: chip 14.0s infinite; }
-    @keyframes q0 { 0%,0.00% { opacity: 0; transform: translateY(10px); } 2.86%,17.14% { opacity: 1; transform: translateY(0); } 20.00%,100% { opacity: 0; transform: translateY(-10px); } } .q0 { animation: q0 14.0s infinite; }
-    @keyframes q1 { 0%,20.00% { opacity: 0; transform: translateY(10px); } 22.86%,37.14% { opacity: 1; transform: translateY(0); } 40.00%,100% { opacity: 0; transform: translateY(-10px); } } .q1 { animation: q1 14.0s infinite; }
-    @keyframes q2 { 0%,40.00% { opacity: 0; transform: translateY(10px); } 42.86%,57.14% { opacity: 1; transform: translateY(0); } 60.00%,100% { opacity: 0; transform: translateY(-10px); } } .q2 { animation: q2 14.0s infinite; }
-    @keyframes q3 { 0%,60.00% { opacity: 0; transform: translateY(10px); } 62.86%,77.14% { opacity: 1; transform: translateY(0); } 80.00%,100% { opacity: 0; transform: translateY(-10px); } } .q3 { animation: q3 14.0s infinite; }
-    @keyframes q4 { 0%,80.00% { opacity: 0; transform: translateY(10px); } 82.86%,97.14% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(-10px); } } .q4 { animation: q4 14.0s infinite; }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } [class^="q"]:not(.q0) { opacity: 0; } }
+    @keyframes a1 { 0%,0.91% { opacity: 0; transform: translateY(6px); } 2.50%,23.41% { opacity: 1; transform: translateY(0); } 25.00%,100% { opacity: 0; transform: translateY(0); } } .a1 { animation: a1 22.0s infinite; }
+    @keyframes a2 { 0%,3.64% { opacity: 0; transform: translateY(6px); } 5.23%,23.41% { opacity: 1; transform: translateY(0); } 25.00%,100% { opacity: 0; transform: translateY(0); } } .a2 { animation: a2 22.0s infinite; }
+    @keyframes a3 { 0%,8.18% { opacity: 0; transform: translateY(6px); } 9.77%,23.41% { opacity: 1; transform: translateY(0); } 25.00%,100% { opacity: 0; transform: translateY(0); } } .a3 { animation: a3 22.0s infinite; }
+    @keyframes a4 { 0%,5.45% { opacity: 0; transform: translateY(6px); } 7.05%,23.41% { opacity: 1; transform: translateY(0); } 25.00%,100% { opacity: 0; transform: translateY(0); } } .a4 { animation: a4 22.0s infinite; }
+    @keyframes a5 { 0%,6.82% { opacity: 0; transform: translateY(6px); } 8.41%,23.41% { opacity: 1; transform: translateY(0); } 25.00%,100% { opacity: 0; transform: translateY(0); } } .a5 { animation: a5 22.0s infinite; }
+    @keyframes a6 { 0%,7.95% { opacity: 0; transform: translateY(6px); } 9.55%,23.41% { opacity: 1; transform: translateY(0); } 25.00%,100% { opacity: 0; transform: translateY(0); } } .a6 { animation: a6 22.0s infinite; }
+    @keyframes a7 { 0%,9.09% { opacity: 0; transform: translateY(6px); } 10.68%,23.41% { opacity: 1; transform: translateY(0); } 25.00%,100% { opacity: 0; transform: translateY(0); } } .a7 { animation: a7 22.0s infinite; }
+    @keyframes a8 { 0%,10.23% { opacity: 0; transform: translateY(6px); } 11.82%,23.41% { opacity: 1; transform: translateY(0); } 25.00%,100% { opacity: 0; transform: translateY(0); } } .a8 { animation: a8 22.0s infinite; }
+    @keyframes a9 { 0%,25.91% { opacity: 0; transform: translateY(6px); } 27.50%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a9 { animation: a9 22.0s infinite; }
+    @keyframes a10 { 0%,28.64% { opacity: 0; transform: translateY(6px); } 30.23%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a10 { animation: a10 22.0s infinite; }
+    @keyframes a11 { 0%,30.91% { opacity: 0; transform: translateY(6px); } 32.50%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a11 { animation: a11 22.0s infinite; }
+    @keyframes a12 { 0%,33.18% { opacity: 0; transform: translateY(6px); } 34.77%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a12 { animation: a12 22.0s infinite; }
+    @keyframes a13 { 0%,30.45% { opacity: 0; transform: translateY(6px); } 32.05%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a13 { animation: a13 22.0s infinite; }
+    @keyframes a14 { 0%,33.18% { opacity: 0; transform: translateY(6px); } 34.77%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a14 { animation: a14 22.0s infinite; }
+    @keyframes a15 { 0%,34.55% { opacity: 0; transform: translateY(6px); } 36.14%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a15 { animation: a15 22.0s infinite; }
+    @keyframes a16 { 0%,36.82% { opacity: 0; transform: translateY(6px); } 38.41%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a16 { animation: a16 22.0s infinite; }
+    @keyframes a17 { 0%,38.64% { opacity: 0; transform: translateY(6px); } 40.23%,48.41% { opacity: 1; transform: translateY(0); } 50.00%,100% { opacity: 0; transform: translateY(0); } } .a17 { animation: a17 22.0s infinite; }
+    @keyframes a18 { 0%,50.91% { opacity: 0; transform: translateY(6px); } 52.50%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a18 { animation: a18 22.0s infinite; }
+    @keyframes a19 { 0%,53.64% { opacity: 0; transform: translateY(6px); } 55.23%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a19 { animation: a19 22.0s infinite; }
+    @keyframes a20 { 0%,55.91% { opacity: 0; transform: translateY(6px); } 57.50%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a20 { animation: a20 22.0s infinite; }
+    @keyframes a21 { 0%,58.18% { opacity: 0; transform: translateY(6px); } 59.77%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a21 { animation: a21 22.0s infinite; }
+    @keyframes a22 { 0%,55.45% { opacity: 0; transform: translateY(6px); } 57.05%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a22 { animation: a22 22.0s infinite; }
+    @keyframes a23 { 0%,57.27% { opacity: 0; transform: translateY(6px); } 58.86%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a23 { animation: a23 22.0s infinite; }
+    @keyframes a24 { 0%,59.55% { opacity: 0; transform: translateY(6px); } 61.14%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a24 { animation: a24 22.0s infinite; }
+    @keyframes a25 { 0%,61.82% { opacity: 0; transform: translateY(6px); } 63.41%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a25 { animation: a25 22.0s infinite; }
+    @keyframes a26 { 0%,64.09% { opacity: 0; transform: translateY(6px); } 65.68%,73.41% { opacity: 1; transform: translateY(0); } 75.00%,100% { opacity: 0; transform: translateY(0); } } .a26 { animation: a26 22.0s infinite; }
+    @keyframes a27 { 0%,75.91% { opacity: 0; transform: translateY(6px); } 77.50%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a27 { animation: a27 22.0s infinite; }
+    @keyframes a28 { 0%,78.64% { opacity: 0; transform: translateY(6px); } 80.23%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a28 { animation: a28 22.0s infinite; }
+    @keyframes a29 { 0%,83.18% { opacity: 0; transform: translateY(6px); } 84.77%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a29 { animation: a29 22.0s infinite; }
+    @keyframes a30 { 0%,80.45% { opacity: 0; transform: translateY(6px); } 82.05%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a30 { animation: a30 22.0s infinite; }
+    @keyframes a31 { 0%,81.82% { opacity: 0; transform: translateY(6px); } 83.41%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a31 { animation: a31 22.0s infinite; }
+    @keyframes a32 { 0%,83.18% { opacity: 0; transform: translateY(6px); } 84.77%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a32 { animation: a32 22.0s infinite; }
+    @keyframes a33 { 0%,84.09% { opacity: 0; transform: translateY(6px); } 85.68%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a33 { animation: a33 22.0s infinite; }
+    @keyframes a34 { 0%,85.00% { opacity: 0; transform: translateY(6px); } 86.59%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a34 { animation: a34 22.0s infinite; }
+    @keyframes a35 { 0%,87.73% { opacity: 0; transform: translateY(6px); } 89.32%,98.41% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a35 { animation: a35 22.0s infinite; }
+    @keyframes a36 { 0%,0.00% { opacity: 0; transform: translateY(0px); } 1.59%,23.64% { opacity: 1; transform: translateY(0); } 25.23%,100% { opacity: 0; transform: translateY(0); } } .a36 { animation: a36 22.0s infinite; }
+    @keyframes a37 { 0%,25.00% { opacity: 0; transform: translateY(0px); } 26.59%,48.64% { opacity: 1; transform: translateY(0); } 50.23%,100% { opacity: 0; transform: translateY(0); } } .a37 { animation: a37 22.0s infinite; }
+    @keyframes a38 { 0%,50.00% { opacity: 0; transform: translateY(0px); } 51.59%,73.64% { opacity: 1; transform: translateY(0); } 75.23%,100% { opacity: 0; transform: translateY(0); } } .a38 { animation: a38 22.0s infinite; }
+    @keyframes a39 { 0%,75.00% { opacity: 0; transform: translateY(0px); } 76.59%,98.64% { opacity: 1; transform: translateY(0); } 100.00%,100% { opacity: 0; transform: translateY(0); } } .a39 { animation: a39 22.0s infinite; }
+    
+    @media (prefers-reduced-motion: reduce) { .rm-hide { opacity: 0 !important; } .rm-show { opacity: 1 !important; transform: none !important; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-
-  <rect width="960" height="440" rx="20" fill="#0f1420"/>
-  <text x="40" y="52" font-size="28" font-weight="800">Talk to your cluster</text>
-  <text x="40" y="78" font-size="15" class="muted">Plain English in. The right Proxmox API calls out, even inside your guests.</text>
-
-  <!-- Conversation -->
-  <rect x="30" y="98" width="600" height="320" rx="16" fill="#161d2b" stroke="#2c3750"/>
-  <g class="u"><rect x="330" y="112" width="284" height="34" rx="12" fill="#2a3550"/><text x="346" y="134" font-size="14">Run <tspan class="mono">df -h</tspan> inside VM 120</text></g>
-  <g class="t1"><rect x="46" y="158" width="458" height="26" rx="8" fill="#1d2536" stroke="#ff8a1f"/><text x="58" y="176" font-size="12.5" class="mono"><tspan style="fill:#ffc48a">vm_agent_exec</tspan><tspan class="muted"> vmid=120 command="df" args=["-h"]</tspan></text><text x="494" y="175" text-anchor="end" font-size="9.5" font-weight="800" letter-spacing=".04em" style="fill:#ff9aa5">DESTRUCTIVE</text></g>
-  <g class="r1"><text x="514" y="176" font-size="12.5" class="mono" style="fill:#9ff0c4">→ pid 4242</text></g>
-  <g class="t2"><rect x="46" y="190" width="458" height="26" rx="8" fill="#1d2536" stroke="#ff8a1f"/><text x="58" y="208" font-size="12.5" class="mono"><tspan style="fill:#ffc48a">vm_agent_exec_status</tspan><tspan class="muted"> vmid=120 pid=4242</tspan></text><text x="494" y="207" text-anchor="end" font-size="9.5" font-weight="800" letter-spacing=".04em" style="fill:#9ff0c4">READ-ONLY</text></g>
-  <g class="r2"><text x="514" y="208" font-size="12.5" class="mono" style="fill:#9ff0c4">→ exited 0</text></g>
-  <rect x="58" y="226" width="556" height="96" rx="10" fill="#0b0f18"/>
-  <text x="70" y="243" font-size="10" font-weight="700" class="muted" letter-spacing=".1em">OUTPUT · VM 120 · via QEMU guest agent</text>
-  <g class="o0"><text x="70" y="262" font-size="12.5" class="mono" style="fill:#8b96ad" xml:space="preserve">Filesystem      Size  Used Avail Use% Mounted on</text></g>
-  <g class="o1"><text x="70" y="281" font-size="12.5" class="mono" style="fill:#e6ebf5" xml:space="preserve">/dev/sda1        32G   21G  9.5G  69% /</text></g>
-  <g class="o2"><text x="70" y="300" font-size="12.5" class="mono" style="fill:#e6ebf5" xml:space="preserve">tmpfs           2.0G     0  2.0G   0% /dev/shm</text></g>
-  <g class="o3"><text x="70" y="319" font-size="12.5" class="mono" style="fill:#e6ebf5" xml:space="preserve">/dev/sdb1       100G   12G   88G  12% /data</text></g>
-  
-  <g class="a"><text x="46" y="350" font-size="14">Root is <tspan font-weight="700" style="fill:#ffb02e">69% full</tspan> (9.5 GB free); <tspan class="mono">/data</tspan> has plenty of room.</text>
-  <text x="46" y="372" font-size="14">Want me to grow the root disk?</text></g>
-  <g class="chip"><rect x="46" y="384" width="190" height="24" rx="12" fill="#2d1f10" stroke="#ff8a1f"/><text x="141" y="400" text-anchor="middle" font-size="12" class="mono" style="fill:#ffc48a">resize_vm_disk +10G</text>
-  <text x="248" y="400" font-size="12" class="muted">a suggestion, not an action</text></g>
-
-  <!-- More to ask -->
-  <text x="660" y="122" font-size="11" font-weight="700" class="muted" letter-spacing=".1em">MORE THINGS TO ASK</text>
-  <text x="660" y="150" font-size="13" class="muted">Every question maps to real tools.</text>
-  <g class="q0">
-    <rect x="660" y="190" width="270" height="74" rx="14" fill="#2a3550"/>
-    <text x="676" y="220" font-size="14" font-weight="600">“Which VMs are using the most CPU?”</text>
-    <text x="676" y="246" font-size="12" class="mono" style="fill:#ffc48a">→ get_cluster_resources</text>
-  </g>
-  <g class="q1">
-    <rect x="660" y="190" width="270" height="74" rx="14" fill="#2a3550"/>
-    <text x="676" y="220" font-size="14" font-weight="600">“Snapshot VM 100 before upgrading”</text>
-    <text x="676" y="246" font-size="12" class="mono" style="fill:#ffc48a">→ create_vm_snapshot</text>
-  </g>
-  <g class="q2">
-    <rect x="660" y="190" width="270" height="74" rx="14" fill="#2a3550"/>
-    <text x="676" y="220" font-size="14" font-weight="600">“Move CT 210 to pve3 and wait”</text>
-    <text x="676" y="246" font-size="12" class="mono" style="fill:#ffc48a">→ migrate_container wait:true</text>
-  </g>
-  <g class="q3">
-    <rect x="660" y="190" width="270" height="74" rx="14" fill="#2a3550"/>
-    <text x="676" y="220" font-size="14" font-weight="600">“Any backups fail this week?”</text>
-    <text x="676" y="246" font-size="12" class="mono" style="fill:#ffc48a">→ list_cluster_tasks</text>
-  </g>
-  <g class="q4">
-    <rect x="660" y="190" width="270" height="74" rx="14" fill="#2a3550"/>
-    <text x="676" y="220" font-size="14" font-weight="600">“Grab the Debian 13 cloud image”</text>
-    <text x="676" y="246" font-size="12" class="mono" style="fill:#ffc48a">→ download_url_to_storage</text>
-  </g>
-  
-  <rect x="660" y="290" width="270" height="128" rx="14" fill="#161d2b" stroke="#2c3750"/>
-  <text x="676" y="316" font-size="13" font-weight="700">Under the hood</text>
-  <text x="676" y="340" font-size="12" class="muted">nodes · VMs · containers · storage</text>
-  <text x="676" y="360" font-size="12" class="muted">cluster &amp; HA · users · firewall · disks</text>
-  <text x="676" y="380" font-size="12" class="muted">Ceph · ACME · SDN · notifications</text>
-  <text x="676" y="400" font-size="12" class="muted">pools · appliances</text>
+  <defs><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
+  <rect width="960" height="470" rx="20" fill="#0f1420"/>
+  <text x="40" y="60" font-size="30" font-weight="800" style="fill:#e6ebf5">Talk to your cluster</text>
+  <text x="40" y="90" font-size="16" style="fill:#8b96ad">Plain English in. The right Proxmox API calls out, labelled read-only or destructive.</text>
+  <g class="a1 rm-show"><rect x="200.8" y="124" width="309.2" height="36" rx="18" fill="#2a3550" stroke="#3a4868" stroke-width="1.5"/><text x="216.8" y="147" font-size="15">Which guests use the most memory?</text></g>
+  <g class="a2 rm-show"><rect x="40" y="178" width="470" height="32" rx="9" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="52" y="199" font-size="13.5" font-weight="700" class="mono" style="fill:#a8e4ff">get_cluster_resources</text><text x="230.935" y="199" font-size="12" class="mono" style="fill:#8b96ad">type=vm</text><text x="498" y="198" font-size="9.5" text-anchor="end" font-weight="800" style="fill:#9ff0c4" letter-spacing=".05em">READ-ONLY</text></g>
+  <g class="a3 rm-show"><text x="40" y="244" font-size="15.5" font-weight="700" style="fill:#9ff0c4">db-01 on pve1 uses the most: 14.2 GB.</text></g>
+  <g class="a4 rm-show"><rect x="540" y="118" width="390" height="236" rx="12" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/><text x="558" y="148" font-size="11.5" font-weight="800" style="fill:#8b96ad">TOP MEMORY · all nodes</text><g class="a5 rm-show"><text x="558" y="180" font-size="14" font-weight="700" class="mono" style="fill:#e6ebf5">db-01</text><text x="632" y="180" font-size="12" class="mono" style="fill:#8b96ad">pve1</text><rect x="680" y="168" width="178" height="14" rx="4" fill="#ff8a1f" fill-opacity=".8"/><text x="865.5" y="180" font-size="12.5" class="mono" style="fill:#e6ebf5">14.2 GB</text></g><g class="a6 rm-show"><text x="558" y="214" font-size="14" font-weight="700" class="mono" style="fill:#e6ebf5">docker</text><text x="632" y="214" font-size="12" class="mono" style="fill:#8b96ad">pve1</text><rect x="680" y="202" width="148" height="14" rx="4" fill="#3ec7ff" fill-opacity=".8"/><text x="835.5" y="214" font-size="12.5" class="mono" style="fill:#e6ebf5">11.8 GB</text></g><g class="a7 rm-show"><text x="558" y="248" font-size="14" font-weight="700" class="mono" style="fill:#e6ebf5">web-02</text><text x="632" y="248" font-size="12" class="mono" style="fill:#8b96ad">pve2</text><rect x="680" y="236" width="95" height="14" rx="4" fill="#3ec7ff" fill-opacity=".8"/><text x="783" y="248" font-size="12.5" class="mono" style="fill:#e6ebf5">7.6 GB</text></g><g class="a8 rm-show"><text x="558" y="282" font-size="14" font-weight="700" class="mono" style="fill:#e6ebf5">k3s-1</text><text x="632" y="282" font-size="12" class="mono" style="fill:#8b96ad">pve3</text><rect x="680" y="270" width="51" height="14" rx="4" fill="#3ec7ff" fill-opacity=".8"/><text x="739.25" y="282" font-size="12.5" class="mono" style="fill:#e6ebf5">4.1 GB</text></g></g>
+  <g class="a9 rm-hide"><rect x="268" y="124" width="242" height="36" rx="18" fill="#2a3550" stroke="#3a4868" stroke-width="1.5"/><text x="284" y="147" font-size="15">Run df -h / inside VM 120</text></g>
+  <g class="a10 rm-hide"><rect x="40" y="178" width="470" height="32" rx="9" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><text x="52" y="199" font-size="13.5" font-weight="700" class="mono" style="fill:#ffc48a">vm_agent_exec</text><text x="165.055" y="199" font-size="12" class="mono" style="fill:#8b96ad">command=&quot;df&quot; args=[&quot;-h&quot;,&quot;/&quot;]</text><text x="498" y="198" font-size="9.5" text-anchor="end" font-weight="800" style="fill:#ff9aa5" letter-spacing=".05em">DESTRUCTIVE</text></g>
+  <g class="a11 rm-hide"><rect x="40" y="218" width="470" height="32" rx="9" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="52" y="239" font-size="13.5" font-weight="700" class="mono" style="fill:#a8e4ff">vm_agent_exec_status</text><text x="222.7" y="239" font-size="12" class="mono" style="fill:#8b96ad">pid=4242</text><text x="498" y="238" font-size="9.5" text-anchor="end" font-weight="800" style="fill:#9ff0c4" letter-spacing=".05em">READ-ONLY</text></g>
+  <g class="a12 rm-hide"><text x="40" y="284" font-size="15.5" font-weight="700" style="fill:#9ff0c4">Root is 71% full on VM 120.</text></g>
+  <g class="a13 rm-hide"><rect x="540" y="118" width="390" height="236" rx="12" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/><text x="558" y="148" font-size="11.5" font-weight="800" style="fill:#8b96ad">OUTPUT · VM 120 · via QEMU guest agent</text><g class="a14 rm-hide"><text x="558" y="182" font-size="13" class="mono" style="fill:#8b96ad" xml:space="preserve">Filesystem  Size  Used Avail Use% Mounted on</text></g><g class="a15 rm-hide"><text x="558" y="208" font-size="13" class="mono" style="fill:#e6ebf5" xml:space="preserve">/dev/sda1    32G   22G  9.1G  71% /</text></g><g class="a16 rm-hide"><text x="558" y="254" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">exit code 0</text></g><g class="a17 rm-hide"><text x="558" y="286" font-size="13.5" style="fill:#e6ebf5">71% used: resize_vm_disk can grow it.</text></g></g>
+  <g class="a18 rm-hide"><rect x="293.2" y="124" width="216.8" height="36" rx="18" fill="#2a3550" stroke="#3a4868" stroke-width="1.5"/><text x="309.2" y="147" font-size="15">What failed overnight?</text></g>
+  <g class="a19 rm-hide"><rect x="40" y="178" width="470" height="32" rx="9" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="52" y="199" font-size="13.5" font-weight="700" class="mono" style="fill:#a8e4ff">list_cluster_tasks</text><text x="206.23" y="199" font-size="12" class="mono" style="fill:#8b96ad"></text><text x="498" y="198" font-size="9.5" text-anchor="end" font-weight="800" style="fill:#9ff0c4" letter-spacing=".05em">READ-ONLY</text></g>
+  <g class="a20 rm-hide"><rect x="40" y="218" width="470" height="32" rx="9" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="52" y="239" font-size="13.5" font-weight="700" class="mono" style="fill:#a8e4ff">get_task_log</text><text x="156.82" y="239" font-size="12" class="mono" style="fill:#8b96ad">upid=…vzdump:118…</text><text x="498" y="238" font-size="9.5" text-anchor="end" font-weight="800" style="fill:#9ff0c4" letter-spacing=".05em">READ-ONLY</text></g>
+  <g class="a21 rm-hide"><text x="40" y="284" font-size="15.5" font-weight="700" style="fill:#9ff0c4">One backup failed: nas is full.</text></g>
+  <g class="a22 rm-hide"><rect x="540" y="118" width="390" height="236" rx="12" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/><text x="558" y="148" font-size="11.5" font-weight="800" style="fill:#8b96ad">FAILED TASKS · last 12 h</text><g class="a23 rm-hide"><path d="M560 178 l8 8 M568 178 l-8 8" fill="none" stroke="#ff5c6e" stroke-width="2.4" stroke-linecap="round"/><text x="580" y="186" font-size="13.5" font-weight="700" class="mono" style="fill:#e6ebf5" xml:space="preserve">vzdump 118  ·  02:00  ·  pve2</text></g><g class="a24 rm-hide"><text x="580" y="214" font-size="13" class="mono" style="fill:#ff9aa5">TASK ERROR: storage &#x27;nas&#x27; is full</text></g><g class="a25 rm-hide"><path d="M560 246 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="580" y="250" font-size="13.5" style="fill:#e6ebf5">11 other tasks OK</text></g><g class="a26 rm-hide"><text x="558" y="288" font-size="13.5" style="fill:#ffb02e">Prune old backups on nas, then rerun.</text></g></g>
+  <g class="a27 rm-hide"><rect x="276.4" y="124" width="233.6" height="36" rx="18" fill="#2a3550" stroke="#3a4868" stroke-width="1.5"/><text x="292.4" y="147" font-size="15">Draw my lab as a diagram</text></g>
+  <g class="a28 rm-hide"><rect x="40" y="178" width="470" height="32" rx="9" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="52" y="199" font-size="13.5" font-weight="700" class="mono" style="fill:#a8e4ff">get_cluster_topology</text><text x="222.7" y="199" font-size="12" class="mono" style="fill:#8b96ad">format=mermaid</text><text x="498" y="198" font-size="9.5" text-anchor="end" font-weight="800" style="fill:#9ff0c4" letter-spacing=".05em">READ-ONLY</text></g>
+  <g class="a29 rm-hide"><text x="40" y="244" font-size="15.5" font-weight="700" style="fill:#9ff0c4">Here&#x27;s your lab as a diagram.</text></g>
+  <g class="a30 rm-hide"><rect x="540" y="118" width="390" height="236" rx="12" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/><text x="558" y="148" font-size="11.5" font-weight="800" style="fill:#8b96ad">TOPOLOGY · rendered from mermaid</text><g class="a31 rm-hide"><rect x="665" y="164" width="140" height="32" rx="8" fill="#161d2b" stroke="#b58cff" stroke-width="1.5"/><text x="735" y="185" font-size="13" text-anchor="middle" font-weight="700" class="mono" style="fill:#d9c6ff">cluster: lab</text></g><g class="a32 rm-hide"><line x1="735.0" y1="196" x2="618.0" y2="222" stroke="#2c3750" stroke-width="2"/><rect x="578" y="222" width="80" height="30" rx="8" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="618" y="242" font-size="13" text-anchor="middle" font-weight="700" class="mono" style="fill:#a8e4ff">pve1</text><line x1="618.0" y1="252" x2="618.0" y2="268" stroke="#2c3750" stroke-width="2"/><rect x="578" y="268" width="80" height="24" rx="6" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/><text x="618" y="285" font-size="11" text-anchor="middle" class="mono" style="fill:#e6ebf5">db-01 · 104</text></g><g class="a33 rm-hide"><line x1="735.0" y1="196" x2="735.0" y2="222" stroke="#2c3750" stroke-width="2"/><rect x="695" y="222" width="80" height="30" rx="8" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="735" y="242" font-size="13" text-anchor="middle" font-weight="700" class="mono" style="fill:#a8e4ff">pve2</text><line x1="735.0" y1="252" x2="735.0" y2="268" stroke="#2c3750" stroke-width="2"/><rect x="695" y="268" width="80" height="24" rx="6" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/><text x="735" y="285" font-size="11" text-anchor="middle" class="mono" style="fill:#e6ebf5">web-02</text></g><g class="a34 rm-hide"><line x1="735.0" y1="196" x2="852.0" y2="222" stroke="#2c3750" stroke-width="2"/><rect x="812" y="222" width="80" height="30" rx="8" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="852" y="242" font-size="13" text-anchor="middle" font-weight="700" class="mono" style="fill:#a8e4ff">pve3</text><line x1="852.0" y1="252" x2="852.0" y2="268" stroke="#2c3750" stroke-width="2"/><rect x="812" y="268" width="80" height="24" rx="6" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/><text x="852" y="285" font-size="11" text-anchor="middle" class="mono" style="fill:#e6ebf5">k3s-1</text></g><g class="a35 rm-hide"><text x="735" y="338" font-size="12" text-anchor="middle" class="mono" style="fill:#8b96ad">vmbr1 · VLAN 150 · storage nas</text></g></g>
+  <rect x="46" y="404" width="208" height="4" rx="2" fill="#2c3750"/>
+  <g class="a36 rm-show"><rect x="46" y="404" width="208" height="4" rx="2" fill="url(#hl)"/></g>
+  <text x="150" y="428" font-size="12.5" text-anchor="middle" font-weight="600" style="fill:#8b96ad">memory</text>
+  <rect x="266" y="404" width="208" height="4" rx="2" fill="#2c3750"/>
+  <g class="a37 rm-hide"><rect x="266" y="404" width="208" height="4" rx="2" fill="url(#hl)"/></g>
+  <text x="370" y="428" font-size="12.5" text-anchor="middle" font-weight="600" style="fill:#8b96ad">guest exec</text>
+  <rect x="486" y="404" width="208" height="4" rx="2" fill="#2c3750"/>
+  <g class="a38 rm-hide"><rect x="486" y="404" width="208" height="4" rx="2" fill="url(#hl)"/></g>
+  <text x="590" y="428" font-size="12.5" text-anchor="middle" font-weight="600" style="fill:#8b96ad">failures</text>
+  <rect x="706" y="404" width="208" height="4" rx="2" fill="#2c3750"/>
+  <g class="a39 rm-hide"><rect x="706" y="404" width="208" height="4" rx="2" fill="url(#hl)"/></g>
+  <text x="810" y="428" font-size="12.5" text-anchor="middle" font-weight="600" style="fill:#8b96ad">topology</text>
 </svg>

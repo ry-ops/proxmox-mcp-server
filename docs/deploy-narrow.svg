@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 730" width="480" height="730" role="img" aria-labelledby="t d">
+  <title id="t">Ask for a machine, get a running one</title>
+  <desc id="d">Ask for a machine, get a running one. &quot;Spin up a Kali VM&quot; runs deploy_kali_vm: official image, checksum checked, installed unattended, address reported. Ubuntu, Windows 11 (TPM, Secure Boot, VirtIO) and Datacenter Manager work the same way.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #e6ebf5; }
+    .muted { fill: #8b96ad; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @keyframes a1 { 0% { width: 0; } 100% { width: 432px; } } .a1 { animation: a1 10.0s linear infinite; }
+    @keyframes a2 { 0% { opacity: 0; transform: translateX(24px); } 4.00%,95.50% { opacity: 1; transform: translateX(0); } 99.50%,100% { opacity: 0; transform: translateX(-24px); } } .a2 { animation: a2 10.0s infinite; }
+    @keyframes a3 { 0%,2.00% { opacity: 0; transform: translateY(6px); } 5.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a3 { animation: a3 10.0s infinite; }
+    @keyframes a4 { 0%,7.00% { opacity: 0; transform: translateY(6px); } 10.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a4 { animation: a4 10.0s infinite; }
+    @keyframes a5 { 0%,10.00% { opacity: 0; transform: translateY(6px); } 13.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a5 { animation: a5 10.0s infinite; }
+    @keyframes a6 { 0%,14.50% { opacity: 0; transform: translateY(6px); } 17.50%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a6 { animation: a6 10.0s infinite; }
+    @keyframes a7 { 0%,19.00% { opacity: 0; transform: translateY(6px); } 22.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a7 { animation: a7 10.0s infinite; }
+    @keyframes a8 { 0%,23.50% { opacity: 0; transform: translateY(6px); } 26.50%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a8 { animation: a8 10.0s infinite; }
+    @keyframes a9 { 0%,29.00% { opacity: 0; transform: translateY(6px); } 32.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a9 { animation: a9 10.0s infinite; }
+    @keyframes a10 { 0%,30.50% { opacity: 0; transform: translateY(6px); } 33.50%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a10 { animation: a10 10.0s infinite; }
+    @keyframes a11 { 0%,32.00% { opacity: 0; transform: translateY(6px); } 35.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a11 { animation: a11 10.0s infinite; }
+    @keyframes a12 { 0%,33.50% { opacity: 0; transform: translateY(6px); } 36.50%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a12 { animation: a12 10.0s infinite; }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <rect width="480" height="730" rx="20" fill="#0f1420"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc84"/></marker><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
+  <line x1="28" y1="60" x2="452" y2="60" stroke="#2c3750"/>
+  <text x="28" y="44" font-size="13" font-weight="800" letter-spacing=".14em" fill="url(#hl)" style="fill:url(#hl)">PROXMOX MCP</text>
+  <rect x="28" y="380" width="424" height="286" rx="16" fill="#161d2b" stroke="#2c3750"/>
+  <rect x="24" y="724" width="432" height="3" rx="1.5" fill="#1d2536"/>
+  <rect class="a1" x="24" y="724" width="0" height="3" rx="1.5" fill="url(#hl)"/>
+  <g>
+    <rect x="28" y="78" width="81" height="26" rx="13" fill="#ff8a1f" fill-opacity=".15" stroke="#ff8a1f" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffc48a">DEPLOY</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Ask for a machine, get a</text>
+    <text x="28" y="182" font-size="28" font-weight="800">running one</text>
+    <text x="28" y="220" font-size="17" class="muted">&quot;Spin up a Kali VM&quot; runs deploy_kali_vm:</text>
+    <text x="28" y="244" font-size="17" class="muted">official image, checksum checked,</text>
+    <text x="28" y="268" font-size="17" class="muted">installed unattended, address reported.</text>
+    <text x="28" y="292" font-size="17" class="muted">Ubuntu, Windows 11 (TPM, Secure Boot,</text>
+    <text x="28" y="316" font-size="17" class="muted">VirtIO) and Datacenter Manager work the</text>
+    <text x="28" y="340" font-size="17" class="muted">same way.</text>
+    <g transform="translate(-468 288)">
+      <g class="a3"><rect x="646" y="114" width="250" height="36" rx="18" fill="#1b3a52" stroke="#3ec7ff" stroke-width="1.5"/><text x="771" y="137" font-size="14" text-anchor="middle" font-weight="700" style="fill:#a8e4ff">Spin up a Kali VM</text></g>
+      <g class="a4"><text x="520" y="182" font-size="14" font-weight="700" class="mono" style="fill:#ffc48a">deploy_kali_vm</text></g>
+      <g class="a5"><path d="M522 208 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="544" y="214" font-size="13.5" style="fill:#e6ebf5">official image fetched</text></g>
+      <g class="a6"><path d="M522 236 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="544" y="242" font-size="13.5" style="fill:#e6ebf5">SHA-256 checked</text></g>
+      <g class="a7"><path d="M522 264 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="544" y="270" font-size="13.5" style="fill:#e6ebf5">installed unattended (cloud-init)</text></g>
+      <g class="a8"><path d="M522 292 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="544" y="298" font-size="13.5" font-weight="700" style="fill:#9ff0c4">running at 10.0.0.77</text></g>
+      <g class="a9"><rect x="520" y="334" width="58" height="24" rx="12" fill="#ff8a1f" fill-opacity=".14" stroke="#ff8a1f" stroke-opacity=".6"/><text x="529" y="350.5" font-size="12" style="fill:#ffc48a">Ubuntu</text></g>
+      <g class="a10"><rect x="586" y="334" width="45" height="24" rx="12" fill="#ff8a1f" fill-opacity=".14" stroke="#ff8a1f" stroke-opacity=".6"/><text x="595" y="350.5" font-size="12" style="fill:#ffc48a">Kali</text></g>
+      <g class="a11"><rect x="639" y="334" width="85" height="24" rx="12" fill="#ff8a1f" fill-opacity=".14" stroke="#ff8a1f" stroke-opacity=".6"/><text x="648" y="350.5" font-size="12" style="fill:#ffc48a">Windows 11</text></g>
+      <g class="a12"><rect x="732" y="334" width="139" height="24" rx="12" fill="#ff8a1f" fill-opacity=".14" stroke="#ff8a1f" stroke-opacity=".6"/><text x="741" y="350.5" font-size="12" style="fill:#ffc48a">Datacenter Manager</text></g>
+    </g>
+  </g>
+</svg>

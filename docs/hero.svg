@@ -1,114 +1,121 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="t d">
-  <title id="t">Proxmox MCP Server: talk to your Proxmox cluster</title>
-  <desc id="d">You ask your AI assistant to clone VM 9000 to web-02 and start it. The request travels over MCP, by stdio or HTTP, to proxmox-mcp-server, which calls clone_vm and start_vm on the Proxmox VE API. A new VM appears on node pve2 and turns green: running. A badge reads: Proxmox VE 9.3, tested live.</desc>
-  <defs>
-    <linearGradient id="title" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient>
-    <clipPath id="typeclip"><rect class="typing" x="58" y="128" width="300" height="30"/></clipPath>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590" role="img" aria-labelledby="t d">
+  <title id="t">Proxmox MCP Server: talk to your Proxmox cluster, with limits it can&#x27;t cross</title>
+  <desc id="d">An MCP server for Proxmox VE with 372 tools, plus 89 for Proxmox Datacenter Manager, tested live on Proxmox VE 9.3. A conversation plays in three beats. You ask to clone VM 9000 to web-02 and start it: clone_vm and start_vm run and web-02 (VM 123) starts on pve2. You ask for 8 GB of RAM but to see it first: dry_run shows the PUT to /nodes/pve2/qemu/123/config changing memory from 4096 to 8192, and nothing is sent. You ask to stop VM 104: stop_vm is refused inside the server because guest 104 is protected (PROXMOX_PROTECTED_VMIDS). Below: read-only mode, dry run any write, protected guests, audit log, TLS checked, and untrusted text marked.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #e6ebf5; }
     .muted { fill: #8b96ad; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    @keyframes bub { 0%,2.00% { opacity: 0; transform: translateY(8px); } 5.50%,94.00% { opacity: 1; transform: translateY(0); } 97.00%,100% { opacity: 0; } } .bub { animation: bub 10.0s infinite; }
-    @keyframes c1 { 0%,16.00% { opacity: 0; transform: translateX(-8px); } 19.50%,94.00% { opacity: 1; transform: translateX(0); } 97.00%,100% { opacity: 0; } } .c1 { animation: c1 10.0s infinite; }
-    @keyframes c1ok { 0%,34.00% { opacity: 0; } 37.50%,94.00% { opacity: 1; } 97.00%,100% { opacity: 0; } } .c1ok { animation: c1ok 10.0s infinite; }
-    @keyframes c2 { 0%,40.00% { opacity: 0; transform: translateX(-8px); } 43.50%,94.00% { opacity: 1; transform: translateX(0); } 97.00%,100% { opacity: 0; } } .c2 { animation: c2 10.0s infinite; }
-    @keyframes c2ok { 0%,60.00% { opacity: 0; } 63.50%,94.00% { opacity: 1; } 97.00%,100% { opacity: 0; } } .c2ok { animation: c2ok 10.0s infinite; }
-    @keyframes reply { 0%,66.00% { opacity: 0; transform: translateY(6px); } 69.50%,94.00% { opacity: 1; transform: translateY(0); } 97.00%,100% { opacity: 0; } } .reply { animation: reply 10.0s infinite; }
-    @keyframes vmnew { 0%,30.00% { opacity: 0; transform: scale(.3); } 33.50%,94.00% { opacity: 1; transform: scale(1); } 97.00%,100% { opacity: 0; } } .vmnew { animation: vmnew 10.0s infinite; }
-    @keyframes vmrun { 0%,58.00% { opacity: 0; } 61.50%,94.00% { opacity: 1; } 97.00%,100% { opacity: 0; } } .vmrun { animation: vmrun 10.0s infinite; }
-    @keyframes lab1 { 0%,32.00% { opacity: 0; } 35.50%,56.00% { opacity: 1; } 59.00%,100% { opacity: 0; } } .lab1 { animation: lab1 10.0s infinite; }
-    @keyframes lab2 { 0%,59.00% { opacity: 0; } 62.50%,94.00% { opacity: 1; } 97.00%,100% { opacity: 0; } } .lab2 { animation: lab2 10.0s infinite; }
-    @keyframes typing { 0%,4.00% { width: 0; } 14.00%,97.00% { width: 300px; } 100% { width: 0; } } .typing { animation: typing 10.0s steps(36) infinite; }
-    @keyframes p1 { 0%,17.00% { transform: translateX(0); opacity: 0; } 18.00% { opacity: 1; } 29.00% { transform: translateX(300px); opacity: 1; } 30.00%,100% { transform: translateX(300px); opacity: 0; } } .p1 { animation: p1 10.0s infinite; }
-    @keyframes p2 { 0%,41.00% { transform: translateX(0); opacity: 0; } 42.00% { opacity: 1; } 56.00% { transform: translateX(300px); opacity: 1; } 57.00%,100% { transform: translateX(300px); opacity: 0; } } .p2 { animation: p2 10.0s infinite; }
-    @keyframes core { 0%,20.00%,32.00%,44.00%,58.00%,100% { stroke-width: 2.5; } 25.00%,50.00% { stroke-width: 6; } } .core { animation: core 10.0s infinite; }
-    .vmnew { transform-box: fill-box; transform-origin: center; }
-    .blink { animation: blink 1s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-    .hum { animation: hum 2.4s ease-in-out infinite; }
-    @keyframes hum { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
-    .tick { stroke-dasharray: 22; animation: tick 10.0s infinite; }
-    @keyframes tick { 0%,2.00% { stroke-dashoffset: 22; } 8.00%,100% { stroke-dashoffset: 0; } }
-    .halo { transform-box: fill-box; transform-origin: center; animation: halo 10.0s infinite; }
-    @keyframes halo { 0%,60.00% { opacity: 0; transform: scale(1); } 63.00% { opacity: .9; transform: scale(1); } 76.00%,100% { opacity: 0; transform: scale(1.12); } }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .typing { width: 300px; } }
+    @keyframes a1 { 0%,1.67% { opacity: 0; transform: translateY(6px); } 3.61%,33.89% { opacity: 1; transform: translateY(0); } 35.83%,100% { opacity: 0; transform: translateY(0); } } .a1 { animation: a1 18.0s infinite; }
+    @keyframes a2 { 0%,6.67% { opacity: 0; transform: translateY(6px); } 8.61%,33.89% { opacity: 1; transform: translateY(0); } 35.83%,100% { opacity: 0; transform: translateY(0); } } .a2 { animation: a2 18.0s infinite; }
+    @keyframes a3 { 0%,12.78% { opacity: 0; transform: translateY(0px); } 14.72%,33.89% { opacity: 1; transform: translateY(0); } 35.83%,100% { opacity: 0; transform: translateY(0); } } .a3 { animation: a3 18.0s infinite; }
+    @keyframes a4 { 0%,14.44% { opacity: 0; transform: translateY(6px); } 16.39%,33.89% { opacity: 1; transform: translateY(0); } 35.83%,100% { opacity: 0; transform: translateY(0); } } .a4 { animation: a4 18.0s infinite; }
+    @keyframes a5 { 0%,18.89% { opacity: 0; transform: translateY(0px); } 20.83%,33.89% { opacity: 1; transform: translateY(0); } 35.83%,100% { opacity: 0; transform: translateY(0); } } .a5 { animation: a5 18.0s infinite; }
+    @keyframes a6 { 0%,21.11% { opacity: 0; transform: translateY(6px); } 23.06%,33.89% { opacity: 1; transform: translateY(0); } 35.83%,100% { opacity: 0; transform: translateY(0); } } .a6 { animation: a6 18.0s infinite; }
+    @keyframes a7 { 0%,36.11% { opacity: 0; transform: translateY(6px); } 38.06%,66.11% { opacity: 1; transform: translateY(0); } 68.06%,100% { opacity: 0; transform: translateY(0); } } .a7 { animation: a7 18.0s infinite; }
+    @keyframes a8 { 0%,40.56% { opacity: 0; transform: translateY(6px); } 42.50%,66.11% { opacity: 1; transform: translateY(0); } 68.06%,100% { opacity: 0; transform: translateY(0); } } .a8 { animation: a8 18.0s infinite; }
+    @keyframes a9 { 0%,45.00% { opacity: 0; transform: translateY(0px); } 46.94%,66.11% { opacity: 1; transform: translateY(0); } 68.06%,100% { opacity: 0; transform: translateY(0); } } .a9 { animation: a9 18.0s infinite; }
+    @keyframes a10 { 0%,46.67% { opacity: 0; transform: translateY(6px); } 48.61%,66.11% { opacity: 1; transform: translateY(0); } 68.06%,100% { opacity: 0; transform: translateY(0); } } .a10 { animation: a10 18.0s infinite; }
+    @keyframes a11 { 0%,68.33% { opacity: 0; transform: translateY(6px); } 70.28%,97.22% { opacity: 1; transform: translateY(0); } 99.17%,100% { opacity: 0; transform: translateY(0); } } .a11 { animation: a11 18.0s infinite; }
+    @keyframes a12 { 0%,72.78% { opacity: 0; transform: translateY(6px); } 74.72%,97.22% { opacity: 1; transform: translateY(0); } 99.17%,100% { opacity: 0; transform: translateY(0); } } .a12 { animation: a12 18.0s infinite; }
+    @keyframes a13 { 0%,76.67% { opacity: 0; transform: translateY(0px); } 78.61%,97.22% { opacity: 1; transform: translateY(0); } 99.17%,100% { opacity: 0; transform: translateY(0); } } .a13 { animation: a13 18.0s infinite; }
+    @keyframes a14 { 0%,78.89% { opacity: 0; transform: translateY(6px); } 80.83%,97.22% { opacity: 1; transform: translateY(0); } 99.17%,100% { opacity: 0; transform: translateY(0); } } .a14 { animation: a14 18.0s infinite; }
+    @keyframes a15 { 0%,10.56% { opacity: 0; transform: translateY(6px); } 12.50%,95.00% { opacity: 1; transform: translateY(0); } 96.94%,100% { opacity: 0; transform: translateY(0); } } .a15 { animation: a15 18.0s infinite; }
+    @keyframes a16 { 0%,17.22% { opacity: 0; transform: translateY(0px); } 19.17%,95.00% { opacity: 1; transform: translateY(0); } 96.94%,100% { opacity: 0; transform: translateY(0); } } .a16 { animation: a16 18.0s infinite; }
+    @keyframes a17 { 0%,10.56% { opacity: 0; transform: translateY(6px); } 12.50%,33.89% { opacity: 1; transform: translateY(0); } 35.83%,100% { opacity: 0; transform: translateY(0); } } .a17 { animation: a17 18.0s infinite; }
+    @keyframes a18 { 0%,76.11% { opacity: 0; transform: translateY(6px); } 78.06%,97.22% { opacity: 1; transform: translateY(0); } 99.17%,100% { opacity: 0; transform: translateY(0); } } .a18 { animation: a18 18.0s infinite; }
+    @keyframes a19 { 0%,6.67% { transform: translate(0,0); opacity: 0; } 7.22% { opacity: 1; } 9.44% { transform: translate(36px,0px); opacity: 1; } 11.11%,100% { transform: translate(36px,0px); opacity: 0; } } .a19 { animation: a19 18.0s infinite; }
+    @keyframes a20 { 0%,14.44% { transform: translate(0,0); opacity: 0; } 15.00% { opacity: 1; } 17.22% { transform: translate(36px,0px); opacity: 1; } 18.89%,100% { transform: translate(36px,0px); opacity: 0; } } .a20 { animation: a20 18.0s infinite; }
+    @keyframes a21 { 0%,40.56% { transform: translate(0,0); opacity: 0; } 41.11% { opacity: 1; } 43.33% { transform: translate(36px,0px); opacity: 1; } 45.00%,100% { transform: translate(36px,0px); opacity: 0; } } .a21 { animation: a21 18.0s infinite; }
+    @keyframes a22 { 0%,72.78% { transform: translate(0,0); opacity: 0; } 73.33% { opacity: 1; } 75.56% { transform: translate(36px,0px); opacity: 1; } 77.22%,100% { transform: translate(36px,0px); opacity: 0; } } .a22 { animation: a22 18.0s infinite; }
+    @keyframes a23 { 0%,6.67% { transform: translate(0,0); opacity: 0; } 7.22% { opacity: 1; } 9.44% { transform: translate(36px,0px); opacity: 1; } 11.11%,100% { transform: translate(36px,0px); opacity: 0; } } .a23 { animation: a23 18.0s infinite; }
+    @keyframes a24 { 0%,14.44% { transform: translate(0,0); opacity: 0; } 15.00% { opacity: 1; } 17.22% { transform: translate(36px,0px); opacity: 1; } 18.89%,100% { transform: translate(36px,0px); opacity: 0; } } .a24 { animation: a24 18.0s infinite; }
+    @keyframes a25 { 0%,40.56% { transform: translate(0,0); opacity: 0; } 41.11% { opacity: 1; } 43.33% { transform: translate(36px,0px); opacity: 1; } 45.00%,100% { transform: translate(36px,0px); opacity: 0; } } .a25 { animation: a25 18.0s infinite; }
+    @keyframes a26 { 0%,72.78% { transform: translate(0,0); opacity: 0; } 73.33% { opacity: 1; } 75.56% { transform: translate(36px,0px); opacity: 1; } 77.22%,100% { transform: translate(36px,0px); opacity: 0; } } .a26 { animation: a26 18.0s infinite; }
+    @keyframes a27 { 0%,7.22% { opacity: 0; transform: translateY(0px); } 9.17%,33.89% { opacity: 1; transform: translateY(0); } 35.83%,100% { opacity: 0; transform: translateY(0); } } .a27 { animation: a27 18.0s infinite; }
+    @keyframes a28 { 0%,41.67% { opacity: 0; transform: translateY(0px); } 43.61%,66.11% { opacity: 1; transform: translateY(0); } 68.06%,100% { opacity: 0; transform: translateY(0); } } .a28 { animation: a28 18.0s infinite; }
+    @keyframes a29 { 0%,73.89% { opacity: 0; transform: translateY(0px); } 75.83%,97.22% { opacity: 1; transform: translateY(0); } 99.17%,100% { opacity: 0; transform: translateY(0); } } .a29 { animation: a29 18.0s infinite; }
+    
+    @media (prefers-reduced-motion: reduce) { .rm-hide { opacity: 0 !important; } .rm-show { opacity: 1 !important; transform: none !important; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-
-  <rect width="960" height="420" rx="20" fill="#0f1420"/>
-  <text x="40" y="66" font-size="44" font-weight="800" style="fill:url(#title)">Proxmox MCP Server</text>
-  <text x="42" y="98" font-size="17" class="muted">Talk to your Proxmox cluster. <tspan style="fill:#e6ebf5" font-weight="700">372 tools</tspan>, one conversation.</text>
-  <g font-size="12" font-weight="700">
-    <rect x="604" y="40" width="88" height="24" rx="12" fill="#2d1f10" stroke="#ff8a1f"/><text x="648" y="56" text-anchor="middle" style="fill:#ffc48a">372 tools</text>
-    <rect x="700" y="40" width="88" height="24" rx="12" fill="#221a33" stroke="#b58cff"/><text x="744" y="56" text-anchor="middle" style="fill:#d9c6ff">14 areas</text>
-    <rect x="796" y="40" width="128" height="24" rx="12" fill="#10283a" stroke="#3ec7ff"/><text x="860" y="56" text-anchor="middle" style="fill:#a8e4ff">read-only mode</text>
-  </g>
-
-  <!-- Tested live -->
-  <g>
-    <rect class="halo" opacity="0" x="676" y="72" width="248" height="26" rx="13" fill="none" stroke="#3ddc84" stroke-width="3"/>
-    <rect x="676" y="72" width="248" height="26" rx="13" fill="#0f2a1d" stroke="#3ddc84"/>
-    <path class="tick" d="M689 85 l5 5 l9 -10" fill="none" stroke="#3ddc84" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="710" y="89.5" font-size="12" font-weight="700" style="fill:#9ff0c4">Proxmox VE 9.3 · tested live</text>
-  </g>
-
-  <!-- Chat -->
-  <rect x="30" y="118" width="360" height="270" rx="16" fill="#161d2b" stroke="#2c3750"/>
-  <text x="50" y="146" font-size="11" font-weight="700" class="muted" letter-spacing=".1em">YOU</text>
-  <g class="bub">
-    <rect x="46" y="154" width="328" height="36" rx="12" fill="#2a3550"/>
-  </g>
-  <g transform="translate(0 30)" clip-path="url(#typeclip)"><text x="60" y="148" font-size="14">Clone VM 9000 to web-02 and start it</text></g>
-  <text x="50" y="216" font-size="11" font-weight="700" class="muted" letter-spacing=".1em">ASSISTANT</text>
-  <g class="c1"><rect x="46" y="224" width="200" height="28" rx="8" fill="#1d2536" stroke="#ff8a1f"/><text x="58" y="243" font-size="13" class="mono" style="fill:#ffc48a">clone_vm</text><text x="128" y="243" font-size="11" class="muted mono">9000 → 123</text></g>
-  <g class="c1ok"><text x="230" y="243" font-size="14" style="fill:#3ddc84">✓</text></g>
-  <g class="c2"><rect x="46" y="258" width="200" height="28" rx="8" fill="#1d2536" stroke="#ff8a1f"/><text x="58" y="277" font-size="13" class="mono" style="fill:#ffc48a">start_vm</text><text x="128" y="277" font-size="11" class="muted mono">pve2 · 123</text></g>
-  <g class="c2ok"><text x="230" y="277" font-size="14" style="fill:#3ddc84">✓</text></g>
-  <g class="reply"><rect x="46" y="300" width="328" height="60" rx="12" fill="#1d2536"/>
-    <text x="60" y="324" font-size="14"><tspan font-weight="700">web-02</tspan> is up on <tspan font-weight="700">pve2</tspan> ✅</text>
-    <text x="60" y="345" font-size="12" class="muted">Cloned from template 9000 as VM 123, then started.</text></g>
-
-  <!-- Wire + server -->
-  <line x1="390" y1="253" x2="690" y2="253" stroke="#2c3750" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
-  <g class="p1"><circle cx="392" cy="253" r="7" fill="#ff8a1f"/></g>
-  <g class="p2"><circle cx="392" cy="253" r="7" fill="#ff8a1f"/></g>
-  <text x="398" y="240" font-size="11" class="muted mono">MCP · stdio</text>
-  <text x="398" y="274" font-size="11" class="muted mono">or HTTP</text>
-  <text x="600" y="240" font-size="11" class="muted mono">HTTPS :8006</text>
-  <rect class="core" x="480" y="208" width="104" height="90" rx="16" fill="#1d2536" stroke="#ff8a1f" stroke-width="2.5"/>
-  <text x="532" y="246" text-anchor="middle" font-size="13" font-weight="800">proxmox</text>
-  <text x="532" y="263" text-anchor="middle" font-size="13" font-weight="800">mcp-server</text>
-  <text x="532" y="283" text-anchor="middle" font-size="11" class="muted">372 tools</text>
-
-  <!-- Cluster -->
-  <text x="700" y="132" font-size="11" font-weight="700" class="muted" letter-spacing=".1em">PROXMOX VE CLUSTER</text>
-  
-  <g transform="translate(700 142)">
-    <rect width="230" height="72" rx="12" fill="#161d2b" stroke="#2c3750"/>
-    <circle class="hum" cx="18" cy="18" r="4" fill="#3ddc84"/>
-    <text x="30" y="22" font-size="13" font-weight="700">pve1</text>
-    <text x="222" y="22" text-anchor="end" font-size="11" class="muted mono">cpu 31%</text>
-    <rect x="14" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/><rect x="56" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/><rect x="98" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/><rect x="140" y="34" width="36" height="26" rx="5" fill="#3a4459"/><rect x="182" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/>
-  </g>
-  <g transform="translate(700 224)">
-    <rect width="230" height="72" rx="12" fill="#161d2b" stroke="#2c3750"/>
-    <circle class="hum" cx="18" cy="18" r="4" fill="#3ddc84"/>
-    <text x="30" y="22" font-size="13" font-weight="700">pve2</text>
-    <text x="222" y="22" text-anchor="end" font-size="11" class="muted mono">cpu 18%</text>
-    <rect x="14" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/><rect x="56" y="34" width="36" height="26" rx="5" fill="#3a4459"/><rect x="98" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/>
-  </g>
-  <g transform="translate(700 306)">
-    <rect width="230" height="72" rx="12" fill="#161d2b" stroke="#2c3750"/>
-    <circle class="hum" cx="18" cy="18" r="4" fill="#3ddc84"/>
-    <text x="30" y="22" font-size="13" font-weight="700">pve3</text>
-    <text x="222" y="22" text-anchor="end" font-size="11" class="muted mono">cpu 44%</text>
-    <rect x="14" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/><rect x="56" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/><rect x="98" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/><rect x="140" y="34" width="36" height="26" rx="5" fill="#2b5f3f"/>
-  </g>
-  <!-- the new VM on pve2 -->
-  <g transform="translate(700 224)">
-    <g class="vmnew"><rect x="140" y="34" width="36" height="26" rx="5" fill="#ff8a1f"/></g>
-    <g class="vmrun"><rect x="140" y="34" width="36" height="26" rx="5" fill="#3ddc84"/></g>
-  </g>
-  <g class="lab1"><text x="818" y="246" text-anchor="middle" font-size="11" font-weight="700" style="fill:#ffc48a">web-02 · cloning</text></g>
-  <g class="lab2"><text x="818" y="246" text-anchor="middle" font-size="11" font-weight="700" style="fill:#9ff0c4">web-02 · running</text></g>
+  <defs><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
+  <rect width="960" height="590" rx="20" fill="#0f1420"/>
+  <text x="40" y="72" font-size="44" font-weight="800" fill="url(#hl)" style="fill:url(#hl)">Proxmox MCP Server</text>
+  <text x="40" y="106" font-size="18" style="fill:#8b96ad">Talk to your Proxmox cluster. Set the limits it can&#x27;t cross.</text>
+  <g transform="translate(709 34)"><rect x="0" y="0" width="221" height="28" rx="14" fill="#3ec7ff" fill-opacity=".14" stroke="#3ec7ff" stroke-opacity=".65"/><text x="12" y="18.68" font-size="13" font-weight="700" style="fill:#a8e4ff">89 Datacenter Manager tools</text></g>
+  <g transform="translate(529 34)"><rect x="0" y="0" width="170" height="28" rx="14" fill="#ff8a1f" fill-opacity=".14" stroke="#ff8a1f" stroke-opacity=".65"/><text x="12" y="18.68" font-size="13" font-weight="700" style="fill:#ffc48a">372 Proxmox VE tools</text></g>
+  <g transform="translate(675 72)"><rect x="0" y="0" width="255" height="28" rx="14" fill="#3ddc84" fill-opacity=".14" stroke="#3ddc84" stroke-opacity=".65"/><path d="M11 12 l3.4 3.4 l6.8 -7.65" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="18.68" font-size="13" font-weight="700" style="fill:#9ff0c4">Tested live on Proxmox VE 9.3</text></g>
+  <rect x="30" y="136" width="360" height="330" rx="16" fill="#161d2b" stroke="#2c3750" stroke-width="1.5"/>
+  <text x="48" y="164" font-size="11.5" font-weight="800" style="fill:#8b96ad" letter-spacing=".12em">YOU AND YOUR ASSISTANT</text>
+  <g class="a1 rm-show"><rect x="49.68" y="182" width="322.32" height="34" rx="17" fill="#2a3550" stroke="#3a4868" stroke-width="1.5"/><text x="64.68" y="204" font-size="14.5">Clone VM 9000 to web-02 and start it</text></g>
+  <g class="a2 rm-show"><rect x="48" y="232" width="206.13" height="30" rx="9" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><text x="60" y="252" font-size="13.5" font-weight="700" class="mono" style="fill:#ffc48a">clone_vm</text><text x="131.88" y="252" font-size="12.5" class="mono" style="fill:#8b96ad">9000 → 123</text><g class="a3 rm-show"><path d="M232.13 245 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <g class="a4 rm-show"><rect x="48" y="270" width="206.13" height="30" rx="9" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><text x="60" y="290" font-size="13.5" font-weight="700" class="mono" style="fill:#ffc48a">start_vm</text><text x="131.88" y="290" font-size="12.5" class="mono" style="fill:#8b96ad">pve2 · 123</text><g class="a5 rm-show"><path d="M232.13 283 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <g class="a6 rm-show"><text x="48" y="332" font-size="15" font-weight="700" style="fill:#9ff0c4">web-02 is running on pve2.</text></g>
+  <g class="a7 rm-hide"><rect x="57.8" y="182" width="314.2" height="34" rx="17" fill="#2a3550" stroke="#3a4868" stroke-width="1.5"/><text x="72.8" y="204" font-size="14.5">Give it 8 GB of RAM. Show me first.</text></g>
+  <g class="a8 rm-hide"><rect x="48" y="232" width="220.77" height="30" rx="9" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><text x="60" y="252" font-size="13.5" font-weight="700" class="mono" style="fill:#d9c6ff">dry_run</text><text x="123.645" y="252" font-size="12.5" class="mono" style="fill:#8b96ad">set_vm_config</text><g class="a9 rm-hide"><path d="M246.77 245 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <g class="a10 rm-hide"><rect x="48" y="272" width="324" height="86" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><text x="62" y="296" font-size="12.5" class="mono" style="fill:#ffd48a">PUT /nodes/pve2/qemu/123/config</text><text x="62" y="320" font-size="14" font-weight="700" class="mono" style="fill:#e6ebf5" xml:space="preserve">memory  4096 → 8192</text><text x="62" y="343" font-size="12.5" style="fill:#8b96ad">previewed · nothing sent</text></g>
+  <g class="a11 rm-hide"><rect x="252.68" y="182" width="119.32" height="34" rx="17" fill="#2a3550" stroke="#3a4868" stroke-width="1.5"/><text x="267.68" y="204" font-size="14.5">Stop VM 104</text></g>
+  <g class="a12 rm-hide"><rect x="48" y="232" width="197.895" height="30" rx="9" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><text x="60" y="252" font-size="13.5" font-weight="700" class="mono" style="fill:#ff9aa5">stop_vm</text><text x="123.645" y="252" font-size="12.5" class="mono" style="fill:#8b96ad">pve2 · 104</text><g class="a13 rm-hide"><path d="M223.895 245 l8 8 M231.895 245 l-8 8" fill="none" stroke="#ff5c6e" stroke-width="2.4" stroke-linecap="round"/></g></g>
+  <g class="a14 rm-hide"><text x="48" y="298" font-size="14" font-weight="700" style="fill:#ff9aa5">Refused inside the server:</text><text x="48" y="322" font-size="14" class="mono" style="fill:#e6ebf5">guest 104 is protected</text><text x="48" y="344" font-size="12" class="mono" style="fill:#8b96ad">(PROXMOX_PROTECTED_VMIDS)</text></g>
+  <rect x="570" y="136" width="360" height="330" rx="16" fill="#161d2b" stroke="#2c3750" stroke-width="1.5"/>
+  <text x="588" y="164" font-size="11.5" font-weight="800" style="fill:#8b96ad" letter-spacing=".12em">PROXMOX VE CLUSTER</text>
+  <rect x="588" y="178" width="324" height="78" rx="12" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/>
+  <circle cx="606" cy="200.0" r="4.5" fill="#3ddc84"/>
+  <text x="618" y="205" font-size="15" font-weight="800" style="fill:#e6ebf5">pve1</text>
+  <text x="898" y="205" font-size="12" text-anchor="end" class="mono" style="fill:#8b96ad">cpu 31%</text>
+  <rect x="604" y="218.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <rect x="650" y="218.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <rect x="696" y="218.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <rect x="742" y="218.0" width="38" height="26" rx="6" fill="#2c3750" fill-opacity=".55"/>
+  <rect x="588" y="281" width="324" height="78" rx="12" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/>
+  <circle cx="606" cy="303.0" r="4.5" fill="#3ddc84"/>
+  <text x="618" y="308" font-size="15" font-weight="800" style="fill:#e6ebf5">pve2</text>
+  <rect x="604" y="321.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <rect x="650" y="321.0" width="38" height="26" rx="6" fill="#2c3750" fill-opacity=".55"/>
+  <rect x="696" y="321.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <g class="a15 rm-show"><rect x="742" y="321.0" width="38" height="26" rx="6" fill="#ff8a1f" fill-opacity=".85"/></g>
+  <g class="a16 rm-show"><rect x="742" y="321.0" width="38" height="26" rx="6" fill="#3ddc84"/><text x="761" y="339" font-size="11" text-anchor="middle" font-weight="800" class="mono" style="fill:#0f1420">123</text></g>
+  <g class="a17 rm-show"><text x="898" y="308" font-size="12" text-anchor="end" font-weight="700" style="fill:#9ff0c4">web-02 · new</text></g>
+  <rect x="650" y="321.0" width="38" height="26" rx="6" fill="#3ec7ff" fill-opacity=".35" stroke="#3ec7ff"/>
+  <text x="669" y="339" font-size="11" text-anchor="middle" font-weight="800" class="mono" style="fill:#a8e4ff">104</text>
+  <g class="a18 rm-hide"><rect x="647" y="318.0" width="44" height="32" rx="8" fill="none" stroke="#ff5c6e" stroke-width="2.5"/><text x="898" y="308" font-size="12" text-anchor="end" font-weight="700" style="fill:#ff9aa5">104 · protected</text></g>
+  <rect x="588" y="384" width="324" height="78" rx="12" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/>
+  <circle cx="606" cy="406.0" r="4.5" fill="#3ddc84"/>
+  <text x="618" y="411" font-size="15" font-weight="800" style="fill:#e6ebf5">pve3</text>
+  <text x="898" y="411" font-size="12" text-anchor="end" class="mono" style="fill:#8b96ad">cpu 44%</text>
+  <rect x="604" y="424.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <rect x="650" y="424.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <rect x="696" y="424.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <rect x="742" y="424.0" width="38" height="26" rx="6" fill="#3ddc84" fill-opacity=".55"/>
+  <line x1="390" y1="300" x2="426" y2="300" stroke="#2c3750" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="408" y="288" font-size="11.5" text-anchor="middle" class="mono" style="fill:#8b96ad">MCP</text>
+  <circle class="a19 rm-hide" cx="390" cy="300" r="5" fill="#ff8a1f" opacity="0"/>
+  <circle class="a20 rm-hide" cx="390" cy="300" r="5" fill="#ff8a1f" opacity="0"/>
+  <circle class="a21 rm-hide" cx="390" cy="300" r="5" fill="#b58cff" opacity="0"/>
+  <circle class="a22 rm-hide" cx="390" cy="300" r="5" fill="#ff5c6e" opacity="0"/>
+  <line x1="534" y1="300" x2="570" y2="300" stroke="#2c3750" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="552" y="288" font-size="11.5" text-anchor="middle" class="mono" style="fill:#8b96ad">HTTPS</text>
+  <circle class="a23 rm-hide" cx="534" cy="300" r="5" fill="#ff8a1f" opacity="0"/>
+  <circle class="a24 rm-hide" cx="534" cy="300" r="5" fill="#ff8a1f" opacity="0"/>
+  <circle class="a25 rm-hide" cx="534" cy="300" r="5" fill="#b58cff" opacity="0"/>
+  <circle class="a26 rm-hide" cx="534" cy="300" r="5" fill="#ff5c6e" opacity="0"/>
+  <rect x="426" y="252" width="108" height="96" rx="14" fill="#161d2b" stroke="#ff8a1f" stroke-width="2"/>
+  <text x="480" y="288" font-size="15" text-anchor="middle" font-weight="800" style="fill:#e6ebf5">proxmox</text>
+  <text x="480" y="306" font-size="15" text-anchor="middle" font-weight="800" style="fill:#e6ebf5">mcp-server</text>
+  <g class="a27 rm-show"><text x="480" y="332" font-size="11.5" text-anchor="middle" class="mono" style="fill:#9ff0c4">2 calls sent</text></g>
+  <g class="a28 rm-hide"><text x="480" y="332" font-size="11.5" text-anchor="middle" class="mono" style="fill:#d9c6ff">dry run</text></g>
+  <g class="a29 rm-hide"><text x="480" y="332" font-size="11.5" text-anchor="middle" class="mono" style="fill:#ff9aa5">refused</text></g>
+  <line x1="30" y1="498" x2="930" y2="498" stroke="#2c3750"/>
+  <path d="M40 531 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="540" font-size="14.5" font-weight="600" style="fill:#e6ebf5">Read-only mode</text>
+  <path d="M186.768 531 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="206.768" y="540" font-size="14.5" font-weight="600" style="fill:#e6ebf5">Dry run any write</text>
+  <path d="M357.896 531 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="377.896" y="540" font-size="14.5" font-weight="600" style="fill:#e6ebf5">Protected guests</text>
+  <path d="M520.904 531 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="540.904" y="540" font-size="14.5" font-weight="600" style="fill:#e6ebf5">Audit log</text>
+  <path d="M627.072 531 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="647.072" y="540" font-size="14.5" font-weight="600" style="fill:#e6ebf5">TLS checked</text>
+  <path d="M749.48 531 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="769.48" y="540" font-size="14.5" font-weight="600" style="fill:#e6ebf5">Untrusted text marked</text>
 </svg>

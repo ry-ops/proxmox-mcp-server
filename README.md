@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/hero.svg" width="100%" alt="You ask your assistant to clone VM 9000 to web-02 and start it; clone_vm and start_vm flow over MCP, by stdio or HTTP, through proxmox-mcp-server to the Proxmox cluster, and the new VM lights up on pve2. A badge reads: Proxmox VE 9.3, tested live.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/hero-narrow.svg">
+    <img src="docs/hero.svg" width="100%" alt="proxmox-mcp-server between an AI assistant and a three-node Proxmox cluster. Three requests in turn: clone_vm and start_vm bring up web-02 on pve2; set_vm_config with dry_run previews memory 4096 to 8192 and sends nothing; stop_vm on protected VM 104 is refused. A strip lists the trust controls: read-only mode, dry run on any write, protected guests, audit log, TLS checked, untrusted text marked. Badges: 372 Proxmox VE tools, 89 Datacenter Manager tools, tested live on Proxmox VE 9.3.">
+  </picture>
 </p>
 
 <p align="center">
@@ -41,7 +44,10 @@
 ## ✨ Highlights
 
 <p align="center">
-  <img src="docs/highlights.svg" width="100%" alt="A slide deck of the highlights, one animated slide each: deploy a VM by asking, every cluster through Datacenter Manager, 372 tools in 14 areas, built-in prompts, commands inside guests, read-only mode, guardrails and protected guests, waiting for tasks, toolsets, approval annotations, old and new MCP protocols, tokens or passwords, stdio or HTTP with roles, the audit log, uv or a container, ticket renewal, the A2A agent card, and appliances.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/highlights-narrow.svg">
+    <img src="docs/highlights.svg" width="100%" alt="A tour of the highlights, one animated slide each: deploy an OS by asking, every cluster through Datacenter Manager, 372 tools across 14 areas, built-in prompts, waiting for long tasks, toolsets, stdio or HTTP with per-client roles, and the A2A agent card.">
+  </picture>
 </p>
 
 <a id="talk"></a>
@@ -49,7 +55,10 @@
 ## 💬 Talk to your cluster
 
 <p align="center">
-  <img src="docs/chat.svg" width="100%" alt="A chat runs df -h inside VM 120 via the QEMU guest agent, with vm_agent_exec labelled destructive and vm_agent_exec_status labelled read-only, and shows the disk usage; a side panel cycles through more questions and the tools that answer them.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/chat-narrow.svg">
+    <img src="docs/chat.svg" width="100%" alt="Talk to your cluster: four questions and the tools that answer them, each labelled read-only or destructive. Which guests use the most memory (get_cluster_resources); run df -h / inside VM 120 (vm_agent_exec, then vm_agent_exec_status); what failed overnight (list_cluster_tasks, get_task_log); draw my lab (get_cluster_topology as mermaid).">
+  </picture>
 </p>
 
 Once it's connected, just ask:
@@ -70,7 +79,10 @@ There are more worked examples in [USAGE.md](USAGE.md).
 ### 🧭 Built-in prompts and resources
 
 <p align="center">
-  <img src="docs/prompts.svg" width="100%" alt="Typing /mcp__proxmox__ in the client lists five prompts. Choosing cluster_health_check runs five read-only tools and the assistant reports one critical item, one warning and what is OK. Resources such as proxmox://cluster/resources attach live state without a tool call.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/prompts-narrow.svg">
+    <img src="docs/prompts.svg" width="100%" alt="Typing /mcp__proxmox__ in the client lists five prompts. Choosing cluster_health_check runs five read-only tools and the assistant reports one critical item, one warning and what is OK. Resources such as proxmox://cluster/resources attach live state without a tool call.">
+  </picture>
 </p>
 
 The server ships **MCP prompts**, ready-made workflows your client lists by name. In Claude Code, type `/` to see them, for example `/mcp__proxmox__cluster_health_check`.
@@ -104,7 +116,10 @@ Each resource is a single read, so resources work in read-only mode and for ever
 ## ⚙️ How it works
 
 <p align="center">
-  <img src="docs/how-it-works.svg" width="100%" alt="MCP clients talk to proxmox-mcp-server over stdio or HTTP; the server calls the Proxmox VE API over HTTPS on port 8006. With read-only mode on, only the 159 read tools are listed, GET requests pass, and POST, PUT and DELETE are refused inside the server.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/how-it-works-narrow.svg">
+    <img src="docs/how-it-works.svg" width="100%" alt="Every tool call passes four checkpoints inside the server before it reaches the Proxmox VE API: the tool list (toolsets, roles, switches, deny list), guards (argument checks, protected guests), dry run, and the API client (read-only gate, TLS pinned or checked against a CA). list_vms passes and its result comes back with a guest description marked untrusted; stop_vm on protected VM 104 is refused at the guards; delete_vm with dry_run stops at the first write unsent. The audit log records each write.">
+  </picture>
 </p>
 
 - **Your MCP client** (Claude Desktop, Claude Code, or anything that speaks MCP) starts the server and talks to it over **stdio**. Or you run it as a service and clients connect over **[streamable HTTP](#http)**.
@@ -117,7 +132,10 @@ Each resource is a single read, so resources work in read-only mode and for ever
 ## 🧰 372 tools, 14 areas
 
 <p align="center">
-  <img src="docs/tools.svg" width="100%" alt="A tile map of the server's tools by API area, bigger tiles for more tools: Nodes 50, Cluster and HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME and certs 17, SDN 16, Storage and backup 14, Appliances 7, Pools 5, plus wait_for_task and dry_run, which every toolset loads: 372 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 140: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/tools-narrow.svg">
+    <img src="docs/tools.svg" width="100%" alt="A tile map of the server's tools by API area, bigger tiles for more tools: Nodes 50, Cluster and HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME and certs 17, SDN 16, Storage and backup 14, Appliances 7, Pools 5, plus wait_for_task and dry_run, which every toolset loads: 372 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 140: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.">
+  </picture>
 </p>
 
 | Area | Tools | Highlights |
@@ -148,7 +166,10 @@ uv run python -c "from proxmox_mcp.server import ALL_TOOLS; print('\n'.join(sort
 ### Handy recipes
 
 <p align="center">
-  <img src="docs/recipes.svg" width="100%" alt="Handy recipes, one animated slide each, showing the tools to chain: inventory (list_nodes, get_cluster_resources, list_vms, list_containers, list_storage); map the lab (get_cluster_topology, or format: mermaid); VM lifecycle (create_vm, clone_vm, start_vm, shutdown_vm, reboot_vm, migrate_vm); disk images (download_url_to_storage with content=import, then create_vm with import-from, or import_vm_disk); updates and kernels (get_node_kernel, get_node_apt_versions, refresh_node_apt_index, get_node_apt_update, get_node_apt_history, get_node_apt_repositories); high availability (list_ha_rules, create_ha_rule, migrate_ha_resource, set_node_maintenance, get_ha_manager_status); snapshots (create_vm_snapshot, list_vm_snapshots, rollback_vm_snapshot, delete_vm_snapshot); monitoring (get_node_status, get_vm_status, get_vm_rrddata, get_node_storage_status); tasks (list_cluster_tasks, list_node_tasks, get_task_status, get_task_log); guest agent (vm_agent_exec, then vm_agent_exec_status); cluster nodes (download_url_to_storage, deploy_cloud_vms, then k3s-mcp-server create_cluster).">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/recipes-narrow.svg">
+    <img src="docs/recipes.svg" width="100%" alt="Handy recipes, one animated slide each, showing the tools to chain: inventory (list_nodes, get_cluster_resources, list_vms, list_containers, list_storage); map the lab (get_cluster_topology, or format: mermaid); VM lifecycle (create_vm, clone_vm, start_vm, shutdown_vm, reboot_vm, migrate_vm); disk images (download_url_to_storage with content=import, then create_vm with import-from, or import_vm_disk); updates and kernels (get_node_kernel, get_node_apt_versions, refresh_node_apt_index, get_node_apt_update, get_node_apt_history, get_node_apt_repositories); high availability (list_ha_rules, create_ha_rule, migrate_ha_resource, set_node_maintenance, get_ha_manager_status); snapshots (create_vm_snapshot, list_vm_snapshots, rollback_vm_snapshot, delete_vm_snapshot); monitoring (get_node_status, get_vm_status, get_vm_rrddata, get_node_storage_status); tasks (list_cluster_tasks, list_node_tasks, get_task_status, get_task_log); guest agent (vm_agent_exec, then vm_agent_exec_status); cluster nodes (download_url_to_storage, deploy_cloud_vms, then k3s-mcp-server create_cluster).">
+  </picture>
 </p>
 
 <a id="quick-start"></a>
@@ -320,7 +341,10 @@ Give each extra cluster only the toolsets it needs, because every server's tools
 ### 🧑‍🚀 Deploy an OS by asking
 
 <p align="center">
-  <img src="docs/deploy.svg" width="100%" alt="You ask for a Kali VM and the server runs deploy_kali_vm: it fetches Kali's official cloud image and checks its SHA-256, repacks the sparse 25 GiB disk as a 1.06 GiB qcow2, builds a cloud-init seed ISO, creates and boots VM 120, waits for the guest agent to report 10.0.0.77, and deletes the seed ISO. Below, Ubuntu, Kali, Windows 11 and Datacenter Manager build side by side, each finishing with how to reach the machine.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/deploy-narrow.svg">
+    <img src="docs/deploy.svg" width="100%" alt="You ask for a Kali VM and the server runs deploy_kali_vm: it fetches Kali's official cloud image and checks its SHA-256, repacks the sparse 25 GiB disk as a 1.06 GiB qcow2, builds a cloud-init seed ISO, creates and boots VM 120, waits for the guest agent to report 10.0.0.77, and deletes the seed ISO. Below, Ubuntu, Kali, Windows 11 and Datacenter Manager build side by side, each finishing with how to reach the machine.">
+  </picture>
 </p>
 
 Ask for a VM by name and the server does the rest: fetches the official image (checksum verified, cached on storage and reused), builds a small seed ISO with the first-boot settings, creates and starts the VM, waits until its guest agent answers, and reports how to reach it.
@@ -342,7 +366,10 @@ Give an SSH public key, or the tool generates a password and returns it once (th
 ### 🛰️ Proxmox Datacenter Manager
 
 <p align="center">
-  <img src="docs/pdm.svg" width="100%" alt="proxmox-mcp's pdm toolset connects to Proxmox Datacenter Manager with an API token. One pdm_list_resources call fans out to three remotes and returns their guests, nodes and datastores. pdm_pve_remote_migrate_guest moves web-01 from pve-lab to the pve-prod cluster. pdm_pve_stop_guest on the protected guest pve-lab:104 is refused, and pdm_collect_metrics, which PDM reserves for root@pam, explains the elevated permission it needs.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/pdm-narrow.svg">
+    <img src="docs/pdm.svg" width="100%" alt="proxmox-mcp's pdm toolset connects to Proxmox Datacenter Manager with an API token. One pdm_list_resources call fans out to three remotes and returns their guests, nodes and datastores. pdm_pve_remote_migrate_guest moves web-01 from pve-lab to the pve-prod cluster. pdm_pve_stop_guest on the protected guest pve-lab:104 is refused, and pdm_collect_metrics, which PDM reserves for root@pam, explains the elevated permission it needs.">
+  </picture>
 </p>
 
 If you run [Proxmox Datacenter Manager](https://pdm.proxmox.com/) (PDM), point the server at it and the `pdm` toolset loads: 89 tools that reach every Proxmox VE cluster and Proxmox Backup Server PDM manages, through one connection. It can run alongside a direct Proxmox VE connection, or on its own.
@@ -490,7 +517,10 @@ claude mcp add --transport http proxmox http://pve-mcp.lan:8811/mcp \
 #### 🎭 One token per client, each with a role
 
 <p align="center">
-  <img src="docs/http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 372 tools, ci with the operator role sees 294, grafana with the read role sees 159, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/http-roles-narrow.svg">
+    <img src="docs/http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 372 tools, ci with the operator role sees 294, grafana with the read role sees 159, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
+  </picture>
 </p>
 
 Give every client its own token, so you can tell them apart in the [audit log](#audit) and revoke one without the others. Each token carries a role:
@@ -514,7 +544,10 @@ Each client sees only the tools its role allows, and a call outside its role is 
 ### ⏳ Waiting for long tasks
 
 <p align="center">
-  <img src="docs/wait.svg" width="100%" alt="clone_vm with wait: true returns the finished task's outcome in one call. A backup outlasts the timeout and returns status running; wait_for_task then follows it to OK.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/wait-narrow.svg">
+    <img src="docs/wait.svg" width="100%" alt="clone_vm with wait: true returns the finished task's outcome in one call. A backup outlasts the timeout and returns status running; wait_for_task then follows it to OK.">
+  </picture>
 </p>
 
 Clone, migrate, backup, restore, disk moves, snapshots and power actions start a Proxmox task and return its ID, a UPID. Pass `wait: true` to any of these 30 tools and the result also carries the task's outcome:
@@ -532,7 +565,10 @@ Clone, migrate, backup, restore, disk moves, snapshots and power actions start a
 <a id="audit"></a>
 
 <p align="center">
-  <img src="docs/guardrails.svg" width="100%" alt="A slide deck of the guardrails. The client sees 372 tools by default, 294 with PROXMOX_NO_DESTRUCTIVE=true and 159 with PROXMOX_READ_ONLY=true. Read-only mode sends only GET requests, refuses every write inside the server, and also hides vm_agent_ping, get_vm_vnc_proxy and get_vm_spice_proxy, which POST. No-destructive mode hides the 78 tools that delete, stop, wipe, roll back, restore over a guest or run commands in one. PROXMOX_PROTECTED_VMIDS=100,101,9000-9010 blocks power actions, config changes, snapshots, migration, disk moves, deletion, guest-agent commands, HA changes and deleting the guest's volumes or backups; reads, cloning from a protected template, backups and console access stay allowed. While any guest is protected, bulk start, stop and migrate need an explicit vms list and HA rules naming a protected guest are refused; whole-node shutdown and reboot, HA maintenance mode and disarming HA are not covered. PROXMOX_AUDIT_LOG writes one JSON line per write call (or to stderr), PROXMOX_AUDIT_READS=true logs reads too, secret-looking arguments are written as ***, and a failure to write the log never fails the call. For monitoring, combine PROXMOX_READ_ONLY=true with a PVEAuditor token. The token is the real limit, so grant the minimum and prefer API tokens. Verify TLS by copying /etc/pve/pve-root-ca.pem from a node and setting PROXMOX_CA_BUNDLE, or set PROXMOX_VERIFY_SSL=true with a publicly trusted certificate; keep credentials out of version control and firewall the API.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/trust-narrow.svg">
+    <img src="docs/trust.svg" width="100%" alt="The trust deck, one animated slide each: three modes (372 tools by default, 294 without destructive tools, 159 read-only); protected guests; dry run on any write, showing each setting's current and new value; four switches (no delete, no power, no guest exec, no secrets) plus a deny list; the audit log, with secrets written as ***; untrusted text from guests and other admins marked as data, with instruction-like text quoted as a warning; TLS pinned by fingerprint or checked against a CA, or the server won't start; two locks, read-only mode plus a PVEAuditor token; and a verifiable supply chain: signed images, build provenance and SBOM, pinned Actions, signed commits, OpenSSF Scorecard.">
+  </picture>
 </p>
 
 <a id="dry-run"></a>
@@ -609,7 +645,10 @@ Error: nothing checks the Proxmox VE TLS certificate, so anyone on the network p
 ## 🤝 Agent-to-agent (A2A)
 
 <p align="center">
-  <img src="docs/a2a.svg" width="100%" alt="A slide deck about agent-card.json: the server's identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 461 tools; 372 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 52, access control 33, firewall 31, disk 17, Ceph 33, certificate 17, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/a2a-narrow.svg">
+    <img src="docs/a2a.svg" width="100%" alt="A slide deck about agent-card.json: the server's identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 461 tools; 372 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 52, access control 33, firewall 31, disk 17, Ceph 33, certificate 17, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it.">
+  </picture>
 </p>
 
 <details>

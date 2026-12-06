@@ -1,5 +1,6 @@
 import sys
 
+import counts as C
 from common import (
     AMBER,
     BG,
@@ -26,9 +27,9 @@ b.append(
 )
 
 rows = [
-    ("ops", "Claude Code", "admin", ORANGE, ORANGE_T, "371 tools", "everything"),
-    ("ci", "pipeline", "operator", AMBER, "#ffd48a", "293 tools", "no destructive tools"),
-    ("grafana", "dashboard", "read", BLUE, BLUE_T, "159 tools", "reads only"),
+    ("ops", "Claude Code", "admin", ORANGE, ORANGE_T, f"{C.PVE} tools", "everything"),
+    ("ci", "pipeline", "operator", AMBER, "#ffd48a", f"{C.PVE_SAFE} tools", "no destructive tools"),
+    ("grafana", "dashboard", "read", BLUE, BLUE_T, f"{C.PVE_READ} tools", "reads only"),
     ("unknown", "no token", "—", RED, RED_T, "401", "Unauthorized"),
 ]
 b.append(
@@ -99,8 +100,8 @@ for i, (t, line, col) in enumerate(
 
 title = "HTTP clients with their own tokens and roles"
 desc = (
-    "Four clients call proxmox-mcp-server-http. ops with the admin role sees 371 tools, ci with the operator role sees "
-    "293, grafana with the read role sees 159, and a client with no token gets 401 Unauthorized. The audit log records "
+    f"Four clients call proxmox-mcp-server-http. ops with the admin role sees {C.PVE} tools, ci with the operator role sees "
+    f"{C.PVE_SAFE}, grafana with the read role sees {C.PVE_READ}, and a client with no token gets 401 Unauthorized. The audit log records "
     "ci's clone_vm as ok and grafana's stop_vm as refused for its role."
 )
 open(sys.argv[1], "w").write(svg(960, 444, title, desc, A.style(), "\n".join(b)))

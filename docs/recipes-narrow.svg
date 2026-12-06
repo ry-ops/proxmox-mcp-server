@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 648" width="480" height="648" role="img" aria-labelledby="t d">
+  <title id="t">Handy recipes: which tools to use for common jobs</title>
+  <desc id="d">A slide deck of tool recipes: 1. What do I have?; 2. Map the lab; 3. VM lifecycle; 4. Boot from a disk image; 5. Updates and kernels; 6. High availability; 7. Snapshots; 8. Monitoring; 9. Tasks; 10. Run a command in a guest; 11. Build cluster nodes.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #e6ebf5; }
+    .muted { fill: #8b96ad; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @keyframes a1 { 0% { width: 0; } 100% { width: 432px; } } .a1 { animation: a1 49.5s linear infinite; }
+    @keyframes a2 { 0% { opacity: 0; transform: translateX(24px); } 0.81%,8.18% { opacity: 1; transform: translateX(0); } 8.99%,100% { opacity: 0; transform: translateX(-24px); } } .a2 { animation: a2 49.5s infinite; }
+    @keyframes a3 { 0%,0.51% { opacity: 0; transform: translateY(6px); } 1.11%,8.08% { opacity: 1; transform: translateY(0); } 8.69%,100% { opacity: 0; transform: translateY(0); } } .a3 { animation: a3 49.5s infinite; }
+    @keyframes a4 { 0%,1.21% { opacity: 0; transform: translateY(6px); } 1.82%,8.08% { opacity: 1; transform: translateY(0); } 8.69%,100% { opacity: 0; transform: translateY(0); } } .a4 { animation: a4 49.5s infinite; }
+    @keyframes a5 { 0%,1.92% { opacity: 0; transform: translateY(6px); } 2.53%,8.08% { opacity: 1; transform: translateY(0); } 8.69%,100% { opacity: 0; transform: translateY(0); } } .a5 { animation: a5 49.5s infinite; }
+    @keyframes a6 { 0%,2.63% { opacity: 0; transform: translateY(6px); } 3.23%,8.08% { opacity: 1; transform: translateY(0); } 8.69%,100% { opacity: 0; transform: translateY(0); } } .a6 { animation: a6 49.5s infinite; }
+    @keyframes a7 { 0%,3.33% { opacity: 0; transform: translateY(6px); } 3.94%,8.08% { opacity: 1; transform: translateY(0); } 8.69%,100% { opacity: 0; transform: translateY(0); } } .a7 { animation: a7 49.5s infinite; }
+    @keyframes a8 { 0%,0.81% { transform: translate(0,0); opacity: 0; } 1.01% { opacity: 1; } 4.34% { transform: translate(0px,168px); opacity: 1; } 4.95%,100% { transform: translate(0px,168px); opacity: 0; } } .a8 { animation: a8 49.5s infinite; }
+    @keyframes a9 { 0%,4.75% { opacity: 0; transform: translateY(6px); } 5.35%,8.08% { opacity: 1; transform: translateY(0); } 8.69%,100% { opacity: 0; transform: translateY(0); } } .a9 { animation: a9 49.5s infinite; }
+    @keyframes a10 { 0%,8.48% { opacity: 0; transform: translateX(24px); } 9.29%,17.27% { opacity: 1; transform: translateX(0); } 18.08%,100% { opacity: 0; transform: translateX(-24px); } } .a10 { animation: a10 49.5s infinite; }
+    @keyframes a11 { 0%,9.60% { opacity: 0; transform: translateY(6px); } 10.20%,17.17% { opacity: 1; transform: translateY(0); } 17.78%,100% { opacity: 0; transform: translateY(0); } } .a11 { animation: a11 49.5s infinite; }
+    @keyframes a12 { 0%,10.30% { opacity: 0; transform: translateY(6px); } 10.91%,17.17% { opacity: 1; transform: translateY(0); } 17.78%,100% { opacity: 0; transform: translateY(0); } } .a12 { animation: a12 49.5s infinite; }
+    @keyframes a13 { 0%,9.90% { transform: translate(0,0); opacity: 0; } 10.10% { opacity: 1; } 11.31% { transform: translate(0px,58px); opacity: 1; } 11.92%,100% { transform: translate(0px,58px); opacity: 0; } } .a13 { animation: a13 49.5s infinite; }
+    @keyframes a14 { 0%,11.72% { opacity: 0; transform: translateY(6px); } 12.32%,17.17% { opacity: 1; transform: translateY(0); } 17.78%,100% { opacity: 0; transform: translateY(0); } } .a14 { animation: a14 49.5s infinite; }
+    @keyframes a15 { 0%,17.58% { opacity: 0; transform: translateX(24px); } 18.38%,26.36% { opacity: 1; transform: translateX(0); } 27.17%,100% { opacity: 0; transform: translateX(-24px); } } .a15 { animation: a15 49.5s infinite; }
+    @keyframes a16 { 0%,18.69% { opacity: 0; transform: translateY(6px); } 19.29%,26.26% { opacity: 1; transform: translateY(0); } 26.87%,100% { opacity: 0; transform: translateY(0); } } .a16 { animation: a16 49.5s infinite; }
+    @keyframes a17 { 0%,19.39% { opacity: 0; transform: translateY(6px); } 20.00%,26.26% { opacity: 1; transform: translateY(0); } 26.87%,100% { opacity: 0; transform: translateY(0); } } .a17 { animation: a17 49.5s infinite; }
+    @keyframes a18 { 0%,20.10% { opacity: 0; transform: translateY(6px); } 20.71%,26.26% { opacity: 1; transform: translateY(0); } 26.87%,100% { opacity: 0; transform: translateY(0); } } .a18 { animation: a18 49.5s infinite; }
+    @keyframes a19 { 0%,20.81% { opacity: 0; transform: translateY(6px); } 21.41%,26.26% { opacity: 1; transform: translateY(0); } 26.87%,100% { opacity: 0; transform: translateY(0); } } .a19 { animation: a19 49.5s infinite; }
+    @keyframes a20 { 0%,21.52% { opacity: 0; transform: translateY(6px); } 22.12%,26.26% { opacity: 1; transform: translateY(0); } 26.87%,100% { opacity: 0; transform: translateY(0); } } .a20 { animation: a20 49.5s infinite; }
+    @keyframes a21 { 0%,22.22% { opacity: 0; transform: translateY(6px); } 22.83%,26.26% { opacity: 1; transform: translateY(0); } 26.87%,100% { opacity: 0; transform: translateY(0); } } .a21 { animation: a21 49.5s infinite; }
+    @keyframes a22 { 0%,18.99% { transform: translate(0,0); opacity: 0; } 19.19% { opacity: 1; } 23.23% { transform: translate(0px,205px); opacity: 1; } 23.84%,100% { transform: translate(0px,205px); opacity: 0; } } .a22 { animation: a22 49.5s infinite; }
+    @keyframes a23 { 0%,26.67% { opacity: 0; transform: translateX(24px); } 27.47%,35.45% { opacity: 1; transform: translateX(0); } 36.26%,100% { opacity: 0; transform: translateX(-24px); } } .a23 { animation: a23 49.5s infinite; }
+    @keyframes a24 { 0%,27.78% { opacity: 0; transform: translateY(6px); } 28.38%,35.35% { opacity: 1; transform: translateY(0); } 35.96%,100% { opacity: 0; transform: translateY(0); } } .a24 { animation: a24 49.5s infinite; }
+    @keyframes a25 { 0%,28.48% { opacity: 0; transform: translateY(6px); } 29.09%,35.35% { opacity: 1; transform: translateY(0); } 35.96%,100% { opacity: 0; transform: translateY(0); } } .a25 { animation: a25 49.5s infinite; }
+    @keyframes a26 { 0%,29.19% { opacity: 0; transform: translateY(6px); } 29.80%,35.35% { opacity: 1; transform: translateY(0); } 35.96%,100% { opacity: 0; transform: translateY(0); } } .a26 { animation: a26 49.5s infinite; }
+    @keyframes a27 { 0%,28.08% { transform: translate(0,0); opacity: 0; } 28.28% { opacity: 1; } 30.20% { transform: translate(0px,116px); opacity: 1; } 30.81%,100% { transform: translate(0px,116px); opacity: 0; } } .a27 { animation: a27 49.5s infinite; }
+    @keyframes a28 { 0%,35.76% { opacity: 0; transform: translateX(24px); } 36.57%,44.55% { opacity: 1; transform: translateX(0); } 45.35%,100% { opacity: 0; transform: translateX(-24px); } } .a28 { animation: a28 49.5s infinite; }
+    @keyframes a29 { 0%,36.87% { opacity: 0; transform: translateY(6px); } 37.47%,44.44% { opacity: 1; transform: translateY(0); } 45.05%,100% { opacity: 0; transform: translateY(0); } } .a29 { animation: a29 49.5s infinite; }
+    @keyframes a30 { 0%,37.58% { opacity: 0; transform: translateY(6px); } 38.18%,44.44% { opacity: 1; transform: translateY(0); } 45.05%,100% { opacity: 0; transform: translateY(0); } } .a30 { animation: a30 49.5s infinite; }
+    @keyframes a31 { 0%,38.28% { opacity: 0; transform: translateY(6px); } 38.89%,44.44% { opacity: 1; transform: translateY(0); } 45.05%,100% { opacity: 0; transform: translateY(0); } } .a31 { animation: a31 49.5s infinite; }
+    @keyframes a32 { 0%,38.99% { opacity: 0; transform: translateY(6px); } 39.60%,44.44% { opacity: 1; transform: translateY(0); } 45.05%,100% { opacity: 0; transform: translateY(0); } } .a32 { animation: a32 49.5s infinite; }
+    @keyframes a33 { 0%,39.70% { opacity: 0; transform: translateY(6px); } 40.30%,44.44% { opacity: 1; transform: translateY(0); } 45.05%,100% { opacity: 0; transform: translateY(0); } } .a33 { animation: a33 49.5s infinite; }
+    @keyframes a34 { 0%,40.40% { opacity: 0; transform: translateY(6px); } 41.01%,44.44% { opacity: 1; transform: translateY(0); } 45.05%,100% { opacity: 0; transform: translateY(0); } } .a34 { animation: a34 49.5s infinite; }
+    @keyframes a35 { 0%,37.17% { transform: translate(0,0); opacity: 0; } 37.37% { opacity: 1; } 41.41% { transform: translate(0px,205px); opacity: 1; } 42.02%,100% { transform: translate(0px,205px); opacity: 0; } } .a35 { animation: a35 49.5s infinite; }
+    @keyframes a36 { 0%,44.85% { opacity: 0; transform: translateX(24px); } 45.66%,53.64% { opacity: 1; transform: translateX(0); } 54.44%,100% { opacity: 0; transform: translateX(-24px); } } .a36 { animation: a36 49.5s infinite; }
+    @keyframes a37 { 0%,45.96% { opacity: 0; transform: translateY(6px); } 46.57%,53.54% { opacity: 1; transform: translateY(0); } 54.14%,100% { opacity: 0; transform: translateY(0); } } .a37 { animation: a37 49.5s infinite; }
+    @keyframes a38 { 0%,46.67% { opacity: 0; transform: translateY(6px); } 47.27%,53.54% { opacity: 1; transform: translateY(0); } 54.14%,100% { opacity: 0; transform: translateY(0); } } .a38 { animation: a38 49.5s infinite; }
+    @keyframes a39 { 0%,47.37% { opacity: 0; transform: translateY(6px); } 47.98%,53.54% { opacity: 1; transform: translateY(0); } 54.14%,100% { opacity: 0; transform: translateY(0); } } .a39 { animation: a39 49.5s infinite; }
+    @keyframes a40 { 0%,48.08% { opacity: 0; transform: translateY(6px); } 48.69%,53.54% { opacity: 1; transform: translateY(0); } 54.14%,100% { opacity: 0; transform: translateY(0); } } .a40 { animation: a40 49.5s infinite; }
+    @keyframes a41 { 0%,48.79% { opacity: 0; transform: translateY(6px); } 49.39%,53.54% { opacity: 1; transform: translateY(0); } 54.14%,100% { opacity: 0; transform: translateY(0); } } .a41 { animation: a41 49.5s infinite; }
+    @keyframes a42 { 0%,46.26% { transform: translate(0,0); opacity: 0; } 46.46% { opacity: 1; } 49.80% { transform: translate(0px,196px); opacity: 1; } 50.40%,100% { transform: translate(0px,196px); opacity: 0; } } .a42 { animation: a42 49.5s infinite; }
+    @keyframes a43 { 0%,53.94% { opacity: 0; transform: translateX(24px); } 54.75%,62.73% { opacity: 1; transform: translateX(0); } 63.54%,100% { opacity: 0; transform: translateX(-24px); } } .a43 { animation: a43 49.5s infinite; }
+    @keyframes a44 { 0%,55.05% { opacity: 0; transform: translateY(6px); } 55.66%,62.63% { opacity: 1; transform: translateY(0); } 63.23%,100% { opacity: 0; transform: translateY(0); } } .a44 { animation: a44 49.5s infinite; }
+    @keyframes a45 { 0%,55.76% { opacity: 0; transform: translateY(6px); } 56.36%,62.63% { opacity: 1; transform: translateY(0); } 63.23%,100% { opacity: 0; transform: translateY(0); } } .a45 { animation: a45 49.5s infinite; }
+    @keyframes a46 { 0%,56.46% { opacity: 0; transform: translateY(6px); } 57.07%,62.63% { opacity: 1; transform: translateY(0); } 63.23%,100% { opacity: 0; transform: translateY(0); } } .a46 { animation: a46 49.5s infinite; }
+    @keyframes a47 { 0%,57.17% { opacity: 0; transform: translateY(6px); } 57.78%,62.63% { opacity: 1; transform: translateY(0); } 63.23%,100% { opacity: 0; transform: translateY(0); } } .a47 { animation: a47 49.5s infinite; }
+    @keyframes a48 { 0%,55.35% { transform: translate(0,0); opacity: 0; } 55.56% { opacity: 1; } 58.18% { transform: translate(0px,174px); opacity: 1; } 58.79%,100% { transform: translate(0px,174px); opacity: 0; } } .a48 { animation: a48 49.5s infinite; }
+    @keyframes a49 { 0%,63.03% { opacity: 0; transform: translateX(24px); } 63.84%,71.82% { opacity: 1; transform: translateX(0); } 72.63%,100% { opacity: 0; transform: translateX(-24px); } } .a49 { animation: a49 49.5s infinite; }
+    @keyframes a50 { 0%,64.14% { opacity: 0; transform: translateY(6px); } 64.75%,71.72% { opacity: 1; transform: translateY(0); } 72.32%,100% { opacity: 0; transform: translateY(0); } } .a50 { animation: a50 49.5s infinite; }
+    @keyframes a51 { 0%,64.85% { opacity: 0; transform: translateY(6px); } 65.45%,71.72% { opacity: 1; transform: translateY(0); } 72.32%,100% { opacity: 0; transform: translateY(0); } } .a51 { animation: a51 49.5s infinite; }
+    @keyframes a52 { 0%,65.56% { opacity: 0; transform: translateY(6px); } 66.16%,71.72% { opacity: 1; transform: translateY(0); } 72.32%,100% { opacity: 0; transform: translateY(0); } } .a52 { animation: a52 49.5s infinite; }
+    @keyframes a53 { 0%,66.26% { opacity: 0; transform: translateY(6px); } 66.87%,71.72% { opacity: 1; transform: translateY(0); } 72.32%,100% { opacity: 0; transform: translateY(0); } } .a53 { animation: a53 49.5s infinite; }
+    @keyframes a54 { 0%,64.44% { transform: translate(0,0); opacity: 0; } 64.65% { opacity: 1; } 67.27% { transform: translate(0px,159px); opacity: 1; } 67.88%,100% { transform: translate(0px,159px); opacity: 0; } } .a54 { animation: a54 49.5s infinite; }
+    @keyframes a55 { 0%,67.68% { opacity: 0; transform: translateY(6px); } 68.28%,71.72% { opacity: 1; transform: translateY(0); } 72.32%,100% { opacity: 0; transform: translateY(0); } } .a55 { animation: a55 49.5s infinite; }
+    @keyframes a56 { 0%,72.12% { opacity: 0; transform: translateX(24px); } 72.93%,80.91% { opacity: 1; transform: translateX(0); } 81.72%,100% { opacity: 0; transform: translateX(-24px); } } .a56 { animation: a56 49.5s infinite; }
+    @keyframes a57 { 0%,73.23% { opacity: 0; transform: translateY(6px); } 73.84%,80.81% { opacity: 1; transform: translateY(0); } 81.41%,100% { opacity: 0; transform: translateY(0); } } .a57 { animation: a57 49.5s infinite; }
+    @keyframes a58 { 0%,73.94% { opacity: 0; transform: translateY(6px); } 74.55%,80.81% { opacity: 1; transform: translateY(0); } 81.41%,100% { opacity: 0; transform: translateY(0); } } .a58 { animation: a58 49.5s infinite; }
+    @keyframes a59 { 0%,74.65% { opacity: 0; transform: translateY(6px); } 75.25%,80.81% { opacity: 1; transform: translateY(0); } 81.41%,100% { opacity: 0; transform: translateY(0); } } .a59 { animation: a59 49.5s infinite; }
+    @keyframes a60 { 0%,75.35% { opacity: 0; transform: translateY(6px); } 75.96%,80.81% { opacity: 1; transform: translateY(0); } 81.41%,100% { opacity: 0; transform: translateY(0); } } .a60 { animation: a60 49.5s infinite; }
+    @keyframes a61 { 0%,73.54% { transform: translate(0,0); opacity: 0; } 73.74% { opacity: 1; } 76.36% { transform: translate(0px,174px); opacity: 1; } 76.97%,100% { transform: translate(0px,174px); opacity: 0; } } .a61 { animation: a61 49.5s infinite; }
+    @keyframes a62 { 0%,81.21% { opacity: 0; transform: translateX(24px); } 82.02%,90.00% { opacity: 1; transform: translateX(0); } 90.81%,100% { opacity: 0; transform: translateX(-24px); } } .a62 { animation: a62 49.5s infinite; }
+    @keyframes a63 { 0%,82.32% { opacity: 0; transform: translateY(6px); } 82.93%,89.90% { opacity: 1; transform: translateY(0); } 90.51%,100% { opacity: 0; transform: translateY(0); } } .a63 { animation: a63 49.5s infinite; }
+    @keyframes a64 { 0%,83.03% { opacity: 0; transform: translateY(6px); } 83.64%,89.90% { opacity: 1; transform: translateY(0); } 90.51%,100% { opacity: 0; transform: translateY(0); } } .a64 { animation: a64 49.5s infinite; }
+    @keyframes a65 { 0%,82.63% { transform: translate(0,0); opacity: 0; } 82.83% { opacity: 1; } 84.04% { transform: translate(0px,58px); opacity: 1; } 84.65%,100% { transform: translate(0px,58px); opacity: 0; } } .a65 { animation: a65 49.5s infinite; }
+    @keyframes a66 { 0%,90.30% { opacity: 0; transform: translateX(24px); } 91.11%,99.09% { opacity: 1; transform: translateX(0); } 99.90%,100% { opacity: 0; transform: translateX(-24px); } } .a66 { animation: a66 49.5s infinite; }
+    @keyframes a67 { 0%,91.41% { opacity: 0; transform: translateY(6px); } 92.02%,98.99% { opacity: 1; transform: translateY(0); } 99.60%,100% { opacity: 0; transform: translateY(0); } } .a67 { animation: a67 49.5s infinite; }
+    @keyframes a68 { 0%,92.12% { opacity: 0; transform: translateY(6px); } 92.73%,98.99% { opacity: 1; transform: translateY(0); } 99.60%,100% { opacity: 0; transform: translateY(0); } } .a68 { animation: a68 49.5s infinite; }
+    @keyframes a69 { 0%,92.83% { opacity: 0; transform: translateY(6px); } 93.43%,98.99% { opacity: 1; transform: translateY(0); } 99.60%,100% { opacity: 0; transform: translateY(0); } } .a69 { animation: a69 49.5s infinite; }
+    @keyframes a70 { 0%,91.72% { transform: translate(0,0); opacity: 0; } 91.92% { opacity: 1; } 93.84% { transform: translate(0px,116px); opacity: 1; } 94.44%,100% { transform: translate(0px,116px); opacity: 0; } } .a70 { animation: a70 49.5s infinite; }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <rect width="480" height="648" rx="20" fill="#0f1420"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc84"/></marker><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
+  <line x1="28" y1="60" x2="452" y2="60" stroke="#2c3750"/>
+  <text x="28" y="44" font-size="13" font-weight="800" letter-spacing=".14em" fill="url(#hl)" style="fill:url(#hl)">RECIPES</text>
+  <rect x="28" y="298" width="424" height="286" rx="16" fill="#161d2b" stroke="#2c3750"/>
+  <circle cx="150.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="168.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="186.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="204.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="222.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="240.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="258.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="276.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="294.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="312.0" cy="620" r="3.5" fill="#2c3750"/>
+  <circle cx="330.0" cy="620" r="3.5" fill="#2c3750"/>
+  <rect x="24" y="642" width="432" height="3" rx="1.5" fill="#1d2536"/>
+  <rect class="a1" x="24" y="642" width="0" height="3" rx="1.5" fill="url(#hl)"/>
+  <g class="a2" opacity="1">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">01 / 11</text>
+    <rect x="28" y="78" width="109" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">INVENTORY</text>
+    <text x="28" y="148" font-size="28" font-weight="800">What do I have?</text>
+    <text x="28" y="186" font-size="17" class="muted">List nodes, every guest and storage</text>
+    <text x="28" y="210" font-size="17" class="muted">across the cluster in a few read-only</text>
+    <text x="28" y="234" font-size="17" class="muted">calls.</text>
+    <circle cx="150.0" cy="620" r="5" fill="#3ec7ff"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="134.0" x2="542" y2="302.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a3"><rect x="520" y="117" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="134.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="138.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="138.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_nodes</text></g>
+      <g class="a4"><rect x="520" y="159" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="176.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="180.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="180.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">get_cluster_resources</text></g>
+      <g class="a5"><rect x="520" y="201" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="218.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="222.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">3</text><text x="564" y="222.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_vms</text></g>
+      <g class="a6"><rect x="520" y="243" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="260.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="264.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">4</text><text x="564" y="264.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_containers</text></g>
+      <g class="a7"><rect x="520" y="285" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="302.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="306.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">5</text><text x="564" y="306.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_storage</text></g>
+      <circle class="a8" cx="542" cy="134.0" r="5" fill="#a8e4ff"/>
+      <g class="a9"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">all read-only</text></g>
+    </g>
+  </g>
+  <g class="a10" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">02 / 11</text>
+    <rect x="28" y="78" width="127" height="26" rx="13" fill="#b58cff" fill-opacity=".15" stroke="#b58cff" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">MAP THE LAB</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Map the lab</text>
+    <text x="28" y="186" font-size="17" class="muted">get_cluster_topology returns hosts,</text>
+    <text x="28" y="210" font-size="17" class="muted">bonds, bridges, VLANs, VNets, guest NICs</text>
+    <text x="28" y="234" font-size="17" class="muted">and disks, and storage as one graph, or</text>
+    <text x="28" y="258" font-size="17" class="muted">a Mermaid diagram with format: mermaid.</text>
+    <circle cx="168.0" cy="620" r="5" fill="#b58cff"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="189.0" x2="542" y2="247.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a11"><rect x="520" y="169" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="189.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="193.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="564" y="193.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">get_cluster_topology</text></g>
+      <g class="a12"><rect x="520" y="227" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="247.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="251.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">2</text><text x="564" y="251.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">format: mermaid</text><text x="882" y="251.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">a diagram instead of JSON</text></g>
+      <circle class="a13" cx="542" cy="189.0" r="5" fill="#d9c6ff"/>
+      <g class="a14"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">one call, the whole lab</text></g>
+    </g>
+  </g>
+  <g class="a15" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">03 / 11</text>
+    <rect x="28" y="78" width="136" height="26" rx="13" fill="#ff8a1f" fill-opacity=".15" stroke="#ff8a1f" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffc48a">VM LIFECYCLE</text>
+    <text x="28" y="148" font-size="28" font-weight="800">VM lifecycle</text>
+    <text x="28" y="186" font-size="17" class="muted">Create, clone, start, shut down, reboot,</text>
+    <text x="28" y="210" font-size="17" class="muted">stop and migrate VMs.</text>
+    <circle cx="186.0" cy="620" r="5" fill="#ff8a1f"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="132.5" x2="542" y2="337.5" stroke="#2c3750" stroke-width="2"/>
+      <g class="a16"><rect x="520" y="116" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="132.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="137.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">1</text><text x="564" y="137.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">create_vm</text></g>
+      <g class="a17"><rect x="520" y="157" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="173.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="178.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">2</text><text x="564" y="178.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">clone_vm</text></g>
+      <g class="a18"><rect x="520" y="198" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="214.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="219.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">3</text><text x="564" y="219.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">start_vm</text></g>
+      <g class="a19"><rect x="520" y="239" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="255.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="260.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">4</text><text x="564" y="260.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">shutdown_vm</text></g>
+      <g class="a20"><rect x="520" y="280" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="296.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="301.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">5</text><text x="564" y="301.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">reboot_vm</text></g>
+      <g class="a21"><rect x="520" y="321" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="337.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="342.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">6</text><text x="564" y="342.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">migrate_vm</text></g>
+      <circle class="a22" cx="542" cy="132.5" r="5" fill="#ffc48a"/>
+    </g>
+  </g>
+  <g class="a23" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">04 / 11</text>
+    <rect x="28" y="78" width="127" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">DISK IMAGES</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Boot from a disk image</text>
+    <text x="28" y="186" font-size="17" class="muted">Download an image with content=import,</text>
+    <text x="28" y="210" font-size="17" class="muted">then create a VM that imports it as its</text>
+    <text x="28" y="234" font-size="17" class="muted">disk, or import it into an existing VM.</text>
+    <circle cx="204.0" cy="620" r="5" fill="#3ec7ff"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="177.0" x2="542" y2="293.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a24"><rect x="520" y="157" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="177.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="181.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="181.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">download_url_to_storage</text><text x="882" y="181.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">content=import</text></g>
+      <g class="a25"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">create_vm</text><text x="882" y="239.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">scsi0=…,import-from=…</text></g>
+      <g class="a26"><rect x="520" y="273" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="293.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="297.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">3</text><text x="564" y="297.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">import_vm_disk</text><text x="882" y="297.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">or into an existing VM</text></g>
+      <circle class="a27" cx="542" cy="177.0" r="5" fill="#a8e4ff"/>
+    </g>
+  </g>
+  <g class="a28" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">05 / 11</text>
+    <rect x="28" y="78" width="90" height="26" rx="13" fill="#3ddc84" fill-opacity=".15" stroke="#3ddc84" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#9ff0c4">UPDATES</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Updates and kernels</text>
+    <text x="28" y="186" font-size="17" class="muted">See which kernel is installed and</text>
+    <text x="28" y="210" font-size="17" class="muted">running, compare package versions,</text>
+    <text x="28" y="234" font-size="17" class="muted">refresh the index, list pending updates,</text>
+    <text x="28" y="258" font-size="17" class="muted">history and repositories.</text>
+    <circle cx="222.0" cy="620" r="5" fill="#3ddc84"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="132.5" x2="542" y2="337.5" stroke="#2c3750" stroke-width="2"/>
+      <g class="a29"><rect x="520" y="116" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="132.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="137.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">1</text><text x="564" y="137.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_kernel</text><text x="882" y="136.5" font-size="11.5" text-anchor="end" style="fill:#8b96ad">is 7.3 installed, and running?</text></g>
+      <g class="a30"><rect x="520" y="157" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="173.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="178.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">2</text><text x="564" y="178.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_versions</text></g>
+      <g class="a31"><rect x="520" y="198" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="214.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="219.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="564" y="219.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">refresh_node_apt_index</text></g>
+      <g class="a32"><rect x="520" y="239" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="255.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="260.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">4</text><text x="564" y="260.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_update</text></g>
+      <g class="a33"><rect x="520" y="280" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="296.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="301.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">5</text><text x="564" y="301.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_history</text></g>
+      <g class="a34"><rect x="520" y="321" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="337.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="342.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">6</text><text x="564" y="342.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_repositories</text></g>
+      <circle class="a35" cx="542" cy="132.5" r="5" fill="#9ff0c4"/>
+    </g>
+  </g>
+  <g class="a36" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">06 / 11</text>
+    <rect x="28" y="78" width="182" height="26" rx="13" fill="#ff5c6e" fill-opacity=".15" stroke="#ff5c6e" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ff9aa5">HIGH AVAILABILITY</text>
+    <text x="28" y="148" font-size="28" font-weight="800">High availability</text>
+    <text x="28" y="186" font-size="17" class="muted">Keep guests on chosen nodes, together or</text>
+    <text x="28" y="210" font-size="17" class="muted">apart, move HA resources, and put a node</text>
+    <text x="28" y="234" font-size="17" class="muted">into maintenance.</text>
+    <circle cx="240.0" cy="620" r="5" fill="#ff5c6e"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="137.0" x2="542" y2="333.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a37"><rect x="520" y="117" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="137.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="141.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">1</text><text x="564" y="141.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">list_ha_rules</text></g>
+      <g class="a38"><rect x="520" y="166" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="186.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="190.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">2</text><text x="564" y="190.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">create_ha_rule</text><text x="882" y="190.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">together, apart, or on chosen nodes</text></g>
+      <g class="a39"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">3</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">migrate_ha_resource</text></g>
+      <g class="a40"><rect x="520" y="264" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="284.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="288.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">4</text><text x="564" y="288.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">set_node_maintenance</text></g>
+      <g class="a41"><rect x="520" y="313" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="333.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="337.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">5</text><text x="564" y="337.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">get_ha_manager_status</text></g>
+      <circle class="a42" cx="542" cy="137.0" r="5" fill="#ff9aa5"/>
+    </g>
+  </g>
+  <g class="a43" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">07 / 11</text>
+    <rect x="28" y="78" width="109" height="26" rx="13" fill="#ffb02e" fill-opacity=".15" stroke="#ffb02e" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffd48a">SNAPSHOTS</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Snapshots</text>
+    <text x="28" y="186" font-size="17" class="muted">Take a snapshot, list them, roll back,</text>
+    <text x="28" y="210" font-size="17" class="muted">and clean up.</text>
+    <circle cx="258.0" cy="620" r="5" fill="#ffb02e"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="148.0" x2="542" y2="322.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a44"><rect x="520" y="128" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="148.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="152.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">1</text><text x="564" y="152.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">create_vm_snapshot</text></g>
+      <g class="a45"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">2</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">list_vm_snapshots</text></g>
+      <g class="a46"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">3</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">rollback_vm_snapshot</text></g>
+      <g class="a47"><rect x="520" y="302" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="322.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="326.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">4</text><text x="564" y="326.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">delete_vm_snapshot</text></g>
+      <circle class="a48" cx="542" cy="148.0" r="5" fill="#ffd48a"/>
+    </g>
+  </g>
+  <g class="a49" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">08 / 11</text>
+    <rect x="28" y="78" width="118" height="26" rx="13" fill="#3ddc84" fill-opacity=".15" stroke="#3ddc84" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#9ff0c4">MONITORING</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Monitoring</text>
+    <text x="28" y="186" font-size="17" class="muted">Node and guest status, RRD metrics over</text>
+    <text x="28" y="210" font-size="17" class="muted">time, and storage use.</text>
+    <circle cx="276.0" cy="620" r="5" fill="#3ddc84"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="138.0" x2="542" y2="297.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a50"><rect x="520" y="118" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="138.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="142.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">1</text><text x="564" y="142.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_status</text></g>
+      <g class="a51"><rect x="520" y="171" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="191.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="195.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">2</text><text x="564" y="195.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_vm_status</text></g>
+      <g class="a52"><rect x="520" y="224" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="244.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="248.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="564" y="248.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_vm_rrddata</text></g>
+      <g class="a53"><rect x="520" y="277" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="297.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="301.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">4</text><text x="564" y="301.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_storage_status</text></g>
+      <circle class="a54" cx="542" cy="138.0" r="5" fill="#9ff0c4"/>
+      <g class="a55"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">all read-only</text></g>
+    </g>
+  </g>
+  <g class="a56" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">09 / 11</text>
+    <rect x="28" y="78" width="72" height="26" rx="13" fill="#ff8a1f" fill-opacity=".15" stroke="#ff8a1f" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffc48a">TASKS</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Tasks</text>
+    <text x="28" y="186" font-size="17" class="muted">Find running and recent tasks across the</text>
+    <text x="28" y="210" font-size="17" class="muted">cluster or on a node, check one, and</text>
+    <text x="28" y="234" font-size="17" class="muted">read its log.</text>
+    <circle cx="294.0" cy="620" r="5" fill="#ff8a1f"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="148.0" x2="542" y2="322.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a57"><rect x="520" y="128" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="148.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="152.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">1</text><text x="564" y="152.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">list_cluster_tasks</text></g>
+      <g class="a58"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">2</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">list_node_tasks</text></g>
+      <g class="a59"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">3</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">get_task_status</text></g>
+      <g class="a60"><rect x="520" y="302" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="322.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="326.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">4</text><text x="564" y="326.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">get_task_log</text></g>
+      <circle class="a61" cx="542" cy="148.0" r="5" fill="#ffc48a"/>
+    </g>
+  </g>
+  <g class="a62" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">10 / 11</text>
+    <rect x="28" y="78" width="127" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">GUEST AGENT</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Run a command in a guest</text>
+    <text x="28" y="186" font-size="17" class="muted">vm_agent_exec starts the command and</text>
+    <text x="28" y="210" font-size="17" class="muted">returns a PID; vm_agent_exec_status</text>
+    <text x="28" y="234" font-size="17" class="muted">gives the exit code and output.</text>
+    <circle cx="312.0" cy="620" r="5" fill="#3ec7ff"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="206.0" x2="542" y2="264.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a63"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">vm_agent_exec</text><text x="882" y="210.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">returns a PID</text></g>
+      <g class="a64"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">vm_agent_exec_status</text><text x="882" y="268.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">exit code and output</text></g>
+      <circle class="a65" cx="542" cy="206.0" r="5" fill="#a8e4ff"/>
+    </g>
+  </g>
+  <g class="a66" opacity="0">
+    <text x="452" y="44" font-size="13" text-anchor="end" class="mono muted">11 / 11</text>
+    <rect x="28" y="78" width="146" height="26" rx="13" fill="#b58cff" fill-opacity=".15" stroke="#b58cff" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">CLUSTER NODES</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Build cluster nodes</text>
+    <text x="28" y="186" font-size="17" class="muted">Download a cloud image with</text>
+    <text x="28" y="210" font-size="17" class="muted">content=import, build VMs from it with</text>
+    <text x="28" y="234" font-size="17" class="muted">deploy_cloud_vms, and hand the IPs to</text>
+    <text x="28" y="258" font-size="17" class="muted">k3s-mcp-server&#x27;s create_cluster.</text>
+    <circle cx="330.0" cy="620" r="5" fill="#b58cff"/>
+    <g transform="translate(-468 206)">
+      <line x1="542" y1="177.0" x2="542" y2="293.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a67"><rect x="520" y="157" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="177.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="181.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="564" y="181.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">download_url_to_storage</text><text x="882" y="181.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">content=import</text></g>
+      <g class="a68"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">2</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">deploy_cloud_vms</text><text x="882" y="239.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">SSH key, static IP each</text></g>
+      <g class="a69"><rect x="520" y="273" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="293.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="297.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">3</text><text x="564" y="297.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">create_cluster</text><text x="882" y="297.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">k3s-mcp-server</text></g>
+      <circle class="a70" cx="542" cy="177.0" r="5" fill="#d9c6ff"/>
+    </g>
+  </g>
+</svg>

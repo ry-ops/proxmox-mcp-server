@@ -23,7 +23,7 @@
     @keyframes a16 { 0%,22.49% { opacity: 0; transform: translateY(6px); } 23.82%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a16 { animation: a16 22.5s infinite; }
     @keyframes a17 { 0%,22.93% { width: 0px; } 25.60%,100% { width: 10px; } } .a17 { animation: a17 22.5s infinite; }
     @keyframes a18 { 0%,23.02% { opacity: 0; transform: translateY(6px); } 24.36%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a18 { animation: a18 22.5s infinite; }
-    @keyframes a19 { 0%,23.47% { width: 0px; } 26.13%,100% { width: 38px; } } .a19 { animation: a19 22.5s infinite; }
+    @keyframes a19 { 0%,23.47% { width: 0px; } 26.13%,100% { width: 39px; } } .a19 { animation: a19 22.5s infinite; }
     @keyframes a20 { 0%,23.56% { opacity: 0; transform: translateY(6px); } 24.89%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a20 { animation: a20 22.5s infinite; }
     @keyframes a21 { 0%,24.00% { width: 0px; } 26.67%,100% { width: 24px; } } .a21 { animation: a21 22.5s infinite; }
     @keyframes a22 { 0%,24.09% { opacity: 0; transform: translateY(6px); } 25.42%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a22 { animation: a22 22.5s infinite; }
@@ -72,7 +72,7 @@
 
   <rect width="960" height="440" rx="20" fill="#0f1420"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc84"/></marker><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
-  <line x1="48" y1="66" x2="920" y2="66" stroke="#2c3750"/>
+  <line x1="48" y1="66" x2="912" y2="66" stroke="#2c3750"/>
   <text x="48" y="50" font-size="13" font-weight="800" letter-spacing=".14em" fill="url(#hl)" style="fill:url(#hl)">AGENT-TO-AGENT</text><text x="218" y="50" font-size="13" class="muted">proxmox-mcp-server</text>
   <rect x="496" y="92" width="424" height="286" rx="16" fill="#161d2b" stroke="#2c3750"/>
   <circle cx="444.0" cy="412" r="3.5" fill="#2c3750"/>
@@ -83,118 +83,128 @@
   <rect x="44" y="434" width="872" height="3" rx="1.5" fill="#1d2536"/>
   <rect class="a1" x="44" y="434" width="0" height="3" rx="1.5" fill="url(#hl)"/>
   <g class="a2" opacity="1">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">01 / 5</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">01 / 5</text>
     <rect x="48" y="98" width="100" height="26" rx="13" fill="#b58cff" fill-opacity=".15" stroke="#b58cff" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">THE CARD</text>
     <text x="48" y="168" font-size="30" font-weight="800">An identity for other</text>
     <text x="48" y="204" font-size="30" font-weight="800">agents</text>
-    <text x="48" y="244" font-size="15.5" class="muted">agent-card.json is this server&#x27;s identity and</text>
-    <text x="48" y="267" font-size="15.5" class="muted">capability manifest. It lists all 372 Proxmox VE</text>
-    <text x="48" y="290" font-size="15.5" class="muted">tools in 14 skill categories, plus the 89</text>
-    <text x="48" y="313" font-size="15.5" class="muted">Datacenter Manager tools, with authentication</text>
-    <text x="48" y="336" font-size="15.5" class="muted">requirements and MCP protocol details.</text>
+    <text x="48" y="242" font-size="15.5" class="muted">agent-card.json is this server&#x27;s identity and</text>
+    <text x="48" y="265" font-size="15.5" class="muted">capability manifest. It lists all 372 Proxmox VE</text>
+    <text x="48" y="288" font-size="15.5" class="muted">tools in 14 skill categories, plus the 89</text>
+    <text x="48" y="311" font-size="15.5" class="muted">Datacenter Manager tools, with authentication</text>
+    <text x="48" y="334" font-size="15.5" class="muted">requirements and MCP protocol details.</text>
     <circle cx="444.0" cy="412" r="5" fill="#b58cff"/>
-    <rect x="516" y="112" width="384" height="246" rx="12" fill="#0b0f18" stroke="#b58cff" stroke-width="1.5"/>
-    <text x="532" y="140" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">agent-card.json</text>
-    <g class="a3"><text x="532" y="176" font-size="12" class="mono" style="fill:#8b96ad">&quot;name&quot;:</text><text x="676" y="176" font-size="12" class="mono" style="fill:#e6ebf5">&quot;proxmox-mcp-server&quot;</text></g>
-    <g class="a4"><text x="532" y="206" font-size="12" class="mono" style="fill:#8b96ad">&quot;version&quot;:</text><text x="676" y="206" font-size="12" class="mono" style="fill:#e6ebf5">&quot;2.18.3&quot;</text></g>
-    <g class="a5"><text x="532" y="236" font-size="12" class="mono" style="fill:#8b96ad">&quot;protocol&quot;:</text><text x="676" y="236" font-size="12" class="mono" style="fill:#e6ebf5">{&quot;type&quot;: &quot;MCP&quot;, …}</text></g>
-    <g class="a6"><text x="532" y="266" font-size="12" class="mono" style="fill:#8b96ad">&quot;authentication&quot;:</text><text x="676" y="266" font-size="12" class="mono" style="fill:#e6ebf5">[&quot;api_token&quot;, &quot;password&quot;]</text></g>
-    <g class="a7"><text x="532" y="296" font-size="12" class="mono" style="fill:#8b96ad">&quot;skills&quot;:</text><text x="676" y="296" font-size="12" class="mono" style="fill:#d9c6ff">[… 15 categories]</text></g>
-    <g class="a8"><text x="532" y="326" font-size="12" class="mono" style="fill:#8b96ad">&quot;capabilities&quot;:</text><text x="676" y="326" font-size="12" class="mono" style="fill:#d9c6ff">461 tools</text></g>
+    <g>
+      <rect x="516" y="112" width="384" height="246" rx="12" fill="#0b0f18" stroke="#b58cff" stroke-width="1.5"/>
+      <text x="532" y="140" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">agent-card.json</text>
+      <g class="a3"><text x="532" y="176" font-size="12" class="mono" style="fill:#8b96ad">&quot;name&quot;:</text><text x="676" y="176" font-size="12" class="mono" style="fill:#e6ebf5">&quot;proxmox-mcp-server&quot;</text></g>
+      <g class="a4"><text x="532" y="206" font-size="12" class="mono" style="fill:#8b96ad">&quot;version&quot;:</text><text x="676" y="206" font-size="12" class="mono" style="fill:#e6ebf5">&quot;3.1.1&quot;</text></g>
+      <g class="a5"><text x="532" y="236" font-size="12" class="mono" style="fill:#8b96ad">&quot;protocol&quot;:</text><text x="676" y="236" font-size="12" class="mono" style="fill:#e6ebf5">{&quot;type&quot;: &quot;MCP&quot;, …}</text></g>
+      <g class="a6"><text x="532" y="266" font-size="12" class="mono" style="fill:#8b96ad">&quot;authentication&quot;:</text><text x="676" y="266" font-size="12" class="mono" style="fill:#e6ebf5">[&quot;api_token&quot;, &quot;password&quot;]</text></g>
+      <g class="a7"><text x="532" y="296" font-size="12" class="mono" style="fill:#8b96ad">&quot;skills&quot;:</text><text x="676" y="296" font-size="12" class="mono" style="fill:#d9c6ff">[… 15 categories]</text></g>
+      <g class="a8"><text x="532" y="326" font-size="12" class="mono" style="fill:#8b96ad">&quot;capabilities&quot;:</text><text x="676" y="326" font-size="12" class="mono" style="fill:#d9c6ff">461 tools</text></g>
+    </g>
   </g>
   <g class="a9" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">02 / 5</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">02 / 5</text>
     <rect x="48" y="98" width="81" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">SKILLS</text>
     <text x="48" y="168" font-size="30" font-weight="800">Tools by skill</text>
     <text x="48" y="204" font-size="30" font-weight="800">category</text>
-    <text x="48" y="244" font-size="15.5" class="muted">14 Proxmox VE categories, from nodes and VMs to</text>
-    <text x="48" y="267" font-size="15.5" class="muted">SDN and appliances, plus datacenter_manager for</text>
-    <text x="48" y="290" font-size="15.5" class="muted">the Datacenter Manager tools.</text>
+    <text x="48" y="242" font-size="15.5" class="muted">14 Proxmox VE categories, from nodes and VMs to</text>
+    <text x="48" y="265" font-size="15.5" class="muted">SDN and appliances, plus datacenter_manager for</text>
+    <text x="48" y="288" font-size="15.5" class="muted">the Datacenter Manager tools.</text>
     <circle cx="462.0" cy="412" r="5" fill="#3ec7ff"/>
-    <g class="a10"><text x="516" y="129" font-size="11" class="mono" style="fill:#e6ebf5">node</text><text x="696" y="129" font-size="11" text-anchor="end" style="fill:#8b96ad">50</text></g>
-    <rect class="a11" x="516" y="134" width="37" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a12"><text x="516" y="161" font-size="11" class="mono" style="fill:#e6ebf5">virtual_machine</text><text x="696" y="161" font-size="11" text-anchor="end" style="fill:#8b96ad">46</text></g>
-    <rect class="a13" x="516" y="166" width="34" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a14"><text x="516" y="193" font-size="11" class="mono" style="fill:#e6ebf5">container</text><text x="696" y="193" font-size="11" text-anchor="end" style="fill:#8b96ad">28</text></g>
-    <rect class="a15" x="516" y="198" width="21" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a16"><text x="516" y="225" font-size="11" class="mono" style="fill:#e6ebf5">storage</text><text x="696" y="225" font-size="11" text-anchor="end" style="fill:#8b96ad">14</text></g>
-    <rect class="a17" x="516" y="230" width="10" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a18"><text x="516" y="257" font-size="11" class="mono" style="fill:#e6ebf5">cluster</text><text x="696" y="257" font-size="11" text-anchor="end" style="fill:#8b96ad">51</text></g>
-    <rect class="a19" x="516" y="262" width="38" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a20"><text x="516" y="289" font-size="11" class="mono" style="fill:#e6ebf5">access_control</text><text x="696" y="289" font-size="11" text-anchor="end" style="fill:#8b96ad">33</text></g>
-    <rect class="a21" x="516" y="294" width="24" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a22"><text x="516" y="321" font-size="11" class="mono" style="fill:#e6ebf5">firewall</text><text x="696" y="321" font-size="11" text-anchor="end" style="fill:#8b96ad">31</text></g>
-    <rect class="a23" x="516" y="326" width="23" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a24"><text x="516" y="353" font-size="11" class="mono" style="fill:#e6ebf5">disk</text><text x="696" y="353" font-size="11" text-anchor="end" style="fill:#8b96ad">17</text></g>
-    <rect class="a25" x="516" y="358" width="13" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a26"><text x="716" y="129" font-size="11" class="mono" style="fill:#e6ebf5">ceph</text><text x="896" y="129" font-size="11" text-anchor="end" style="fill:#8b96ad">33</text></g>
-    <rect class="a27" x="716" y="134" width="24" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a28"><text x="716" y="161" font-size="11" class="mono" style="fill:#e6ebf5">certificate</text><text x="896" y="161" font-size="11" text-anchor="end" style="fill:#8b96ad">17</text></g>
-    <rect class="a29" x="716" y="166" width="13" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a30"><text x="716" y="193" font-size="11" class="mono" style="fill:#e6ebf5">sdn</text><text x="896" y="193" font-size="11" text-anchor="end" style="fill:#8b96ad">16</text></g>
-    <rect class="a31" x="716" y="198" width="12" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a32"><text x="716" y="225" font-size="11" class="mono" style="fill:#e6ebf5">notification</text><text x="896" y="225" font-size="11" text-anchor="end" style="fill:#8b96ad">23</text></g>
-    <rect class="a33" x="716" y="230" width="17" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a34"><text x="716" y="257" font-size="11" class="mono" style="fill:#e6ebf5">pool</text><text x="896" y="257" font-size="11" text-anchor="end" style="fill:#8b96ad">5</text></g>
-    <rect class="a35" x="716" y="262" width="4" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a36"><text x="716" y="289" font-size="11" class="mono" style="fill:#e6ebf5">appliances</text><text x="896" y="289" font-size="11" text-anchor="end" style="fill:#8b96ad">7</text></g>
-    <rect class="a37" x="716" y="294" width="5" height="5" rx="2.5" fill="#3ec7ff"/>
-    <g class="a38"><text x="716" y="321" font-size="11" class="mono" style="fill:#e6ebf5">datacenter_manager</text><text x="896" y="321" font-size="11" text-anchor="end" style="fill:#8b96ad">89</text></g>
-    <rect class="a39" x="716" y="326" width="66" height="5" rx="2.5" fill="#b58cff"/>
+    <g>
+      <g class="a10"><text x="516" y="129" font-size="11" class="mono" style="fill:#e6ebf5">node</text><text x="696" y="129" font-size="11" text-anchor="end" style="fill:#8b96ad">50</text></g>
+      <rect class="a11" x="516" y="134" width="37" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a12"><text x="516" y="161" font-size="11" class="mono" style="fill:#e6ebf5">virtual_machine</text><text x="696" y="161" font-size="11" text-anchor="end" style="fill:#8b96ad">46</text></g>
+      <rect class="a13" x="516" y="166" width="34" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a14"><text x="516" y="193" font-size="11" class="mono" style="fill:#e6ebf5">container</text><text x="696" y="193" font-size="11" text-anchor="end" style="fill:#8b96ad">28</text></g>
+      <rect class="a15" x="516" y="198" width="21" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a16"><text x="516" y="225" font-size="11" class="mono" style="fill:#e6ebf5">storage</text><text x="696" y="225" font-size="11" text-anchor="end" style="fill:#8b96ad">14</text></g>
+      <rect class="a17" x="516" y="230" width="10" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a18"><text x="516" y="257" font-size="11" class="mono" style="fill:#e6ebf5">cluster</text><text x="696" y="257" font-size="11" text-anchor="end" style="fill:#8b96ad">52</text></g>
+      <rect class="a19" x="516" y="262" width="39" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a20"><text x="516" y="289" font-size="11" class="mono" style="fill:#e6ebf5">access_control</text><text x="696" y="289" font-size="11" text-anchor="end" style="fill:#8b96ad">33</text></g>
+      <rect class="a21" x="516" y="294" width="24" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a22"><text x="516" y="321" font-size="11" class="mono" style="fill:#e6ebf5">firewall</text><text x="696" y="321" font-size="11" text-anchor="end" style="fill:#8b96ad">31</text></g>
+      <rect class="a23" x="516" y="326" width="23" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a24"><text x="516" y="353" font-size="11" class="mono" style="fill:#e6ebf5">disk</text><text x="696" y="353" font-size="11" text-anchor="end" style="fill:#8b96ad">17</text></g>
+      <rect class="a25" x="516" y="358" width="13" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a26"><text x="716" y="129" font-size="11" class="mono" style="fill:#e6ebf5">ceph</text><text x="896" y="129" font-size="11" text-anchor="end" style="fill:#8b96ad">33</text></g>
+      <rect class="a27" x="716" y="134" width="24" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a28"><text x="716" y="161" font-size="11" class="mono" style="fill:#e6ebf5">certificate</text><text x="896" y="161" font-size="11" text-anchor="end" style="fill:#8b96ad">17</text></g>
+      <rect class="a29" x="716" y="166" width="13" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a30"><text x="716" y="193" font-size="11" class="mono" style="fill:#e6ebf5">sdn</text><text x="896" y="193" font-size="11" text-anchor="end" style="fill:#8b96ad">16</text></g>
+      <rect class="a31" x="716" y="198" width="12" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a32"><text x="716" y="225" font-size="11" class="mono" style="fill:#e6ebf5">notification</text><text x="896" y="225" font-size="11" text-anchor="end" style="fill:#8b96ad">23</text></g>
+      <rect class="a33" x="716" y="230" width="17" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a34"><text x="716" y="257" font-size="11" class="mono" style="fill:#e6ebf5">pool</text><text x="896" y="257" font-size="11" text-anchor="end" style="fill:#8b96ad">5</text></g>
+      <rect class="a35" x="716" y="262" width="4" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a36"><text x="716" y="289" font-size="11" class="mono" style="fill:#e6ebf5">appliances</text><text x="896" y="289" font-size="11" text-anchor="end" style="fill:#8b96ad">7</text></g>
+      <rect class="a37" x="716" y="294" width="5" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a38"><text x="716" y="321" font-size="11" class="mono" style="fill:#e6ebf5">datacenter_manager</text><text x="896" y="321" font-size="11" text-anchor="end" style="fill:#8b96ad">89</text></g>
+      <rect class="a39" x="716" y="326" width="66" height="5" rx="2.5" fill="#b58cff"/>
+    </g>
   </g>
   <g class="a40" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">03 / 5</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">03 / 5</text>
     <rect x="48" y="98" width="118" height="26" rx="13" fill="#3ddc84" fill-opacity=".15" stroke="#3ddc84" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#9ff0c4">EVERY TOOL</text>
     <text x="48" y="168" font-size="30" font-weight="800">Each tool, fully</text>
     <text x="48" y="204" font-size="30" font-weight="800">described</text>
-    <text x="48" y="244" font-size="15.5" class="muted">Every capability has its name, description and</text>
-    <text x="48" y="267" font-size="15.5" class="muted">inputs, and read_only and destructive flags, so an</text>
-    <text x="48" y="290" font-size="15.5" class="muted">agent can plan safely before it calls anything.</text>
+    <text x="48" y="242" font-size="15.5" class="muted">Every capability has its name, description and</text>
+    <text x="48" y="265" font-size="15.5" class="muted">inputs, and read_only and destructive flags, so an</text>
+    <text x="48" y="288" font-size="15.5" class="muted">agent can plan safely before it calls anything.</text>
     <circle cx="480.0" cy="412" r="5" fill="#3ddc84"/>
-    <rect x="516" y="112" width="384" height="246" rx="12" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/>
-    <g class="a41"><text x="534" y="148" font-size="12" class="mono" style="fill:#8b96ad">{</text></g>
-    <g class="a42"><text x="534" y="176" font-size="12" class="mono" style="fill:#e6ebf5" xml:space="preserve">  &quot;name&quot;: &quot;clone_vm&quot;,</text></g>
-    <g class="a43"><text x="534" y="204" font-size="12" class="mono" style="fill:#8b96ad" xml:space="preserve">  &quot;description&quot;: &quot;Clone a VM …&quot;,</text></g>
-    <g class="a44"><text x="534" y="232" font-size="12" class="mono" style="fill:#a8e4ff" xml:space="preserve">  &quot;inputs&quot;: [&quot;node&quot;, &quot;vmid&quot;, …],</text></g>
-    <g class="a45"><text x="534" y="260" font-size="12" class="mono" style="fill:#9ff0c4" xml:space="preserve">  &quot;read_only&quot;: false,</text></g>
-    <g class="a46"><text x="534" y="288" font-size="12" class="mono" style="fill:#ffd48a" xml:space="preserve">  &quot;destructive&quot;: false</text></g>
-    <g class="a47"><text x="534" y="316" font-size="12" class="mono" style="fill:#8b96ad">}</text></g>
+    <g>
+      <rect x="516" y="112" width="384" height="246" rx="12" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/>
+      <g class="a41"><text x="534" y="148" font-size="12" class="mono" style="fill:#8b96ad">{</text></g>
+      <g class="a42"><text x="534" y="176" font-size="12" class="mono" style="fill:#e6ebf5" xml:space="preserve">  &quot;name&quot;: &quot;clone_vm&quot;,</text></g>
+      <g class="a43"><text x="534" y="204" font-size="12" class="mono" style="fill:#8b96ad" xml:space="preserve">  &quot;description&quot;: &quot;Clone a VM …&quot;,</text></g>
+      <g class="a44"><text x="534" y="232" font-size="12" class="mono" style="fill:#a8e4ff" xml:space="preserve">  &quot;inputs&quot;: [&quot;node&quot;, &quot;vmid&quot;, …],</text></g>
+      <g class="a45"><text x="534" y="260" font-size="12" class="mono" style="fill:#9ff0c4" xml:space="preserve">  &quot;read_only&quot;: false,</text></g>
+      <g class="a46"><text x="534" y="288" font-size="12" class="mono" style="fill:#ffd48a" xml:space="preserve">  &quot;destructive&quot;: false</text></g>
+      <g class="a47"><text x="534" y="316" font-size="12" class="mono" style="fill:#8b96ad">}</text></g>
+    </g>
   </g>
   <g class="a48" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">04 / 5</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">04 / 5</text>
     <rect x="48" y="98" width="100" height="26" rx="13" fill="#ffb02e" fill-opacity=".15" stroke="#ffb02e" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffd48a">NO DRIFT</text>
     <text x="48" y="168" font-size="30" font-weight="800">It can&#x27;t fall out of</text>
     <text x="48" y="204" font-size="30" font-weight="800">date</text>
-    <text x="48" y="244" font-size="15.5" class="muted">A test fails if the card drifts from the tool</text>
-    <text x="48" y="267" font-size="15.5" class="muted">registry or the package version, so what other</text>
-    <text x="48" y="290" font-size="15.5" class="muted">agents discover is what the server serves.</text>
+    <text x="48" y="242" font-size="15.5" class="muted">A test fails if the card drifts from the tool</text>
+    <text x="48" y="265" font-size="15.5" class="muted">registry or the package version, so what other</text>
+    <text x="48" y="288" font-size="15.5" class="muted">agents discover is what the server serves.</text>
     <circle cx="498.0" cy="412" r="5" fill="#ffb02e"/>
-    <g class="a49"><rect x="516" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><text x="572" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#d9c6ff">agent-card.json</text></g>
-    <g class="a50"><rect x="648" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><text x="704" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#ffc48a">tool registry</text></g>
-    <g class="a51"><text x="638" y="165" font-size="16" text-anchor="middle" font-weight="800" style="fill:#8b96ad">=</text></g>
-    <g class="a52"><rect x="780" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="836" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#a8e4ff">version</text></g>
-    <g class="a53"><text x="770" y="165" font-size="16" text-anchor="middle" font-weight="800" style="fill:#8b96ad">=</text></g>
-    <g class="a54"><rect x="516" y="232" width="384" height="96" rx="10" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/><text x="530" y="260" font-size="12" class="mono" style="fill:#e6ebf5">$ uv run pytest</text><text x="530" y="286" font-size="12" class="mono" style="fill:#8b96ad">test_agent_card_matches_registry</text></g>
-    <g class="a55"><text x="530" y="312" font-size="12" font-weight="700" class="mono" style="fill:#9ff0c4">passed</text><path d="M870 300 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g>
+      <g class="a49"><rect x="516" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><text x="572" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#d9c6ff">agent-card.json</text></g>
+      <g class="a50"><rect x="648" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><text x="704" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#ffc48a">tool registry</text></g>
+      <g class="a51"><text x="638" y="165" font-size="16" text-anchor="middle" font-weight="800" style="fill:#8b96ad">=</text></g>
+      <g class="a52"><rect x="780" y="132" width="112" height="54" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><text x="836" y="164" font-size="11.5" text-anchor="middle" font-weight="700" style="fill:#a8e4ff">version</text></g>
+      <g class="a53"><text x="770" y="165" font-size="16" text-anchor="middle" font-weight="800" style="fill:#8b96ad">=</text></g>
+      <g class="a54"><rect x="516" y="232" width="384" height="96" rx="10" fill="#0b0f18" stroke="#2c3750" stroke-width="1.5"/><text x="530" y="260" font-size="12" class="mono" style="fill:#e6ebf5">$ uv run pytest</text><text x="530" y="286" font-size="12" class="mono" style="fill:#8b96ad">test_agent_card_matches_registry</text></g>
+      <g class="a55"><text x="530" y="312" font-size="12" font-weight="700" class="mono" style="fill:#9ff0c4">passed</text><path d="M870 300 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </g>
   </g>
   <g class="a56" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">05 / 5</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">05 / 5</text>
     <rect x="48" y="98" width="81" height="26" rx="13" fill="#ff8a1f" fill-opacity=".15" stroke="#ff8a1f" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffc48a">USE IT</text>
     <text x="48" y="168" font-size="30" font-weight="800">Discover, call,</text>
     <text x="48" y="204" font-size="30" font-weight="800">orchestrate</text>
-    <text x="48" y="244" font-size="15.5" class="muted">Read the card to discover the skills, call the</text>
-    <text x="48" y="267" font-size="15.5" class="muted">tools over MCP, and hand results to other agents.</text>
-    <text x="48" y="290" font-size="15.5" class="muted">Examples for each are below.</text>
+    <text x="48" y="242" font-size="15.5" class="muted">Read the card to discover the skills, call the</text>
+    <text x="48" y="265" font-size="15.5" class="muted">tools over MCP, and hand results to other agents.</text>
+    <text x="48" y="288" font-size="15.5" class="muted">Examples for each are below.</text>
     <circle cx="516.0" cy="412" r="5" fill="#ff8a1f"/>
-    <g class="a57"><rect x="516" y="120" width="384" height="60" rx="12" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="546" cy="150" r="15" fill="#b58cff" fill-opacity=".2" stroke="#b58cff"/><text x="546" y="155" font-size="14" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="576" y="146" font-size="14" font-weight="800" style="fill:#d9c6ff">discover</text><text x="576" y="166" font-size="11.5" class="mono" style="fill:#8b96ad">json.load(agent-card.json)</text></g>
-    <circle class="a58" cx="546" cy="180" r="4" fill="#b58cff"/>
-    <g class="a59"><rect x="516" y="204" width="384" height="60" rx="12" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="546" cy="234" r="15" fill="#3ec7ff" fill-opacity=".2" stroke="#3ec7ff"/><text x="546" y="239" font-size="14" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="576" y="230" font-size="14" font-weight="800" style="fill:#a8e4ff">call</text><text x="576" y="250" font-size="11.5" class="mono" style="fill:#8b96ad">session.call_tool(&quot;list_vms&quot;)</text></g>
-    <circle class="a60" cx="546" cy="264" r="4" fill="#3ec7ff"/>
-    <g class="a61"><rect x="516" y="288" width="384" height="60" rx="12" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="546" cy="318" r="15" fill="#3ddc84" fill-opacity=".2" stroke="#3ddc84"/><text x="546" y="323" font-size="14" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="576" y="314" font-size="14" font-weight="800" style="fill:#9ff0c4">orchestrate</text><text x="576" y="334" font-size="11.5" class="mono" style="fill:#8b96ad">snapshot, then hand off</text></g>
+    <g>
+      <g class="a57"><rect x="516" y="120" width="384" height="60" rx="12" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="546" cy="150" r="15" fill="#b58cff" fill-opacity=".2" stroke="#b58cff"/><text x="546" y="155" font-size="14" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="576" y="146" font-size="14" font-weight="800" style="fill:#d9c6ff">discover</text><text x="576" y="166" font-size="11.5" class="mono" style="fill:#8b96ad">json.load(agent-card.json)</text></g>
+      <circle class="a58" cx="546" cy="180" r="4" fill="#b58cff"/>
+      <g class="a59"><rect x="516" y="204" width="384" height="60" rx="12" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="546" cy="234" r="15" fill="#3ec7ff" fill-opacity=".2" stroke="#3ec7ff"/><text x="546" y="239" font-size="14" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="576" y="230" font-size="14" font-weight="800" style="fill:#a8e4ff">call</text><text x="576" y="250" font-size="11.5" class="mono" style="fill:#8b96ad">session.call_tool(&quot;list_vms&quot;)</text></g>
+      <circle class="a60" cx="546" cy="264" r="4" fill="#3ec7ff"/>
+      <g class="a61"><rect x="516" y="288" width="384" height="60" rx="12" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="546" cy="318" r="15" fill="#3ddc84" fill-opacity=".2" stroke="#3ddc84"/><text x="546" y="323" font-size="14" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="576" y="314" font-size="14" font-weight="800" style="fill:#9ff0c4">orchestrate</text><text x="576" y="334" font-size="11.5" class="mono" style="fill:#8b96ad">snapshot, then hand off</text></g>
+    </g>
   </g>
 </svg>

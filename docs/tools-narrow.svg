@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 706" width="480" height="706" role="img" aria-labelledby="t d">
+  <title id="t">The whole API, not a demo</title>
+  <desc id="d">The whole API, not a demo. 372 tools across 14 areas: nodes, QEMU VMs, LXC containers, storage and backup, cluster and HA, access control, firewall, disks, Ceph, ACME, SDN, notifications, pools and appliances.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #e6ebf5; }
+    .muted { fill: #8b96ad; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @keyframes a1 { 0% { width: 0; } 100% { width: 432px; } } .a1 { animation: a1 10.0s linear infinite; }
+    @keyframes a2 { 0% { opacity: 0; transform: translateX(24px); } 4.00%,95.50% { opacity: 1; transform: translateX(0); } 99.50%,100% { opacity: 0; transform: translateX(-24px); } } .a2 { animation: a2 10.0s infinite; }
+    @keyframes a3 { 0%,1.00% { opacity: 0; transform: translateY(6px); } 4.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a3 { animation: a3 10.0s infinite; }
+    @keyframes a4 { 0%,5.00% { opacity: 0; transform: translateY(6px); } 8.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a4 { animation: a4 10.0s infinite; }
+    @keyframes a5 { 0%,6.20% { opacity: 0; transform: translateY(6px); } 9.20%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a5 { animation: a5 10.0s infinite; }
+    @keyframes a6 { 0%,7.40% { opacity: 0; transform: translateY(6px); } 10.40%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a6 { animation: a6 10.0s infinite; }
+    @keyframes a7 { 0%,8.60% { opacity: 0; transform: translateY(6px); } 11.60%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a7 { animation: a7 10.0s infinite; }
+    @keyframes a8 { 0%,9.80% { opacity: 0; transform: translateY(6px); } 12.80%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a8 { animation: a8 10.0s infinite; }
+    @keyframes a9 { 0%,11.00% { opacity: 0; transform: translateY(6px); } 14.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a9 { animation: a9 10.0s infinite; }
+    @keyframes a10 { 0%,12.20% { opacity: 0; transform: translateY(6px); } 15.20%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a10 { animation: a10 10.0s infinite; }
+    @keyframes a11 { 0%,13.40% { opacity: 0; transform: translateY(6px); } 16.40%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a11 { animation: a11 10.0s infinite; }
+    @keyframes a12 { 0%,14.60% { opacity: 0; transform: translateY(6px); } 17.60%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a12 { animation: a12 10.0s infinite; }
+    @keyframes a13 { 0%,15.80% { opacity: 0; transform: translateY(6px); } 18.80%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a13 { animation: a13 10.0s infinite; }
+    @keyframes a14 { 0%,17.00% { opacity: 0; transform: translateY(6px); } 20.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a14 { animation: a14 10.0s infinite; }
+    @keyframes a15 { 0%,18.20% { opacity: 0; transform: translateY(6px); } 21.20%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a15 { animation: a15 10.0s infinite; }
+    @keyframes a16 { 0%,19.40% { opacity: 0; transform: translateY(6px); } 22.40%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a16 { animation: a16 10.0s infinite; }
+    @keyframes a17 { 0%,20.60% { opacity: 0; transform: translateY(6px); } 23.60%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a17 { animation: a17 10.0s infinite; }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <rect width="480" height="706" rx="20" fill="#0f1420"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc84"/></marker><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
+  <line x1="28" y1="60" x2="452" y2="60" stroke="#2c3750"/>
+  <text x="28" y="44" font-size="13" font-weight="800" letter-spacing=".14em" fill="url(#hl)" style="fill:url(#hl)">PROXMOX MCP</text>
+  <rect x="28" y="356" width="424" height="286" rx="16" fill="#161d2b" stroke="#2c3750"/>
+  <rect x="24" y="700" width="432" height="3" rx="1.5" fill="#1d2536"/>
+  <rect class="a1" x="24" y="700" width="0" height="3" rx="1.5" fill="url(#hl)"/>
+  <g>
+    <rect x="28" y="78" width="100" height="26" rx="13" fill="#b58cff" fill-opacity=".15" stroke="#b58cff" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">COVERAGE</text>
+    <text x="28" y="148" font-size="28" font-weight="800">The whole API, not a</text>
+    <text x="28" y="182" font-size="28" font-weight="800">demo</text>
+    <text x="28" y="220" font-size="17" class="muted">372 tools across 14 areas: nodes, QEMU</text>
+    <text x="28" y="244" font-size="17" class="muted">VMs, LXC containers, storage and backup,</text>
+    <text x="28" y="268" font-size="17" class="muted">cluster and HA, access control,</text>
+    <text x="28" y="292" font-size="17" class="muted">firewall, disks, Ceph, ACME, SDN,</text>
+    <text x="28" y="316" font-size="17" class="muted">notifications, pools and appliances.</text>
+    <g transform="translate(-468 264)">
+      <g class="a3"><text x="708.0" y="162" font-size="58" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">372</text><text x="708.0" y="186" font-size="13" text-anchor="middle" style="fill:#8b96ad">tools</text></g>
+      <g class="a4"><rect x="518" y="208" width="89" height="32" rx="8" fill="#ff8a1f" fill-opacity=".16" stroke="#ff8a1f" stroke-opacity=".7"/><text x="562.5" y="229" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">nodes</text></g>
+      <g class="a5"><rect x="615" y="208" width="89" height="32" rx="8" fill="#3ec7ff" fill-opacity=".16" stroke="#3ec7ff" stroke-opacity=".7"/><text x="659.5" y="229" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">QEMU VMs</text></g>
+      <g class="a6"><rect x="712" y="208" width="89" height="32" rx="8" fill="#3ddc84" fill-opacity=".16" stroke="#3ddc84" stroke-opacity=".7"/><text x="756.5" y="229" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">LXC</text></g>
+      <g class="a7"><rect x="809" y="208" width="89" height="32" rx="8" fill="#b58cff" fill-opacity=".16" stroke="#b58cff" stroke-opacity=".7"/><text x="853.5" y="229" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">storage</text></g>
+      <g class="a8"><rect x="518" y="248" width="89" height="32" rx="8" fill="#ffb02e" fill-opacity=".16" stroke="#ffb02e" stroke-opacity=".7"/><text x="562.5" y="269" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">cluster + HA</text></g>
+      <g class="a9"><rect x="615" y="248" width="89" height="32" rx="8" fill="#ff5c6e" fill-opacity=".16" stroke="#ff5c6e" stroke-opacity=".7"/><text x="659.5" y="269" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">access</text></g>
+      <g class="a10"><rect x="712" y="248" width="89" height="32" rx="8" fill="#a8e4ff" fill-opacity=".16" stroke="#a8e4ff" stroke-opacity=".7"/><text x="756.5" y="269" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">firewall</text></g>
+      <g class="a11"><rect x="809" y="248" width="89" height="32" rx="8" fill="#ff8a1f" fill-opacity=".16" stroke="#ff8a1f" stroke-opacity=".7"/><text x="853.5" y="269" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">disks</text></g>
+      <g class="a12"><rect x="518" y="288" width="89" height="32" rx="8" fill="#3ec7ff" fill-opacity=".16" stroke="#3ec7ff" stroke-opacity=".7"/><text x="562.5" y="309" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">Ceph</text></g>
+      <g class="a13"><rect x="615" y="288" width="89" height="32" rx="8" fill="#3ddc84" fill-opacity=".16" stroke="#3ddc84" stroke-opacity=".7"/><text x="659.5" y="309" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">ACME</text></g>
+      <g class="a14"><rect x="712" y="288" width="89" height="32" rx="8" fill="#b58cff" fill-opacity=".16" stroke="#b58cff" stroke-opacity=".7"/><text x="756.5" y="309" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">SDN</text></g>
+      <g class="a15"><rect x="809" y="288" width="89" height="32" rx="8" fill="#ffb02e" fill-opacity=".16" stroke="#ffb02e" stroke-opacity=".7"/><text x="853.5" y="309" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">notifications</text></g>
+      <g class="a16"><rect x="615" y="328" width="89" height="32" rx="8" fill="#ff5c6e" fill-opacity=".16" stroke="#ff5c6e" stroke-opacity=".7"/><text x="659.5" y="349" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">pools</text></g>
+      <g class="a17"><rect x="712" y="328" width="89" height="32" rx="8" fill="#a8e4ff" fill-opacity=".16" stroke="#a8e4ff" stroke-opacity=".7"/><text x="756.5" y="349" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">appliances</text></g>
+    </g>
+  </g>
+</svg>
