@@ -17,7 +17,7 @@ All notable changes to this project are documented here. The format is based on
   why, instead of passing on a request Proxmox rejects. `update_backup_job` still takes them: there
   Proxmox replaces the job's old selection. The `vmid` description no longer suggests `'all'`.
 - **`vm_agent_exec` refuses calls that Proxmox VE would garble, and says how to fix them.**
-  Checked on a Proxmox VE 9.3 lab node:
+  Reported by @AdoneyGalvan in #165. Checked on a Proxmox VE 9.3 lab node:
   - An unsplit command (`command` `docker ps` with no `args`) made the guest agent look for a
     program named "docker ps". Its error text has curly quotes, which pvedaemon can't send back,
     so the call failed with a bare `596 Broken pipe`. Now a command with spaces and no `args` is
