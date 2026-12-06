@@ -306,7 +306,7 @@ config.local.*
 # Generated documentation
 docs/_build/
 docs/.doctrees/
-site/
+# site/ holds the Pages generator (site/build.py); its output goes to _site/, ignored below
 
 # ========================================
 # CI/CD
