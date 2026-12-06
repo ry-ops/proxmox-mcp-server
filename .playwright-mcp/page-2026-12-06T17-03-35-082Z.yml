@@ -1,0 +1,962 @@
+- article [ref=f8e2]:
+  - paragraph [ref=f8e3]:
+    - 'img "proxmox-mcp-server between an AI assistant and a three-node Proxmox cluster. Three requests in turn: clone_vm and start_vm bring up web-02 on pve2; set_vm_config with dry_run previews memory 4096 to 8192 and sends nothing; stop_vm on protected VM 104 is refused. A strip lists the trust controls: read-only mode, dry run on any write, protected guests, audit log, TLS checked, untrusted text marked. Badges: 372 Proxmox VE tools, 89 Datacenter Manager tools, tested live on Proxmox VE 9.3." [ref=f8e6]'
+  - paragraph [ref=f8e7]:
+    - link [ref=f8e8] [cursor=pointer]:
+      - /url: https://github.com/ry-ops/proxmox-mcp-server/releases
+      - img "Release" [ref=f8e9]
+    - link [ref=f8e10] [cursor=pointer]:
+      - /url: ROADMAP.md#live-testing
+      - 'img "Proxmox VE 9.3: tested live" [ref=f8e11]'
+    - link [ref=f8e12] [cursor=pointer]:
+      - /url: https://camo.githubusercontent.com/a3758928d04e01d580ee46e8f99e4e465474478c5ce36fb0efce51fc902172f5/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f746f6f6c732d3337322d666638613166
+      - img "372 tools" [ref=f8e13]
+    - link [ref=f8e14] [cursor=pointer]:
+      - /url: "#pdm"
+      - 'img "Proxmox Datacenter Manager: 89 tools" [ref=f8e15]'
+    - link [ref=f8e16] [cursor=pointer]:
+      - /url: "#deploy"
+      - img "Deploy Ubuntu, Kali and PDM by asking; Windows 11 untested" [ref=f8e17]
+    - link [ref=f8e18] [cursor=pointer]:
+      - /url: https://www.python.org/downloads/
+      - img "Python 3.10+" [ref=f8e19]
+    - link [ref=f8e20] [cursor=pointer]:
+      - /url: https://modelcontextprotocol.io/
+      - img "MCP SDK 2.x" [ref=f8e21]
+    - link [ref=f8e22] [cursor=pointer]:
+      - /url: https://github.com/ry-ops/proxmox-mcp-server/pkgs/container/proxmox-mcp-server
+      - img "Docker image on ghcr.io" [ref=f8e23]
+    - link [ref=f8e24] [cursor=pointer]:
+      - /url: https://scorecard.dev/viewer/?uri=github.com/ry-ops/proxmox-mcp-server
+      - img "OpenSSF Scorecard" [ref=f8e25]
+  - paragraph [ref=f8e26]: "proxmox-mcp-server is an open-source MCP server that lets Claude and other AI assistants manage Proxmox VE: 372 tools across VMs, containers, storage, clusters, Ceph, SDN and more, plus 89 for Proxmox Datacenter Manager. It is built to be trusted: read-only mode, dry runs, protected guests, an audit log, TLS checked by default, and untrusted text marked as data."
+  - paragraph [ref=f8e27]:
+    - subscript [ref=f8e28]:
+      - text: "Tested live on Proxmox VE 9.2.24 and 9.3.1 (single node): reads, writes and the Ubuntu, Kali and Datacenter Manager deploys."
+      - link "What was run" [ref=f8e29] [cursor=pointer]:
+        - /url: ROADMAP.md#live-testing
+      - text: .
+  - paragraph [ref=f8e30]:
+    - link "Quick start" [ref=f8e31] [cursor=pointer]:
+      - /url: "#quick-start"
+    - text: ·
+    - link "Talk to it" [ref=f8e32] [cursor=pointer]:
+      - /url: "#talk"
+    - text: ·
+    - link "Safety" [ref=f8e33] [cursor=pointer]:
+      - /url: "#read-only"
+    - text: ·
+    - link "What to look for" [ref=f8e34] [cursor=pointer]:
+      - /url: "#checklist"
+    - text: ·
+    - link "372 tools" [ref=f8e35] [cursor=pointer]:
+      - /url: "#tools"
+    - text: ·
+    - link "Deploy by asking" [ref=f8e36] [cursor=pointer]:
+      - /url: "#deploy"
+    - text: ·
+    - link "Datacenter Manager" [ref=f8e37] [cursor=pointer]:
+      - /url: "#pdm"
+    - text: ·
+    - link "FAQ" [ref=f8e38] [cursor=pointer]:
+      - /url: "#faq"
+    - text: ·
+    - link "Configuration" [ref=f8e39] [cursor=pointer]:
+      - /url: docs/CONFIGURATION.md
+    - text: ·
+    - link "Troubleshooting" [ref=f8e40] [cursor=pointer]:
+      - /url: docs/TROUBLESHOOTING.md
+  - separator [ref=f8e41]
+  - heading "✨ Highlights" [level=2] [ref=f8e42]
+  - paragraph [ref=f8e43]:
+    - 'img "A tour of the highlights, one animated slide each: deploy an OS by asking, every cluster through Datacenter Manager, 372 tools across 14 areas, built-in prompts, waiting for long tasks, toolsets, stdio or HTTP with per-client roles, and the A2A agent card." [ref=f8e46]'
+  - paragraph
+  - heading "💬 Talk to your cluster" [level=2] [ref=f8e47]
+  - paragraph [ref=f8e48]:
+    - 'img "Talk to your cluster: four questions and the tools that answer them, each labelled read-only or destructive. Which guests use the most memory (get_cluster_resources); run df -h / inside VM 120 (vm_agent_exec, then vm_agent_exec_status); what failed overnight (list_cluster_tasks, get_task_log); draw my lab (get_cluster_topology as mermaid)." [ref=f8e51]'
+  - paragraph [ref=f8e52]: "Once it's connected, just ask:"
+  - blockquote [ref=f8e53]:
+    - paragraph [ref=f8e54]:
+      - emphasis [ref=f8e55]: "\"Can you list all VMs in my Proxmox cluster?\""
+      - emphasis [ref=f8e56]: "\"What's the status of VM 100 on node pve1?\""
+      - emphasis [ref=f8e57]: "\"Create a snapshot called 'backup-2025' for VM 100 on pve1.\""
+      - emphasis [ref=f8e58]: "\"Show me the storage usage on all nodes.\""
+      - emphasis [ref=f8e59]: "\"List all running tasks in the cluster.\""
+      - emphasis [ref=f8e60]: "\"Clone VM 9000 to a new VM called web-02 and start it.\""
+      - emphasis [ref=f8e61]:
+        - text: "\"Run"
+        - code [ref=f8e62]: df -h
+        - text: inside VM 120 using the guest agent and show me the output."
+      - emphasis [ref=f8e63]: "\"Make three Ubuntu VMs on pve1 at 192.168.1.181–183 with my SSH key, ready for a K3s cluster.\""
+  - paragraph [ref=f8e64]:
+    - text: There are more worked examples in
+    - link "USAGE.md" [ref=f8e65] [cursor=pointer]:
+      - /url: USAGE.md
+    - text: .
+  - paragraph
+  - paragraph
+  - heading "🚀 Quick start" [level=2] [ref=f8e66]
+  - paragraph [ref=f8e67]:
+    - text: You need
+    - strong [ref=f8e68]: Python 3.10+
+    - text: with
+    - link [ref=f8e69] [cursor=pointer]:
+      - /url: https://github.com/astral-sh/uv
+      - code [ref=f8e70]: uv
+    - text: ", or Docker, and"
+    - strong [ref=f8e71]: Proxmox VE 6.0 or later
+    - text: .
+  - generic [ref=f8e72]:
+    - paragraph [ref=f8e73]: Warning
+    - paragraph [ref=f8e76]:
+      - strong [ref=f8e77]:
+        - code [ref=f8e78]: pip install proxmox-mcp-server
+        - text: installs a different project.
+      - text: The
+      - code [ref=f8e79]: proxmox-mcp-server
+      - text: package on PyPI is unrelated to this repository. Install this server from a
+      - link "release" [ref=f8e80] [cursor=pointer]:
+        - /url: https://github.com/ry-ops/proxmox-mcp-server/releases/latest
+      - text: ", a clone or"
+      - code [ref=f8e81]: ghcr.io/ry-ops/proxmox-mcp-server
+      - text: ", as below."
+  - paragraph [ref=f8e82]:
+    - strong [ref=f8e83]: 1. Make an API token.
+    - text: In the Proxmox UI, go to
+    - strong [ref=f8e84]: Datacenter → Permissions → API Tokens → Add
+    - text: . For full access, uncheck
+    - emphasis [ref=f8e85]: Privilege Separation
+    - text: so the token inherits your user's permissions. Copy the secret; you won't see it again. The full token ID looks like
+    - code [ref=f8e86]: root@pam!automation
+    - text: .
+  - paragraph [ref=f8e87]:
+    - strong [ref=f8e88]: 2. Run the server
+    - text: "with one of these:"
+  - group [ref=f8e89]:
+    - generic "Claude Desktop, one click" [ref=f8e90] [cursor=pointer]
+    - paragraph [ref=f8e91]:
+      - text: Download
+      - code [ref=f8e92]: proxmox-mcp-server-<version>.mcpb
+      - text: from the
+      - link "latest release" [ref=f8e93] [cursor=pointer]:
+        - /url: https://github.com/ry-ops/proxmox-mcp-server/releases/latest
+      - text: "and open it: Claude Desktop installs it and shows a settings form (host, user, token, certificate fingerprint and the guardrails). It needs no Python of your own: Claude Desktop installs the locked dependencies with"
+      - code [ref=f8e94]: uv
+      - text: . The bundle starts
+      - strong [ref=f8e95]: read-only
+      - text: ; untick
+      - emphasis [ref=f8e96]: Read-only
+      - text: "to let Claude make changes. Check where it came from first:"
+    - generic [ref=f8e97]: gh attestation verify proxmox-mcp-server-<version>.mcpb --repo ry-ops/proxmox-mcp-server
+  - group [ref=f8e99]:
+    - generic "uv, from a clone" [ref=f8e100] [cursor=pointer]
+  - group [ref=f8e101]:
+    - generic "Docker" [ref=f8e102] [cursor=pointer]
+  - paragraph [ref=f8e103]:
+    - strong [ref=f8e104]: 3. Connect your MCP client.
+    - text: For Claude Desktop, edit
+    - code [ref=f8e105]: ~/Library/Application Support/Claude/claude_desktop_config.json
+    - text: on macOS, or
+    - code [ref=f8e106]: "%APPDATA%/Claude/claude_desktop_config.json"
+    - text: "on Windows:"
+  - group [ref=f8e107]:
+    - generic "uv + API token (recommended)" [ref=f8e108] [cursor=pointer]
+    - generic [ref=f8e110]:
+      - text: "{ \"mcpServers\": { \"proxmox\": { \"command\":"
+      - generic [ref=f8e111]: "\"uv\""
+      - text: ", \"args\": ["
+      - generic [ref=f8e112]: "\"--directory\""
+      - text: ","
+      - generic [ref=f8e113]: "\"/absolute/path/to/proxmox-mcp-server\""
+      - text: ","
+      - generic [ref=f8e114]: "\"run\""
+      - text: ","
+      - generic [ref=f8e115]: "\"proxmox-mcp-server\""
+      - text: "], \"env\": { \"PROXMOX_HOST\":"
+      - generic [ref=f8e116]: "\"192.168.1.100\""
+      - text: ", \"PROXMOX_USER\":"
+      - generic [ref=f8e117]: "\"root@pam\""
+      - text: ", \"PROXMOX_TOKEN_NAME\":"
+      - generic [ref=f8e118]: "\"automation\""
+      - text: ", \"PROXMOX_TOKEN_VALUE\":"
+      - generic [ref=f8e119]: "\"your-token-value-here\""
+      - text: ", \"PROXMOX_TLS_FINGERPRINT\":"
+      - generic [ref=f8e120]: "\"AB:CD:…\""
+      - text: "} } } }"
+    - paragraph [ref=f8e121]:
+      - text: Use the
+      - strong [ref=f8e122]: absolute
+      - text: path to your clone.
+  - group [ref=f8e123]:
+    - generic "uv + password" [ref=f8e124] [cursor=pointer]
+  - group [ref=f8e125]:
+    - generic "Docker" [ref=f8e126] [cursor=pointer]
+  - group [ref=f8e127]:
+    - generic "Claude Code" [ref=f8e128] [cursor=pointer]
+  - paragraph [ref=f8e129]:
+    - strong [ref=f8e130]: 4. Restart your client completely
+    - text: (quit it, don't just close the window), and ask it to list your VMs. More detail in
+    - link "QUICKSTART.md" [ref=f8e131] [cursor=pointer]:
+      - /url: QUICKSTART.md
+    - text: and
+    - link "SETUP.md" [ref=f8e132] [cursor=pointer]:
+      - /url: SETUP.md
+    - text: .
+  - paragraph [ref=f8e133]:
+    - code [ref=f8e134]: PROXMOX_TLS_FINGERPRINT
+    - text: is the node certificate's SHA-256 fingerprint, from the node's
+    - strong [ref=f8e135]: System > Certificates
+    - text: ". Not sure of it? Start the server without it: it stops and prints the fingerprint your node presented, ready to paste once you've confirmed it. A CA bundle works instead; see"
+    - link "TLS" [ref=f8e136] [cursor=pointer]:
+      - /url: "#pin"
+    - text: .
+  - paragraph
+  - paragraph
+  - heading "🔒 Built to be trusted" [level=2] [ref=f8e137]
+  - paragraph
+  - paragraph [ref=f8e138]:
+    - 'img "The trust deck, one animated slide each: three modes (372 tools by default, 294 without destructive tools, 159 read-only); protected guests; dry run on any write, showing each setting''s current and new value; four switches (no delete, no power, no guest exec, no secrets) plus a deny list; the audit log, with secrets written as ***; untrusted text from guests and other admins marked as data, with instruction-like text quoted as a warning; TLS pinned by fingerprint or checked against a CA, or the server won''t start; two locks, read-only mode plus a PVEAuditor token; and a verifiable supply chain: signed images, build provenance and SBOM, pinned Actions, signed commits, OpenSSF Scorecard." [ref=f8e141]'
+  - paragraph [ref=f8e142]: A model can misread a request, and text it reads can try to steer it. So the server doesn't rely on the model to be careful; every limit below is enforced in code, and tests check each one.
+  - list [ref=f8e143]:
+    - listitem [ref=f8e144]:
+      - strong [ref=f8e145]: Three modes.
+      - text: All 372 tools by default; 294 with
+      - code [ref=f8e146]: PROXMOX_NO_DESTRUCTIVE=true
+      - text: ; only the 159 read tools with
+      - code [ref=f8e147]: PROXMOX_READ_ONLY=true
+      - text: ", which the API client enforces too."
+    - listitem [ref=f8e148]:
+      - strong [ref=f8e149]: Protected guests.
+      - code [ref=f8e150]: PROXMOX_PROTECTED_VMIDS=100,101,9000-9010
+      - text: ": no tool may power, change, snapshot, migrate or delete them."
+    - listitem [ref=f8e151]:
+      - strong [ref=f8e152]: Dry run any write.
+      - code [ref=f8e153]: dry_run
+      - text: returns the request a write would send, with each setting's current and new value, and sends nothing.
+    - listitem [ref=f8e154]:
+      - strong [ref=f8e155]: Switches and a deny list.
+      - text: Turn off one kind of action, or single tools by name (
+      - link "below" [ref=f8e156] [cursor=pointer]:
+        - /url: "#gates"
+      - text: ).
+    - listitem [ref=f8e157]:
+      - strong [ref=f8e158]: Audit log.
+      - code [ref=f8e159]: PROXMOX_AUDIT_LOG
+      - text: writes one JSON line per write call, with secrets as
+      - code [ref=f8e160]: "***"
+      - text: .
+    - listitem [ref=f8e161]:
+      - strong [ref=f8e162]: Untrusted text is marked.
+      - text: Guest descriptions, comments, guest-agent output and log lines come back marked as data, text that reads like orders to an AI is quoted as a warning, and hidden Unicode is removed.
+    - listitem [ref=f8e163]:
+      - strong [ref=f8e164]: TLS checked by default.
+      - text: The server won't send a token until a pinned fingerprint or a CA has checked the certificate.
+    - listitem [ref=f8e165]:
+      - strong [ref=f8e166]: Verifiable builds.
+      - text: Images are signed with Sigstore and carry build provenance and an SBOM; Actions are pinned to commits and commits to
+      - code [ref=f8e167]: main
+      - text: are signed.
+      - link "Verify what you run" [ref=f8e168] [cursor=pointer]:
+        - /url: SECURITY.md#verify-what-you-run
+      - text: .
+  - paragraph [ref=f8e169]:
+    - text: Every control, with its exact behaviour and limits, is in
+    - strong [ref=f8e170]:
+      - link "docs/SAFETY.md" [ref=f8e171] [cursor=pointer]:
+        - /url: docs/SAFETY.md
+    - text: . To report a vulnerability, see
+    - link "SECURITY.md" [ref=f8e172] [cursor=pointer]:
+      - /url: SECURITY.md
+    - text: .
+  - paragraph
+  - heading "🎚️ Switch off one kind of action" [level=3] [ref=f8e173]
+  - paragraph [ref=f8e174]: "Between all writes and read-only there are four switches, each off by default:"
+  - table [ref=f8e176]:
+    - rowgroup [ref=f8e177]:
+      - row [ref=f8e178]:
+        - columnheader "Setting" [ref=f8e179]
+        - columnheader "Switches off" [ref=f8e180]
+        - columnheader "Tools hidden" [ref=f8e181]
+    - rowgroup [ref=f8e182]:
+      - row [ref=f8e183]:
+        - cell [ref=f8e184]:
+          - code [ref=f8e185]: PROXMOX_NO_DELETE=true
+        - cell "Deleting anything (guests, snapshots, storage, users, rules, pools…), wiping or unlinking disks, reverting pending network changes, revoking certificates" [ref=f8e186]
+        - cell "53" [ref=f8e187]
+      - row [ref=f8e188]:
+        - cell [ref=f8e189]:
+          - code [ref=f8e190]: PROXMOX_NO_GUEST_EXEC=true
+        - cell "Running commands in a guest, reading or writing files in it, setting a guest user's password, opening a console" [ref=f8e191]
+        - cell "5" [ref=f8e192]
+      - row [ref=f8e193]:
+        - cell [ref=f8e194]:
+          - code [ref=f8e195]: PROXMOX_NO_SECRETS=true
+        - 'cell "Creating or setting credentials: API tokens (their secret is shown once), passwords, TFA, custom certificates and keys, the subscription key, ACME accounts, console tickets" [ref=f8e196]'
+        - cell "9" [ref=f8e197]
+      - row [ref=f8e198]:
+        - cell [ref=f8e199]:
+          - code [ref=f8e200]: PROXMOX_NO_POWER=true
+        - cell "Starting, stopping, shutting down, rebooting, resetting, suspending or resuming guests and nodes, waking nodes" [ref=f8e201]
+        - cell "25" [ref=f8e202]
+  - paragraph [ref=f8e203]:
+    - text: "Each switch works twice: the matching tools are hidden and refused by name,"
+    - strong [ref=f8e204]: and
+    - text: the API client refuses the matching request whichever tool builds it, so
+    - code [ref=f8e205]: PROXMOX_NO_POWER
+    - text: also stops a restore with
+    - code [ref=f8e206]: start=1
+    - text: .
+    - code [ref=f8e207]: PROXMOX_DENY_TOOLS=vm_agent_exec,delete_*
+    - text: removes single tools by name or pattern.
+    - link "More" [ref=f8e208] [cursor=pointer]:
+      - /url: docs/SAFETY.md#gates
+    - text: .
+  - paragraph
+  - heading "✅ What to look for in a Proxmox MCP server" [level=2] [ref=f8e209]
+  - paragraph [ref=f8e210]: "An MCP server holds your Proxmox credentials and acts on what a model decides. Before you connect one, check:"
+  - table [ref=f8e212]:
+    - rowgroup [ref=f8e213]:
+      - row [ref=f8e214]:
+        - columnheader "Question" [ref=f8e215]
+        - columnheader "This server" [ref=f8e216]
+    - rowgroup [ref=f8e217]:
+      - row [ref=f8e218]:
+        - cell "Can it be limited to reads, enforced below the tool list?" [ref=f8e219]
+        - cell [ref=f8e220]:
+          - text: ✅
+          - code [ref=f8e221]: PROXMOX_READ_ONLY
+          - text: ", checked again in the API client"
+      - row [ref=f8e222]:
+        - cell "Can you see a change before it is made?" [ref=f8e223]
+        - cell [ref=f8e224]:
+          - text: ✅
+          - code [ref=f8e225]: dry_run
+          - text: on any write, with current and new values
+      - row [ref=f8e226]:
+        - cell "Can specific guests be made untouchable?" [ref=f8e227]
+        - cell [ref=f8e228]:
+          - text: ✅
+          - code [ref=f8e229]: PROXMOX_PROTECTED_VMIDS
+          - text: ", and"
+          - code [ref=f8e230]: PDM_PROTECTED_GUESTS
+          - text: per remote
+      - row [ref=f8e231]:
+        - cell "Can one kind of action be switched off?" [ref=f8e232]
+        - cell "✅ no delete, no power, no guest exec, no secrets, plus a deny list" [ref=f8e233]
+      - row [ref=f8e234]:
+        - cell "Is every write logged, with secrets redacted?" [ref=f8e235]
+        - cell "✅ JSON-lines audit log" [ref=f8e236]
+      - row [ref=f8e237]:
+        - cell "Is text from guests and other admins treated as data?" [ref=f8e238]
+        - cell "✅ marked, instruction-like text quoted, hidden Unicode removed" [ref=f8e239]
+      - row [ref=f8e240]:
+        - cell "Does it refuse unchecked TLS?" [ref=f8e241]
+        - cell "✅ won't start without a pinned fingerprint, a CA or an explicit opt-out" [ref=f8e242]
+      - row [ref=f8e243]:
+        - cell "Over HTTP, is each client authenticated and scoped?" [ref=f8e244]
+        - cell "✅ one bearer token and role (read, operator, admin) per client" [ref=f8e245]
+      - row [ref=f8e246]:
+        - cell "Can you verify the build you run?" [ref=f8e247]
+        - cell "✅ signed image, build provenance, SBOM; signed commits" [ref=f8e248]
+      - row [ref=f8e249]:
+        - cell "Does it cover the whole API, or a demo slice?" [ref=f8e250]
+        - cell "✅ 372 Proxmox VE tools in 14 areas, 89 Datacenter Manager tools" [ref=f8e251]
+      - row [ref=f8e252]:
+        - cell "Can it keep the tool list small?" [ref=f8e253]
+        - cell [ref=f8e254]:
+          - text: ✅
+          - code [ref=f8e255]: PROXMOX_TOOLSETS
+          - text: ", from 48 to 372 tools"
+      - row [ref=f8e256]:
+        - cell "Is it tested against a real cluster?" [ref=f8e257]
+        - cell "✅ live on Proxmox VE 9.2 and 9.3; 1,800+ unit tests in CI" [ref=f8e258]
+  - heading "⚙️ How it works" [level=2] [ref=f8e259]
+  - paragraph [ref=f8e260]:
+    - 'img "Every tool call passes four checkpoints inside the server before it reaches the Proxmox VE API: the tool list (toolsets, roles, switches, deny list), guards (argument checks, protected guests), dry run, and the API client (read-only gate, TLS pinned or checked against a CA). list_vms passes and its result comes back with a guest description marked untrusted; stop_vm on protected VM 104 is refused at the guards; delete_vm with dry_run stops at the first write unsent. The audit log records each write." [ref=f8e263]'
+  - list [ref=f8e264]:
+    - listitem [ref=f8e265]:
+      - strong [ref=f8e266]: Your MCP client
+      - text: (Claude Desktop, Claude Code, or anything that speaks MCP) starts the server and talks to it over
+      - strong [ref=f8e267]: stdio
+      - text: . Or you run it as a service and clients connect over
+      - strong [ref=f8e268]:
+        - link "streamable HTTP" [ref=f8e269] [cursor=pointer]:
+          - /url: "#http"
+      - text: .
+    - listitem [ref=f8e270]:
+      - strong [ref=f8e271]:
+        - code [ref=f8e272]: PROXMOX_TOOLSETS
+      - text: decides which API areas the server loads, and so which tools the client sees. Each tool is labelled read-only or destructive.
+    - listitem [ref=f8e273]:
+      - strong [ref=f8e274]: The server
+      - text: (Python,
+      - code [ref=f8e275]: httpx
+      - text: ", the MCP SDK) turns each tool call into a request to the"
+      - strong [ref=f8e276]: Proxmox VE REST API
+      - text: over HTTPS on port
+      - strong [ref=f8e277]: "8006"
+      - text: ", authenticated with an"
+      - strong [ref=f8e278]: API token
+      - text: or a
+      - strong [ref=f8e279]: password
+      - text: .
+    - listitem [ref=f8e280]:
+      - strong [ref=f8e281]: "Every call passes the same checks:"
+      - text: the tool list, argument checks and protected guests, the dry run, and the API client's read-only gate and TLS check. Text other people wrote is marked on the way back.
+  - paragraph
+  - heading "🧰 372 tools, 14 areas" [level=2] [ref=f8e282]
+  - paragraph [ref=f8e283]:
+    - 'img "A tile map of the server''s tools by API area, bigger tiles for more tools: Nodes 50, Cluster and HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME and certs 17, SDN 16, Storage and backup 14, Appliances 7, Pools 5, plus wait_for_task and dry_run, which every toolset loads: 372 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 140: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads." [ref=f8e286]'
+  - table [ref=f8e288]:
+    - rowgroup [ref=f8e289]:
+      - row [ref=f8e290]:
+        - columnheader "Area" [ref=f8e291]
+        - columnheader "Tools" [ref=f8e292]
+        - columnheader "Highlights" [ref=f8e293]
+    - rowgroup [ref=f8e294]:
+      - row [ref=f8e295]:
+        - cell "Nodes" [ref=f8e296]
+        - cell "50" [ref=f8e297]
+        - cell "Status, config, running and installed kernels, package versions and APT history, APT repositories and index refresh, subscription, DNS/hosts/time, network interfaces, services, syslog, power and suspend-all" [ref=f8e298]
+      - row [ref=f8e299]:
+        - cell "QEMU VMs" [ref=f8e300]
+        - cell "46" [ref=f8e301]
+        - cell [ref=f8e302]:
+          - text: Lifecycle, create/clone/delete, config, snapshots, migration, disk resize/move, RRD metrics, guest agent (
+          - code [ref=f8e303]: vm_agent_exec
+          - text: ","
+          - code [ref=f8e304]: vm_agent_exec_status
+          - text: ), VNC proxy
+      - row [ref=f8e305]:
+        - cell "LXC containers" [ref=f8e306]
+        - cell "28" [ref=f8e307]
+        - cell "Lifecycle, create/clone/delete, config, snapshots, migration, resize" [ref=f8e308]
+      - row [ref=f8e309]:
+        - cell "Storage & backup" [ref=f8e310]
+        - cell "14" [ref=f8e311]
+        - cell [ref=f8e312]:
+          - text: Storage definitions, content and volumes, URL downloads,
+          - code [ref=f8e313]: vzdump
+          - text: backup and restore
+      - row [ref=f8e314]:
+        - cell "Cluster" [ref=f8e315]
+        - cell "50" [ref=f8e316]
+        - cell [ref=f8e317]:
+          - text: Status, resources, topology graph (
+          - code [ref=f8e318]: get_cluster_topology
+          - text: ), options, log, tasks, HA resources and rules, HA migrate and relocate, maintenance mode, arm/disarm, replication, backup jobs, bulk start/shutdown/suspend/migrate
+      - row [ref=f8e319]:
+        - cell "Access control" [ref=f8e320]
+        - cell "33" [ref=f8e321]
+        - cell "Users, API tokens, groups, roles, ACLs, realms" [ref=f8e322]
+      - row [ref=f8e323]:
+        - cell "Firewall" [ref=f8e324]
+        - cell "31" [ref=f8e325]
+        - cell "Cluster and node rules, security groups, aliases, IP sets, macros, logs (per-VM and per-container rules are in the guest modules)" [ref=f8e326]
+      - row [ref=f8e327]:
+        - cell "Disks" [ref=f8e328]
+        - cell "17" [ref=f8e329]
+        - cell "SMART, wipe, GPT init, LVM, LVM-thin, ZFS, directory storage" [ref=f8e330]
+      - row [ref=f8e331]:
+        - cell "Ceph" [ref=f8e332]
+        - cell "33" [ref=f8e333]
+        - cell "Status, OSDs, monitors, managers, MDS, pools, flags, CRUSH" [ref=f8e334]
+      - row [ref=f8e335]:
+        - cell "ACME & certificates" [ref=f8e336]
+        - cell "17" [ref=f8e337]
+        - cell "ACME accounts and plugins, node certificate ordering, custom certs" [ref=f8e338]
+      - row [ref=f8e339]:
+        - cell "SDN" [ref=f8e340]
+        - cell "16" [ref=f8e341]
+        - cell "Zones, VNets, subnets, apply" [ref=f8e342]
+      - row [ref=f8e343]:
+        - cell "Notifications" [ref=f8e344]
+        - cell "23" [ref=f8e345]
+        - cell "Gotify, sendmail, SMTP and webhook endpoints, matchers" [ref=f8e346]
+      - row [ref=f8e347]:
+        - cell "Pools" [ref=f8e348]
+        - cell "5" [ref=f8e349]
+        - cell "Resource pool CRUD" [ref=f8e350]
+      - row [ref=f8e351]:
+        - cell "Appliances" [ref=f8e352]
+        - cell "7" [ref=f8e353]
+        - cell [ref=f8e354]:
+          - text: "Deploy by asking:"
+          - code [ref=f8e355]: deploy_ubuntu_vm
+          - text: ","
+          - code [ref=f8e356]: deploy_kali_vm
+          - text: ","
+          - code [ref=f8e357]: deploy_windows11_vm
+          - text: ","
+          - code [ref=f8e358]: deploy_pdm_vm
+          - text: and
+          - code [ref=f8e359]: list_os_images
+          - text: (
+          - link "more" [ref=f8e360] [cursor=pointer]:
+            - /url: "#deploy"
+          - text: ).
+          - code [ref=f8e361]: deploy_fortigate_vm
+          - text: ": FortiGate-VM from Fortinet's KVM image, WAN/LAN NICs on chosen bridges and VLANs, sized for the free evaluation license."
+          - code [ref=f8e362]: deploy_cloud_vms
+          - text: ": VMs from a cloud image (e.g. Ubuntu's) with cloud-init user, SSH key and a static IP or DHCP each, disk grown and started"
+  - paragraph [ref=f8e363]:
+    - text: One more tool,
+    - code [ref=f8e364]: wait_for_task
+    - text: ", is loaded with every toolset. It waits for any Proxmox task to finish; see"
+    - link "Waiting for long tasks" [ref=f8e365] [cursor=pointer]:
+      - /url: "#wait"
+    - text: .
+  - paragraph [ref=f8e366]:
+    - text: "Tool names follow the Proxmox API:"
+    - code [ref=f8e367]: list_*
+    - text: ","
+    - code [ref=f8e368]: get_*
+    - text: ","
+    - code [ref=f8e369]: create_*
+    - text: ","
+    - code [ref=f8e370]: update_*
+    - text: /
+    - code [ref=f8e371]: set_*
+    - text: ","
+    - code [ref=f8e372]: delete_*
+    - text: ", plus actions such as"
+    - code [ref=f8e373]: start_vm
+    - text: ","
+    - code [ref=f8e374]: migrate_container
+    - text: or
+    - code [ref=f8e375]: apply_sdn
+    - text: . Each area is one module in
+    - link [ref=f8e376] [cursor=pointer]:
+      - /url: proxmox_mcp/tools/
+      - code [ref=f8e377]: proxmox_mcp/tools/
+    - text: .
+    - strong [ref=f8e378]:
+      - link "docs/TOOLS.md" [ref=f8e379] [cursor=pointer]:
+        - /url: docs/TOOLS.md
+    - text: "lists every tool, generated from the code: what it does, whether it reads, writes or destroys, which switches turn it off, and its required inputs. Your MCP client shows each tool's full input schema, or you can list them all locally:"
+  - generic [ref=f8e381]:
+    - text: uv run python -c
+    - generic [ref=f8e382]: "\"from proxmox_mcp.server import ALL_TOOLS; print('\\n'.join(sorted(t.name for t in ALL_TOOLS)))\""
+  - heading "Handy recipes" [level=3] [ref=f8e383]
+  - paragraph [ref=f8e384]:
+    - img [ref=f8e387]
+  - heading "🧭 Built-in prompts and resources" [level=3] [ref=f8e388]
+  - paragraph [ref=f8e389]:
+    - img "Typing /mcp__proxmox__ in the client lists five prompts. Choosing cluster_health_check runs five read-only tools and the assistant reports one critical item, one warning and what is OK. Resources such as proxmox://cluster/resources attach live state without a tool call." [ref=f8e392]
+  - paragraph [ref=f8e393]:
+    - text: The server ships
+    - strong [ref=f8e394]: MCP prompts
+    - text: ", ready-made workflows your client lists by name. In Claude Code, type"
+    - code [ref=f8e395]: /
+    - text: to see them, for example
+    - code [ref=f8e396]: /mcp__proxmox__cluster_health_check
+    - text: .
+  - table [ref=f8e398]:
+    - rowgroup [ref=f8e399]:
+      - row [ref=f8e400]:
+        - columnheader "Prompt" [ref=f8e401]
+        - columnheader "What it does" [ref=f8e402]
+    - rowgroup [ref=f8e403]:
+      - row [ref=f8e404]:
+        - cell [ref=f8e405]:
+          - code [ref=f8e406]: cluster_health_check
+        - cell "Read-only check of quorum, nodes, guests, failed tasks, HA and Ceph, reported by severity" [ref=f8e407]
+      - row [ref=f8e408]:
+        - cell [ref=f8e409]:
+          - code [ref=f8e410]: capacity_report
+        - cell [ref=f8e411]:
+          - text: Read-only storage, CPU and memory report with the biggest consumers; takes
+          - code [ref=f8e412]: threshold_percent
+      - row [ref=f8e413]:
+        - cell [ref=f8e414]:
+          - code [ref=f8e415]: safe_change
+        - cell [ref=f8e416]:
+          - text: Snapshot a guest, make your change after your go-ahead, verify it, and offer a rollback; takes
+          - code [ref=f8e417]: vmid
+          - text: and
+          - code [ref=f8e418]: change
+      - row [ref=f8e419]:
+        - cell [ref=f8e420]:
+          - code [ref=f8e421]: investigate_failed_tasks
+        - cell [ref=f8e422]:
+          - text: "Read-only: failed tasks, their logs, grouped by cause with fixes; takes"
+          - code [ref=f8e423]: hours
+      - row [ref=f8e424]:
+        - cell [ref=f8e425]:
+          - code [ref=f8e426]: decommission_guest
+        - cell [ref=f8e427]:
+          - text: Back up, stop and delete a guest, asking before every change; takes
+          - code [ref=f8e428]: vmid
+  - paragraph [ref=f8e429]: Prompts only guide the model. Every step is still an ordinary tool call, so roles, read-only mode and protected guests apply as usual.
+  - paragraph [ref=f8e430]:
+    - strong [ref=f8e431]: MCP resources
+    - text: "let a client attach live cluster state as context without spending tool calls:"
+  - table [ref=f8e433]:
+    - rowgroup [ref=f8e434]:
+      - row [ref=f8e435]:
+        - columnheader "Resource" [ref=f8e436]
+        - columnheader "Contents" [ref=f8e437]
+    - rowgroup [ref=f8e438]:
+      - row [ref=f8e439]:
+        - cell [ref=f8e440]:
+          - code [ref=f8e441]: proxmox://cluster/status
+        - cell "Quorum and node membership" [ref=f8e442]
+      - row [ref=f8e443]:
+        - cell [ref=f8e444]:
+          - code [ref=f8e445]: proxmox://cluster/resources
+        - cell "Every node, VM, container and storage with live usage" [ref=f8e446]
+      - row [ref=f8e447]:
+        - cell [ref=f8e448]:
+          - code [ref=f8e449]: proxmox://cluster/tasks
+        - cell "Recent tasks, with status" [ref=f8e450]
+      - row [ref=f8e451]:
+        - cell [ref=f8e452]:
+          - code [ref=f8e453]: proxmox://nodes
+        - cell "Nodes with CPU, memory and uptime" [ref=f8e454]
+      - row [ref=f8e455]:
+        - cell [ref=f8e456]:
+          - code [ref=f8e457]: proxmox://storage
+        - cell "Storage definitions" [ref=f8e458]
+      - row [ref=f8e459]:
+        - cell [ref=f8e460]:
+          - code [ref=f8e461]: "proxmox://nodes/{node}/status"
+        - cell "One node in detail" [ref=f8e462]
+      - row [ref=f8e463]:
+        - cell [ref=f8e464]:
+          - code [ref=f8e465]: "proxmox://vms/{node}/{vmid}/config"
+          - text: ","
+          - code [ref=f8e466]: "proxmox://cts/{node}/{vmid}/config"
+        - cell "One guest's configuration" [ref=f8e467]
+  - paragraph [ref=f8e468]: Each resource is a single read, so resources work in read-only mode and for every role.
+  - paragraph
+  - paragraph
+  - heading "🧑‍🚀 Deploy an OS by asking" [level=3] [ref=f8e469]
+  - paragraph [ref=f8e470]:
+    - 'img "You ask for a Kali VM and the server runs deploy_kali_vm: it fetches Kali''s official cloud image and checks its SHA-256, repacks the sparse 25 GiB disk as a 1.06 GiB qcow2, builds a cloud-init seed ISO, creates and boots VM 120, waits for the guest agent to report 10.0.0.77, and deletes the seed ISO. Below, Ubuntu, Kali, Windows 11 and Datacenter Manager build side by side, each finishing with how to reach the machine." [ref=f8e473]'
+  - paragraph [ref=f8e474]: "Ask for a VM by name and the server does the rest: fetches the official image (checksum verified, cached on storage and reused), builds a small seed ISO with the first-boot settings, creates and starts the VM, waits until its guest agent answers, and reports how to reach it."
+  - table [ref=f8e476]:
+    - rowgroup [ref=f8e477]:
+      - row [ref=f8e478]:
+        - columnheader "Tool" [ref=f8e479]
+        - columnheader "What you get" [ref=f8e480]
+    - rowgroup [ref=f8e481]:
+      - row [ref=f8e482]:
+        - cell [ref=f8e483]:
+          - code [ref=f8e484]: deploy_ubuntu_vm
+        - cell "Ubuntu 24.04 LTS from the official cloud image" [ref=f8e485]
+      - row [ref=f8e486]:
+        - cell [ref=f8e487]:
+          - code [ref=f8e488]: deploy_kali_vm
+        - cell [ref=f8e489]:
+          - text: Kali Linux from its official cloud image. It ships as
+          - code [ref=f8e490]: .tar.xz
+          - text: ", which Proxmox can't import, so the server repacks its sparse 25 GiB disk as qcow2 and uploads only the ≈1 GiB of data"
+      - row [ref=f8e491]:
+        - cell [ref=f8e492]:
+          - code [ref=f8e493]: deploy_pdm_vm
+        - cell [ref=f8e494]:
+          - text: Proxmox Datacenter Manager on a Debian 13 VM, installed by cloud-init from the no-subscription repository; reports
+          - code [ref=f8e495]: https://<ip>:8443
+          - text: and the
+          - code [ref=f8e496]: root@pam
+          - text: login
+      - row [ref=f8e497]:
+        - cell [ref=f8e498]:
+          - code [ref=f8e499]: deploy_windows11_vm
+        - 'cell "Windows 11 installed unattended: q35, UEFI, Secure Boot keys, TPM 2.0, VirtIO disk and network, VirtIO guest tools. Uses a Windows 11 ISO already on storage (Microsoft has no stable download link); installs without a product key, so activation is yours" [ref=f8e500]'
+      - row [ref=f8e501]:
+        - cell [ref=f8e502]:
+          - code [ref=f8e503]: list_os_images
+        - cell [ref=f8e504]:
+          - text: What's cached on the node, and with
+          - code [ref=f8e505]: check_upstream
+          - text: ", the latest official versions"
+  - paragraph [ref=f8e506]:
+    - text: Give an SSH public key, or the tool generates a password and returns it once (the audit log redacts passwords). The seed ISO holds those credentials, so it's deleted as soon as the guest is up, and if a deploy fails partway, the half-made VM and the seed ISO are removed before the error is reported. Without
+    - code [ref=f8e507]: bridge
+    - text: ", the tools use"
+    - code [ref=f8e508]: vmbr0
+    - text: ", or the node's only bridge; a bridge that doesn't exist is refused before anything is created. Each tool takes the usual sizing and network inputs ("
+    - code [ref=f8e509]: cores
+    - text: ","
+    - code [ref=f8e510]: memory
+    - text: ","
+    - code [ref=f8e511]: disk_gb
+    - text: ","
+    - code [ref=f8e512]: bridge
+    - text: ","
+    - code [ref=f8e513]: vlan
+    - text: ", a static"
+    - code [ref=f8e514]: ip
+    - text: or DHCP) and
+    - code [ref=f8e515]: wait_until_ready
+    - text: /
+    - code [ref=f8e516]: ready_timeout
+    - text: . Windows Setup takes 20 to 40 minutes; with a shorter timeout the tool returns
+    - code [ref=f8e517]: installing
+    - text: and says what to clean up after.
+  - paragraph [ref=f8e518]:
+    - strong [ref=f8e519]: Tested live
+    - text: "on Proxmox VE 9.2.24: Ubuntu was ready in 30 seconds, Kali in 1.5 minutes (download and repack included), and Datacenter Manager in under 3 minutes with its web UI answering."
+    - code [ref=f8e520]: deploy_windows11_vm
+    - text: "isn't verified yet: in the first live run the VM was created but Setup didn't start ("
+    - link "details" [ref=f8e521] [cursor=pointer]:
+      - /url: ROADMAP.md#live-testing
+    - text: ).
+  - paragraph
+  - heading "🛰️ Proxmox Datacenter Manager" [level=3] [ref=f8e522]
+  - paragraph [ref=f8e523]:
+    - img "proxmox-mcp's pdm toolset connects to Proxmox Datacenter Manager with an API token. One pdm_list_resources call fans out to three remotes and returns their guests, nodes and datastores. pdm_pve_remote_migrate_guest moves web-01 from pve-lab to the pve-prod cluster. pdm_pve_stop_guest on the protected guest pve-lab:104 is refused, and pdm_collect_metrics, which PDM reserves for root@pam, explains the elevated permission it needs." [ref=f8e526]
+  - paragraph [ref=f8e527]:
+    - text: If you run
+    - link "Proxmox Datacenter Manager" [ref=f8e528] [cursor=pointer]:
+      - /url: https://pdm.proxmox.com/
+    - text: (PDM), point the server at it and the
+    - code [ref=f8e529]: pdm
+    - text: "toolset loads: 89 tools that reach every Proxmox VE cluster and Proxmox Backup Server PDM manages, through one connection. It can run alongside a direct Proxmox VE connection, or on its own."
+  - list [ref=f8e530]:
+    - listitem [ref=f8e531]:
+      - strong [ref=f8e532]: "Across everything:"
+      - text: resources, top consumers, tasks, pending updates and subscriptions for all remotes at once.
+    - listitem [ref=f8e533]:
+      - strong [ref=f8e534]: "Per remote:"
+      - text: nodes, guests, configs, snapshots, storage, firewall, tasks and metrics on Proxmox VE remotes; datastores, namespaces, snapshots and tasks on Backup Server remotes; SDN and Ceph.
+    - listitem [ref=f8e535]:
+      - strong [ref=f8e536]: "Actions:"
+      - text: start, stop, shut down and resume guests; create, delete, roll back and describe snapshots; migrate within a cluster or
+      - strong [ref=f8e537]: to another cluster
+      - text: (
+      - code [ref=f8e538]: pdm_pve_remote_migrate_guest
+      - text: ); stop tasks; refresh updates, task caches and metrics. Actions take
+      - code [ref=f8e539]: wait
+      - text: .
+  - paragraph [ref=f8e540]:
+    - text: Tools that cover both VMs and containers take
+    - code [ref=f8e541]: type
+    - text: (
+    - code [ref=f8e542]: qemu
+    - text: or
+    - code [ref=f8e543]: lxc
+    - text: ). Every input is checked against PDM's own schema before a request is sent.
+  - paragraph [ref=f8e544]:
+    - strong [ref=f8e545]:
+      - link "docs/PDM.md" [ref=f8e546] [cursor=pointer]:
+        - /url: docs/PDM.md
+    - text: has the token roles PDM needs, the seven tools PDM reserves for
+    - code [ref=f8e547]: root@pam
+    - text: ", certificate settings and"
+    - code [ref=f8e548]: PDM_PROTECTED_GUESTS
+    - text: .
+  - paragraph
+  - heading "❓ FAQ" [level=2] [ref=f8e549]
+  - heading "What is proxmox-mcp-server?" [level=3] [ref=f8e550]
+  - paragraph [ref=f8e551]:
+    - text: An open-source
+    - link "Model Context Protocol" [ref=f8e552] [cursor=pointer]:
+      - /url: https://modelcontextprotocol.io/
+    - text: server, written in Python under the MIT license, that gives AI assistants such as Claude the Proxmox VE API as 372 tools, and Proxmox Datacenter Manager as 89 more. You ask in plain English; the assistant calls the tools.
+  - heading "Which AI clients does it work with?" [level=3] [ref=f8e553]
+  - paragraph [ref=f8e554]:
+    - text: "Any MCP client: Claude Desktop (one-click"
+    - code [ref=f8e555]: .mcpb
+    - text: bundle), Claude Code, and others that speak MCP over stdio or streamable HTTP. It supports MCP protocol versions from 2024-11-05 to 2026-07-28.
+  - heading "Which Proxmox versions are supported?" [level=3] [ref=f8e556]
+  - paragraph [ref=f8e557]:
+    - text: Proxmox VE 6.0 and later; it is tested live on 9.2.24 and 9.3.1. A few options need 9.3, and their descriptions say so. The
+    - code [ref=f8e558]: pdm
+    - text: toolset targets Proxmox Datacenter Manager 1.1.
+  - heading "Is it on PyPI?" [level=3] [ref=f8e559]
+  - paragraph [ref=f8e560]:
+    - text: No. The
+    - code [ref=f8e561]: proxmox-mcp-server
+    - text: package on PyPI is a different project. Install this one from a
+    - link "release" [ref=f8e562] [cursor=pointer]:
+      - /url: https://github.com/ry-ops/proxmox-mcp-server/releases/latest
+    - text: ", a clone with"
+    - code [ref=f8e563]: uv
+    - text: ", or the"
+    - code [ref=f8e564]: ghcr.io/ry-ops/proxmox-mcp-server
+    - text: image.
+  - heading "Can the assistant change things without me knowing?" [level=3] [ref=f8e565]
+  - paragraph [ref=f8e566]:
+    - text: Every tool is labelled read-only or destructive, so your client can ask before each write. On top of that you can run read-only, hide destructive tools, protect guests, switch off whole kinds of action, preview writes with
+    - code [ref=f8e567]: dry_run
+    - text: ", and log every write. See"
+    - link "Built to be trusted" [ref=f8e568] [cursor=pointer]:
+      - /url: "#read-only"
+    - text: .
+  - heading "How do I give it read-only access?" [level=3] [ref=f8e569]
+  - paragraph [ref=f8e570]:
+    - text: Set
+    - code [ref=f8e571]: PROXMOX_READ_ONLY=true
+    - text: and use an API token with only the PVEAuditor role. The server refuses writes, and Proxmox would refuse them too.
+  - heading "Does it protect against prompt injection?" [level=3] [ref=f8e572]
+  - paragraph [ref=f8e573]: "It reduces the risk: text written by guests or other admins comes back marked as untrusted, text that reads like instructions to an AI is quoted as a warning, and invisible Unicode is removed. No marking can guarantee a model won't be fooled, so pair it with the limits above, and a token with no more rights than it needs."
+  - heading "Will 372 tools fill my context window?" [level=3] [ref=f8e574]
+  - paragraph [ref=f8e575]:
+    - text: All of them cost about 48k tokens.
+    - code [ref=f8e576]: PROXMOX_TOOLSETS=nodes,qemu,lxc,storage
+    - text: loads 140 (about 21k tokens), and
+    - code [ref=f8e577]: qemu
+    - text: alone loads 48. See
+    - link "toolsets" [ref=f8e578] [cursor=pointer]:
+      - /url: docs/CONFIGURATION.md#toolsets
+    - text: .
+  - heading "Can it manage several clusters?" [level=3] [ref=f8e579]
+  - paragraph [ref=f8e580]:
+    - text: "Yes: run one server per cluster under its own name, or point it at Proxmox Datacenter Manager and reach every cluster through one connection. See"
+    - link "several clusters" [ref=f8e581] [cursor=pointer]:
+      - /url: docs/CONFIGURATION.md#clusters
+    - text: .
+  - heading "Can it create VMs from scratch?" [level=3] [ref=f8e582]
+  - paragraph [ref=f8e583]:
+    - text: Yes. Ask for Ubuntu, Kali or a Datacenter Manager and the server fetches the official image, checks its checksum, installs it unattended and reports how to reach it. Windows 11 is supported but not yet tested live. See
+    - link "Deploy an OS by asking" [ref=f8e584] [cursor=pointer]:
+      - /url: "#deploy"
+    - text: .
+  - heading "How do I check that the image I run is genuine?" [level=3] [ref=f8e585]
+  - paragraph [ref=f8e586]:
+    - text: "Images are signed keylessly with Sigstore and carry build provenance and an SBOM:"
+    - code [ref=f8e587]: gh attestation verify oci://ghcr.io/ry-ops/proxmox-mcp-server:<tag> --repo ry-ops/proxmox-mcp-server
+    - text: . See
+    - link "SECURITY.md" [ref=f8e588] [cursor=pointer]:
+      - /url: SECURITY.md#verify-what-you-run
+    - text: .
+  - paragraph
+  - heading "🔧 Configuration" [level=2] [ref=f8e589]
+  - paragraph [ref=f8e590]:
+    - text: Set
+    - code [ref=f8e591]: PROXMOX_HOST
+    - text: ","
+    - code [ref=f8e592]: PROXMOX_USER
+    - text: ", a token ("
+    - code [ref=f8e593]: PROXMOX_TOKEN_NAME
+    - text: and
+    - code [ref=f8e594]: PROXMOX_TOKEN_VALUE
+    - text: ) or
+    - code [ref=f8e595]: PROXMOX_PASSWORD
+    - text: ", and a TLS setting. Everything else is optional."
+    - strong [ref=f8e596]:
+      - link "docs/CONFIGURATION.md" [ref=f8e597] [cursor=pointer]:
+        - /url: docs/CONFIGURATION.md
+    - text: "lists every setting and covers:"
+  - list [ref=f8e598]:
+    - listitem [ref=f8e599]:
+      - strong [ref=f8e600]: "Toolsets:"
+      - code [ref=f8e601]: PROXMOX_TOOLSETS=nodes,qemu,lxc,storage
+      - text: loads only the areas you use.
+    - listitem [ref=f8e602]:
+      - strong [ref=f8e603]: "Several clusters:"
+      - text: one server per cluster, each with its own credentials and limits.
+    - listitem [ref=f8e604]:
+      - strong [ref=f8e605]: "Waiting for long tasks:"
+      - code [ref=f8e606]: "wait: true"
+      - text: on clone, migrate, backup and 27 more, or
+      - code [ref=f8e607]: wait_for_task
+      - text: for any task.
+    - listitem [ref=f8e608]:
+      - strong [ref=f8e609]: "Tool annotations:"
+      - text: read-only and destructive hints for the client.
+  - paragraph [ref=f8e610]:
+    - 'img "clone_vm with wait: true returns the finished task''s outcome in one call. A backup outlasts the timeout and returns status running; wait_for_task then follows it to OK." [ref=f8e613]'
+  - paragraph
+  - heading "🌐 Run it over HTTP" [level=2] [ref=f8e614]
+  - paragraph [ref=f8e615]:
+    - code [ref=f8e616]: proxmox-mcp-server-http
+    - text: serves the same tools over MCP streamable HTTP, so one server can serve several clients. It binds to
+    - code [ref=f8e617]: 127.0.0.1
+    - text: by default and refuses any other address without a token. Give each client its own token and role (read, operator or admin) so you can tell them apart in the audit log and revoke one alone.
+    - strong [ref=f8e618]:
+      - link "docs/HTTP.md" [ref=f8e619] [cursor=pointer]:
+        - /url: docs/HTTP.md
+    - text: has the setup.
+  - paragraph [ref=f8e620]:
+    - 'img "Four clients call the HTTP server: ops with the admin role sees 372 tools, ci with the operator role sees 294, grafana with the read role sees 159, and a client with no token gets 401. The audit log records ci''s clone as ok and grafana''s stop_vm as refused." [ref=f8e623]'
+  - paragraph
+  - heading "🤝 Agent-to-agent (A2A)" [level=2] [ref=f8e624]
+  - paragraph [ref=f8e625]:
+    - link [ref=f8e626] [cursor=pointer]:
+      - /url: agent-card.json
+      - code [ref=f8e627]: agent-card.json
+    - text: "describes the server to other agents: its identity, authentication and all 461 tools, each flagged read-only or destructive. A test fails if it drifts from the code."
+    - strong [ref=f8e628]:
+      - link "docs/A2A.md" [ref=f8e629] [cursor=pointer]:
+        - /url: docs/A2A.md
+    - text: shows how to discover, call and orchestrate it.
+  - paragraph [ref=f8e630]:
+    - 'img "A slide deck about agent-card.json: the server''s identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 461 tools; 372 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 52, access control 33, firewall 31, disk 17, Ceph 33, certificate 17, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it." [ref=f8e633]'
+  - paragraph
+  - heading "🩺 Troubleshooting" [level=2] [ref=f8e634]
+  - paragraph [ref=f8e635]:
+    - text: Run
+    - code [ref=f8e636]: ./test-connection.sh
+    - text: "first: it checks TLS, the connection, authentication and permissions. Common errors (401s, certificate errors, missing tools, \"property is not defined in schema\") are in"
+    - strong [ref=f8e637]:
+      - link "docs/TROUBLESHOOTING.md" [ref=f8e638] [cursor=pointer]:
+        - /url: docs/TROUBLESHOOTING.md
+    - text: .
+  - heading "🛠️ Development" [level=2] [ref=f8e639]
+  - paragraph [ref=f8e640]:
+    - code [ref=f8e641]: uv sync
+    - text: ", then"
+    - code [ref=f8e642]: uv run pytest
+    - text: and
+    - code [ref=f8e643]: uv run ruff check .
+    - text: . The layout, the dependencies and how the README animations are generated are in
+    - strong [ref=f8e644]:
+      - link "docs/DEVELOPMENT.md" [ref=f8e645] [cursor=pointer]:
+        - /url: docs/DEVELOPMENT.md
+    - text: .
+  - heading "🗺️ Roadmap" [level=2] [ref=f8e646]
+  - list [ref=f8e647]:
+    - listitem [ref=f8e648]:
+      - text: "One server for several clusters without Datacenter Manager, chosen per call (today:"
+      - link "one server per cluster" [ref=f8e649] [cursor=pointer]:
+        - /url: "#clusters"
+      - text: ", or"
+      - link "through PDM" [ref=f8e650] [cursor=pointer]:
+        - /url: "#pdm"
+      - text: )
+    - listitem [ref=f8e651]: Progress notifications while waiting for long tasks
+  - paragraph [ref=f8e652]:
+    - text: What has shipped is in
+    - link "CHANGELOG.md" [ref=f8e653] [cursor=pointer]:
+      - /url: CHANGELOG.md
+    - text: .
+  - heading "🙌 Contributing" [level=2] [ref=f8e654]
+  - paragraph [ref=f8e655]: "Issues and pull requests are welcome: new tools, better error handling, performance, docs, tests and bug fixes."
+  - heading "📚 Learn more" [level=2] [ref=f8e656]
+  - list [ref=f8e657]:
+    - listitem [ref=f8e658]:
+      - link "Proxmox VE API" [ref=f8e659] [cursor=pointer]:
+        - /url: https://pve.proxmox.com/wiki/Proxmox_VE_API
+      - text: ·
+      - link "API viewer" [ref=f8e660] [cursor=pointer]:
+        - /url: https://pve.proxmox.com/pve-docs/api-viewer/
+      - text: ·
+      - link "Admin guide" [ref=f8e661] [cursor=pointer]:
+        - /url: https://pve.proxmox.com/pve-docs/pve-admin-guide.html
+    - listitem [ref=f8e662]:
+      - link "Model Context Protocol" [ref=f8e663] [cursor=pointer]:
+        - /url: https://modelcontextprotocol.io/
+      - text: ·
+      - link "MCP servers" [ref=f8e664] [cursor=pointer]:
+        - /url: https://github.com/modelcontextprotocol/servers
+      - text: ·
+      - link "uv" [ref=f8e665] [cursor=pointer]:
+        - /url: https://github.com/astral-sh/uv
+  - heading "License" [level=2] [ref=f8e666]
+  - paragraph [ref=f8e667]:
+    - text: MIT. See
+    - link "LICENSE" [ref=f8e668] [cursor=pointer]:
+      - /url: LICENSE
+    - text: .
+  - separator [ref=f8e669]
+  - paragraph [ref=f8e670]:
+    - subscript [ref=f8e671]:
+      - text: Part of
+      - link "ry-ops" [ref=f8e672] [cursor=pointer]:
+        - /url: https://github.com/ry-ops
+      - text: · building the pipes between infrastructure, automation, and observability · built by
+      - link "ry-ops" [ref=f8e673] [cursor=pointer]:
+        - /url: https://github.com/ry-ops
