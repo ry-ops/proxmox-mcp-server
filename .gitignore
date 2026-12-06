@@ -124,7 +124,7 @@ venv.bak/
 .ropeproject
 
 # mkdocs documentation
-/site
+# /site is the Pages generator here, not mkdocs output
 
 # mypy
 .mypy_cache/
@@ -306,7 +306,7 @@ config.local.*
 # Generated documentation
 docs/_build/
 docs/.doctrees/
-site/
+# site/ holds the Pages generator (site/build.py); its output goes to _site/, ignored below
 
 # ========================================
 # CI/CD
@@ -344,3 +344,7 @@ yarn.lock
 # !README.md
 # !LICENSE
 # !CHANGELOG.md
+
+# GitHub Pages build output (site/build.py)
+_site/
+.playwright-mcp/
