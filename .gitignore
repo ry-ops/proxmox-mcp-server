@@ -124,7 +124,7 @@ venv.bak/
 .ropeproject
 
 # mkdocs documentation
-/site
+# /site is the Pages generator here, not mkdocs output
 
 # mypy
 .mypy_cache/
