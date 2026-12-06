@@ -118,6 +118,7 @@ _DESTRUCTIVE = {
     "relocate_ha_resource",  # stops the guest, then starts it elsewhere
     "set_node_maintenance",  # moves every HA guest off the node
     "disarm_ha",  # no fencing until re-armed
+    "setup_acme_cloudflare",  # replaces the certificate pveproxy serves and restarts it
 }
 
 

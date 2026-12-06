@@ -69,7 +69,7 @@
     @keyframes a62 { 0%,58.89% { opacity: 0; transform: translateY(6px); } 59.72%,61.11% { opacity: 1; transform: translateY(0); } 61.94%,100% { opacity: 0; transform: translateY(0); } } .a62 { animation: a62 36.0s infinite; }
     @keyframes a63 { 0%,59.17% { opacity: 0; transform: translateY(6px); } 60.00%,61.11% { opacity: 1; transform: translateY(0); } 61.94%,100% { opacity: 0; transform: translateY(0); } } .a63 { animation: a63 36.0s infinite; }
     @keyframes a64 { 0%,61.67% { opacity: 0; transform: translateX(24px); } 62.78%,73.75% { opacity: 1; transform: translateX(0); } 74.86%,100% { opacity: 0; transform: translateX(-24px); } } .a64 { animation: a64 36.0s infinite; }
-    @keyframes a65 { 0%,64.44% { width: 300px; } 67.22%,100% { width: 113px; } } .a65 { animation: a65 36.0s infinite; }
+    @keyframes a65 { 0%,64.44% { width: 300px; } 67.22%,100% { width: 112px; } } .a65 { animation: a65 36.0s infinite; }
     @keyframes a66 { 0%,62.78% { opacity: 0; transform: translateY(6px); } 63.61%,65.00% { opacity: 1; transform: translateY(0); } 65.83%,100% { opacity: 0; transform: translateY(0); } } .a66 { animation: a66 36.0s infinite; }
     @keyframes a67 { 0%,67.22% { opacity: 0; transform: translateY(6px); } 68.06%,73.61% { opacity: 1; transform: translateY(0); } 74.44%,100% { opacity: 0; transform: translateY(0); } } .a67 { animation: a67 36.0s infinite; }
     @keyframes a68 { 0%,65.28% { width: 300px; } 68.06%,100% { width: 128px; } } .a68 { animation: a68 36.0s infinite; }
@@ -188,14 +188,14 @@
     <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">COVERAGE</text>
     <text x="28" y="148" font-size="28" font-weight="800">The whole API, not a</text>
     <text x="28" y="182" font-size="28" font-weight="800">demo</text>
-    <text x="28" y="220" font-size="17" class="muted">372 tools across 14 areas: nodes, QEMU</text>
+    <text x="28" y="220" font-size="17" class="muted">374 tools across 14 areas: nodes, QEMU</text>
     <text x="28" y="244" font-size="17" class="muted">VMs, LXC containers, storage and backup,</text>
     <text x="28" y="268" font-size="17" class="muted">cluster and HA, access control,</text>
     <text x="28" y="292" font-size="17" class="muted">firewall, disks, Ceph, ACME, SDN,</text>
     <text x="28" y="316" font-size="17" class="muted">notifications, pools and appliances.</text>
     <circle cx="213.0" cy="702" r="5" fill="#b58cff"/>
     <g transform="translate(-468 288)">
-      <g class="a30"><text x="708.0" y="162" font-size="58" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">372</text><text x="708.0" y="186" font-size="13" text-anchor="middle" style="fill:#8b96ad">tools</text></g>
+      <g class="a30"><text x="708.0" y="162" font-size="58" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">374</text><text x="708.0" y="186" font-size="13" text-anchor="middle" style="fill:#8b96ad">tools</text></g>
       <g class="a31"><rect x="518" y="208" width="89" height="32" rx="8" fill="#ff8a1f" fill-opacity=".16" stroke="#ff8a1f" stroke-opacity=".7"/><text x="562.5" y="229" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">nodes</text></g>
       <g class="a32"><rect x="615" y="208" width="89" height="32" rx="8" fill="#3ec7ff" fill-opacity=".16" stroke="#3ec7ff" stroke-opacity=".7"/><text x="659.5" y="229" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">QEMU VMs</text></g>
       <g class="a33"><rect x="712" y="208" width="89" height="32" rx="8" fill="#3ddc84" fill-opacity=".16" stroke="#3ddc84" stroke-opacity=".7"/><text x="756.5" y="229" font-size="12" text-anchor="middle" font-weight="600" style="fill:#e6ebf5">LXC</text></g>
@@ -264,7 +264,7 @@
     <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">TOOLSETS</text>
     <text x="28" y="148" font-size="28" font-weight="800">Load only what you use</text>
     <text x="28" y="186" font-size="17" class="muted">PROXMOX_TOOLSETS=nodes,qemu,lxc,storage</text>
-    <text x="28" y="210" font-size="17" class="muted">cuts the tool list from 372 to 140, and</text>
+    <text x="28" y="210" font-size="17" class="muted">cuts the tool list from 374 to 140, and</text>
     <text x="28" y="234" font-size="17" class="muted">the context it costs by more than half.</text>
     <text x="28" y="258" font-size="17" class="muted">Results come back as compact JSON.</text>
     <circle cx="267.0" cy="702" r="5" fill="#b58cff"/>
@@ -273,8 +273,8 @@
       <text x="520" y="176" font-size="12" style="fill:#8b96ad">tools</text>
       <rect x="520" y="186" width="300" height="20" rx="10" fill="#232c3f"/>
       <rect class="a65" x="520" y="186" width="300" height="20" rx="10" fill="#b58cff"/>
-      <g class="a66"><text x="830" y="202" font-size="15" font-weight="800" style="fill:#e6ebf5">372</text></g>
-      <g class="a67"><text x="643" y="202" font-size="15" font-weight="800" style="fill:#d9c6ff">140</text></g>
+      <g class="a66"><text x="830" y="202" font-size="15" font-weight="800" style="fill:#e6ebf5">374</text></g>
+      <g class="a67"><text x="642" y="202" font-size="15" font-weight="800" style="fill:#d9c6ff">140</text></g>
       <text x="520" y="248" font-size="12" style="fill:#8b96ad">context</text>
       <rect x="520" y="258" width="300" height="20" rx="10" fill="#232c3f"/>
       <rect class="a68" x="520" y="258" width="300" height="20" rx="10" fill="#b58cff"/>

@@ -6,7 +6,7 @@
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="a2a-narrow.svg">
-    <img src="a2a.svg" width="100%" alt="A slide deck about agent-card.json: the server's identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 461 tools; 372 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 52, access control 33, firewall 31, disk 17, Ceph 33, certificate 17, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it.">
+    <img src="a2a.svg" width="100%" alt="A slide deck about agent-card.json: the server's identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 463 tools; 374 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 52, access control 33, firewall 31, disk 17, Ceph 33, certificate 19, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it.">
   </picture>
 </p>
 

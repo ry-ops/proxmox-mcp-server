@@ -33,7 +33,7 @@
     @keyframes a26 { 0%,25.16% { opacity: 0; transform: translateY(6px); } 26.49%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a26 { animation: a26 22.5s infinite; }
     @keyframes a27 { 0%,25.60% { width: 0px; } 28.27%,100% { width: 24px; } } .a27 { animation: a27 22.5s infinite; }
     @keyframes a28 { 0%,25.69% { opacity: 0; transform: translateY(6px); } 27.02%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a28 { animation: a28 22.5s infinite; }
-    @keyframes a29 { 0%,26.13% { width: 0px; } 28.80%,100% { width: 13px; } } .a29 { animation: a29 22.5s infinite; }
+    @keyframes a29 { 0%,26.13% { width: 0px; } 28.80%,100% { width: 14px; } } .a29 { animation: a29 22.5s infinite; }
     @keyframes a30 { 0%,26.22% { opacity: 0; transform: translateY(6px); } 27.56%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a30 { animation: a30 22.5s infinite; }
     @keyframes a31 { 0%,26.67% { width: 0px; } 29.33%,100% { width: 12px; } } .a31 { animation: a31 22.5s infinite; }
     @keyframes a32 { 0%,26.76% { opacity: 0; transform: translateY(6px); } 28.09%,37.78% { opacity: 1; transform: translateY(0); } 39.11%,100% { opacity: 0; transform: translateY(0); } } .a32 { animation: a32 22.5s infinite; }
@@ -89,7 +89,7 @@
     <text x="48" y="168" font-size="30" font-weight="800">An identity for other</text>
     <text x="48" y="204" font-size="30" font-weight="800">agents</text>
     <text x="48" y="242" font-size="15.5" class="muted">agent-card.json is this server&#x27;s identity and</text>
-    <text x="48" y="265" font-size="15.5" class="muted">capability manifest. It lists all 372 Proxmox VE</text>
+    <text x="48" y="265" font-size="15.5" class="muted">capability manifest. It lists all 374 Proxmox VE</text>
     <text x="48" y="288" font-size="15.5" class="muted">tools in 14 skill categories, plus the 89</text>
     <text x="48" y="311" font-size="15.5" class="muted">Datacenter Manager tools, with authentication</text>
     <text x="48" y="334" font-size="15.5" class="muted">requirements and MCP protocol details.</text>
@@ -102,7 +102,7 @@
       <g class="a5"><text x="532" y="236" font-size="12" class="mono" style="fill:#8b96ad">&quot;protocol&quot;:</text><text x="676" y="236" font-size="12" class="mono" style="fill:#e6ebf5">{&quot;type&quot;: &quot;MCP&quot;, …}</text></g>
       <g class="a6"><text x="532" y="266" font-size="12" class="mono" style="fill:#8b96ad">&quot;authentication&quot;:</text><text x="676" y="266" font-size="12" class="mono" style="fill:#e6ebf5">[&quot;api_token&quot;, &quot;password&quot;]</text></g>
       <g class="a7"><text x="532" y="296" font-size="12" class="mono" style="fill:#8b96ad">&quot;skills&quot;:</text><text x="676" y="296" font-size="12" class="mono" style="fill:#d9c6ff">[… 15 categories]</text></g>
-      <g class="a8"><text x="532" y="326" font-size="12" class="mono" style="fill:#8b96ad">&quot;capabilities&quot;:</text><text x="676" y="326" font-size="12" class="mono" style="fill:#d9c6ff">461 tools</text></g>
+      <g class="a8"><text x="532" y="326" font-size="12" class="mono" style="fill:#8b96ad">&quot;capabilities&quot;:</text><text x="676" y="326" font-size="12" class="mono" style="fill:#d9c6ff">463 tools</text></g>
     </g>
   </g>
   <g class="a9" opacity="0">
@@ -134,8 +134,8 @@
       <rect class="a25" x="516" y="358" width="13" height="5" rx="2.5" fill="#3ec7ff"/>
       <g class="a26"><text x="716" y="129" font-size="11" class="mono" style="fill:#e6ebf5">ceph</text><text x="896" y="129" font-size="11" text-anchor="end" style="fill:#8b96ad">33</text></g>
       <rect class="a27" x="716" y="134" width="24" height="5" rx="2.5" fill="#3ec7ff"/>
-      <g class="a28"><text x="716" y="161" font-size="11" class="mono" style="fill:#e6ebf5">certificate</text><text x="896" y="161" font-size="11" text-anchor="end" style="fill:#8b96ad">17</text></g>
-      <rect class="a29" x="716" y="166" width="13" height="5" rx="2.5" fill="#3ec7ff"/>
+      <g class="a28"><text x="716" y="161" font-size="11" class="mono" style="fill:#e6ebf5">certificate</text><text x="896" y="161" font-size="11" text-anchor="end" style="fill:#8b96ad">19</text></g>
+      <rect class="a29" x="716" y="166" width="14" height="5" rx="2.5" fill="#3ec7ff"/>
       <g class="a30"><text x="716" y="193" font-size="11" class="mono" style="fill:#e6ebf5">sdn</text><text x="896" y="193" font-size="11" text-anchor="end" style="fill:#8b96ad">16</text></g>
       <rect class="a31" x="716" y="198" width="12" height="5" rx="2.5" fill="#3ec7ff"/>
       <g class="a32"><text x="716" y="225" font-size="11" class="mono" style="fill:#e6ebf5">notification</text><text x="896" y="225" font-size="11" text-anchor="end" style="fill:#8b96ad">23</text></g>

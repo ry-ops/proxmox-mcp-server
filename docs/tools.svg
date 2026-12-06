@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="t d">
-  <title id="t">372 tools in 14 toolsets across the Proxmox VE API</title>
-  <desc id="d">A tile map of the server&#x27;s tools by API area, bigger tiles for more tools: Nodes 50, Cluster &amp; HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME &amp; certs 17, SDN 16, Storage &amp; backup 14, Appliances 7, Pools 5, plus wait_for_task and dry_run, which every toolset loads: 372 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 140: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.</desc>
+  <title id="t">374 tools in 14 toolsets across the Proxmox VE API</title>
+  <desc id="d">A tile map of the server&#x27;s tools by API area, bigger tiles for more tools: Nodes 50, Cluster &amp; HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME &amp; certs 19, SDN 16, Storage &amp; backup 14, Appliances 7, Pools 5, plus wait_for_task and dry_run, which every toolset loads: 374 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 140: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #e6ebf5; }
     .muted { fill: #8b96ad; }
@@ -36,7 +36,7 @@
   <text x="30" y="56" font-size="28" font-weight="800">The whole Proxmox VE API</text>
   <g class="sa"><text x="30" y="84" font-size="15" class="muted">Each area is a toolset. Bigger tile, more tools. Load only what you need.</text></g>
   <g class="sb alt"><text x="30" y="84" font-size="14" class="mono"><tspan style="fill:#ffc48a">PROXMOX_TOOLSETS=nodes,qemu,lxc,storage</tspan><tspan class="muted"> → 140 tools</tspan></text></g>
-  <g class="sa"><text x="930" y="62" text-anchor="end" font-size="44" font-weight="800" style="fill:#ff8a1f">372</text>
+  <g class="sa"><text x="930" y="62" text-anchor="end" font-size="44" font-weight="800" style="fill:#ff8a1f">374</text>
   <text x="930" y="84" text-anchor="end" font-size="13" class="muted">tools · 14 toolsets + wait_for_task, dry_run</text></g>
   <g class="sb alt"><text x="930" y="62" text-anchor="end" font-size="44" font-weight="800" style="fill:#ff8a1f">140</text>
   <text x="930" y="84" text-anchor="end" font-size="13" class="muted">tools · 4 toolsets + wait_for_task, dry_run</text></g>
@@ -83,32 +83,32 @@
     <text x="660" y="300" font-size="11" class="mono" style="fill:#ffb02e" opacity=".85">add_cluster_firewall_rule</text>
   </g></g>
   <g class="t6">
-    <rect x="30" y="318" width="291" height="80" rx="12" fill="#3ec7ff" fill-opacity=".12" stroke="#3ec7ff" stroke-opacity=".7"/>
+    <rect x="30" y="318" width="284" height="80" rx="12" fill="#3ec7ff" fill-opacity=".12" stroke="#3ec7ff" stroke-opacity=".7"/>
     <text x="44" y="344" font-size="15" font-weight="700">LXC containers</text>
-    <text x="309" y="345" text-anchor="end" font-size="20" font-weight="800" style="fill:#3ec7ff">28</text>
-    <text x="309" y="360" text-anchor="end" font-size="10" class="mono muted">lxc</text>
+    <text x="302" y="345" text-anchor="end" font-size="20" font-weight="800" style="fill:#3ec7ff">28</text>
+    <text x="302" y="360" text-anchor="end" font-size="10" class="mono muted">lxc</text>
     <text x="44" y="386" font-size="11" class="mono" style="fill:#3ec7ff" opacity=".85">migrate_container</text><text x="44" y="371" font-size="11" class="mono" style="fill:#3ec7ff" opacity=".85">start_container</text>
   </g>
   <g class="dim"><g class="t7">
-    <rect x="327" y="318" width="239" height="80" rx="12" fill="#b58cff" fill-opacity=".12" stroke="#b58cff" stroke-opacity=".7"/>
-    <text x="341" y="344" font-size="15" font-weight="700">Notifications</text>
-    <text x="554" y="345" text-anchor="end" font-size="20" font-weight="800" style="fill:#b58cff">23</text>
-    <text x="554" y="360" text-anchor="end" font-size="10" class="mono muted">notifications</text>
-    <text x="341" y="386" font-size="11" class="mono" style="fill:#b58cff" opacity=".85">create_gotify_endpoint</text>
+    <rect x="320" y="318" width="233" height="80" rx="12" fill="#b58cff" fill-opacity=".12" stroke="#b58cff" stroke-opacity=".7"/>
+    <text x="334" y="344" font-size="15" font-weight="700">Notifications</text>
+    <text x="541" y="345" text-anchor="end" font-size="20" font-weight="800" style="fill:#b58cff">23</text>
+    <text x="541" y="360" text-anchor="end" font-size="10" class="mono muted">notifications</text>
+    <text x="334" y="386" font-size="11" class="mono" style="fill:#b58cff" opacity=".85">create_gotify_endpoint</text>
   </g></g>
   <g class="dim"><g class="t8">
-    <rect x="572" y="318" width="176" height="80" rx="12" fill="#3ddc84" fill-opacity=".12" stroke="#3ddc84" stroke-opacity=".7"/>
-    <text x="586" y="344" font-size="15" font-weight="700">Disks</text>
-    <text x="736" y="345" text-anchor="end" font-size="20" font-weight="800" style="fill:#3ddc84">17</text>
-    <text x="736" y="360" text-anchor="end" font-size="10" class="mono muted">disks</text>
-    <text x="586" y="386" font-size="11" class="mono" style="fill:#3ddc84" opacity=".85">get_disk_smart</text>
+    <rect x="559" y="318" width="172" height="80" rx="12" fill="#3ddc84" fill-opacity=".12" stroke="#3ddc84" stroke-opacity=".7"/>
+    <text x="573" y="344" font-size="15" font-weight="700">Disks</text>
+    <text x="719" y="345" text-anchor="end" font-size="20" font-weight="800" style="fill:#3ddc84">17</text>
+    <text x="719" y="360" text-anchor="end" font-size="10" class="mono muted">disks</text>
+    <text x="573" y="386" font-size="11" class="mono" style="fill:#3ddc84" opacity=".85">get_disk_smart</text>
   </g></g>
   <g class="dim"><g class="t9">
-    <rect x="754" y="318" width="176" height="80" rx="12" fill="#ff5c8a" fill-opacity=".12" stroke="#ff5c8a" stroke-opacity=".7"/>
-    <text x="768" y="344" font-size="15" font-weight="700">ACME &amp; certs</text>
-    <text x="918" y="345" text-anchor="end" font-size="20" font-weight="800" style="fill:#ff5c8a">17</text>
+    <rect x="737" y="318" width="193" height="80" rx="12" fill="#ff5c8a" fill-opacity=".12" stroke="#ff5c8a" stroke-opacity=".7"/>
+    <text x="751" y="344" font-size="15" font-weight="700">ACME &amp; certs</text>
+    <text x="918" y="345" text-anchor="end" font-size="20" font-weight="800" style="fill:#ff5c8a">19</text>
     <text x="918" y="360" text-anchor="end" font-size="10" class="mono muted">acme</text>
-    <text x="768" y="386" font-size="11" class="mono" style="fill:#ff5c8a" opacity=".85">order_node_acme_cert</text>
+    <text x="751" y="386" font-size="11" class="mono" style="fill:#ff5c8a" opacity=".85">order_node_acme_cert</text>
   </g></g>
   <g class="dim"><g class="t10">
     <rect x="30" y="404" width="336" height="64" rx="12" fill="#ffb02e" fill-opacity=".12" stroke="#ffb02e" stroke-opacity=".7"/>

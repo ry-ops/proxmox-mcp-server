@@ -88,8 +88,11 @@ def pve(tmp_path_factory):
     server.shutdown()
 
 
-def settings(monkeypatch, ca="", verify=False, insecure=False, fingerprint="", host="pve.test", port="8006"):
+def settings(
+    monkeypatch, ca="", verify=False, insecure=False, fingerprint="", host="pve.test", port="8006", name=""
+):
     monkeypatch.setattr(client_mod, "PROXMOX_HOST", host)
+    monkeypatch.setattr(client_mod, "PROXMOX_TLS_NAME", name)
     monkeypatch.setattr(client_mod, "PROXMOX_PORT", port)
     monkeypatch.setattr(client_mod, "PROXMOX_CA_BUNDLE", ca)
     monkeypatch.setattr(client_mod, "PROXMOX_VERIFY_SSL", verify)
@@ -244,3 +247,44 @@ def test_no_warning_without_a_proxmox_ve_host(monkeypatch):
     monkeypatch.setattr(client_mod, "PROXMOX_HOST", "")
     assert client_mod.tls_warning() is None
     assert client_mod.tls_problem() is None
+
+
+# --- PROXMOX_TLS_NAME: check a publicly trusted certificate by name, reached at an IP ---
+
+
+async def test_tls_name_checks_the_certificate_against_that_name(pve, monkeypatch):
+    tmp, port = pve
+    settings(monkeypatch, ca=str(tmp / "ca.pem"), name="localhost")
+    assert (await get_version(port))["data"]["version"] == "9.2"
+
+
+async def test_tls_name_the_certificate_does_not_name_is_refused(pve, monkeypatch):
+    tmp, port = pve
+    settings(monkeypatch, ca=str(tmp / "ca.pem"), name="pve01.evil.example")
+    with pytest.raises(ConnectionError, match="CERTIFICATE_VERIFY_FAILED"):
+        await get_version(port)
+
+
+async def test_pin_covers_the_tls_name(pve, monkeypatch):
+    tmp, port = pve
+    der = ssl.PEM_cert_to_DER_cert((tmp / "cert.pem").read_text())
+    settings(monkeypatch, fingerprint=hashlib.sha256(der).hexdigest(), name="localhost")
+    assert (await get_version(port))["data"]["version"] == "9.2"
+
+
+def test_hostname_mismatch_says_to_set_tls_name(monkeypatch):
+    monkeypatch.setattr(client_mod, "PROXMOX_HOST", "10.0.0.5")
+    monkeypatch.setattr(client_mod, "PROXMOX_TLS_NAME", "")
+    cause = Exception("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: IP address mismatch")
+    error = client_mod._tls_name_hint(ConnectionError("Can't reach Proxmox"), cause)
+    assert "set PROXMOX_TLS_NAME" in str(error)
+    # A pin mismatch is a different problem, with its own hint.
+    pin = Exception("certificate fingerprint mismatch: the server sent AB")
+    assert "PROXMOX_TLS_NAME" not in str(client_mod._tls_name_hint(ConnectionError("x"), pin))
+
+
+def test_fingerprint_mismatch_suggests_checking_by_name():
+    error = client_mod._network_error(
+        client_mod.httpx.ConnectError("certificate fingerprint mismatch"), "https://pve:8006/api2/json"
+    )
+    assert "PROXMOX_TLS_NAME" in str(error) and "PROXMOX_VERIFY_SSL=true" in str(error)

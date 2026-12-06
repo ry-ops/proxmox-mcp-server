@@ -6,6 +6,33 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- **Let's Encrypt certificates through Cloudflare DNS.** `setup_acme_cloudflare` gets a node a
+  certificate with the DNS-01 challenge, so the node needn't be reachable from the internet: it
+  checks the Cloudflare token and its access to the zone, registers the ACME account if needed,
+  creates or updates the DNS plugin, sets the node's domain and orders the certificate. It defaults
+  to Let's Encrypt staging. The token comes from the new `PROXMOX_ACME_CF_TOKEN` setting, never
+  from a tool argument, so it doesn't pass through the model. Tested on a Proxmox VE 9.2 node.
+- `get_acme_status`: the certificate a node serves (issuer, names, days left), its ACME setup and
+  the Cloudflare token's expiry, with warnings when renewal looks stuck, the token expires within
+  30 days, or a `PROXMOX_TLS_FINGERPRINT` pin will break at the next renewal.
+- `PROXMOX_TLS_NAME`: check the node's certificate against a name while connecting to an IP, as
+  `PDM_TLS_NAME` does for Datacenter Manager. With `PROXMOX_VERIFY_SSL=true` it checks a
+  Let's Encrypt certificate by name, which, unlike a pin, survives renewals.
+
+### Fixed
+- `create_acme_plugin` and `update_acme_plugin` base64-encode `data`, as Proxmox requires. They
+  sent the `KEY=value` lines as they were, which Proxmox could not use.
+- `api` in `create_acme_plugin` gave `cloudflare` as an example; Proxmox's ID is `cf`.
+
+### Security
+- `get_acme_plugin` and `list_acme_plugins` mask the values in a plugin's `data`. Proxmox
+  returns DNS API credentials in clear text, so they reached the model's context.
+- `PROXMOX_NO_SECRETS` also covers ACME DNS plugins (`create_acme_plugin`, `update_acme_plugin`,
+  `setup_acme_cloudflare`), by name and by request.
+- A pinned certificate that no longer matches now suggests checking a publicly trusted
+  certificate by name instead.
+
 ## [3.1.2] - 2026-12-06
 
 ### Added

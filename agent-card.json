@@ -1,6 +1,6 @@
 {
   "name": "proxmox-mcp-server",
-  "description": "AI agent for managing Proxmox Virtual Environment infrastructure. Provides 372 tools covering nearly the full Proxmox VE API, plus 89 Proxmox Datacenter Manager tools for many clusters and Backup Servers through one PDM: VMs, containers, storage and backup, clustering and HA, access control, firewall, disks, Ceph, ACME certificates, SDN, notifications, resource pools and appliance deployment.",
+  "description": "AI agent for managing Proxmox Virtual Environment infrastructure. Provides 374 tools covering nearly the full Proxmox VE API, plus 89 Proxmox Datacenter Manager tools for many clusters and Backup Servers through one PDM: VMs, containers, storage and backup, clustering and HA, access control, firewall, disks, Ceph, ACME certificates, SDN, notifications, resource pools and appliance deployment.",
   "version": "3.1.2",
   "url": "https://github.com/ry-ops/proxmox-mcp-server",
   "protocol": {
@@ -51,7 +51,9 @@
       "PDM_PROTECTED_GUESTS": "remote:ID entries PDM tools may not change, e.g. pve01:104,*:9000-9010",
       "PROXMOX_TLS_FINGERPRINT": "Trust only the node certificate with this SHA-256 fingerprint",
       "PROXMOX_DENY_TOOLS": "Tools never to offer: names or patterns, e.g. vm_agent_exec,delete_*",
-      "PDM_TLS_FINGERPRINT": "Trust only PDM's certificate with this SHA-256 fingerprint"
+      "PDM_TLS_FINGERPRINT": "Trust only PDM's certificate with this SHA-256 fingerprint",
+      "PROXMOX_TLS_NAME": "Name to check the node's certificate against when PROXMOX_HOST is an IP, e.g. the name a Let's Encrypt certificate was issued for",
+      "PROXMOX_ACME_CF_TOKEN": "Cloudflare API token (Zone > DNS > Edit) for setup_acme_cloudflare; kept out of tool arguments"
     }
   },
   "skills": [
@@ -3703,7 +3705,7 @@
     },
     {
       "category": "certificate_management",
-      "description": "ACME accounts and plugins, node certificates",
+      "description": "ACME accounts and plugins, node certificates, Let's Encrypt through Cloudflare DNS",
       "capabilities": [
         {
           "name": "list_acme_accounts",
@@ -3867,6 +3869,29 @@
           "name": "list_acme_challenge_schemas",
           "description": "List available ACME DNS challenge schemas (supported DNS providers).",
           "inputs": [],
+          "read_only": true,
+          "destructive": false
+        },
+        {
+          "name": "setup_acme_cloudflare",
+          "description": "Get a node a Let's Encrypt certificate through Cloudflare DNS (DNS-01), with the Cloudflare token kept in the server's environment.",
+          "inputs": [
+            "node",
+            "domain",
+            "zone_id (optional)",
+            "contact (optional)",
+            "staging (optional)",
+            "validation_delay (optional)"
+          ],
+          "read_only": false,
+          "destructive": true
+        },
+        {
+          "name": "get_acme_status",
+          "description": "A node's served certificate, ACME setup and Cloudflare token expiry, with warnings.",
+          "inputs": [
+            "node"
+          ],
           "read_only": true,
           "destructive": false
         }

@@ -34,6 +34,10 @@ PROXMOX_VERIFY_SSL = os.getenv("PROXMOX_VERIFY_SSL", "false").lower() == "true"
 PROXMOX_CA_BUNDLE = os.getenv("PROXMOX_CA_BUNDLE", "")
 # The node certificate's SHA-256 fingerprint. Set, only that certificate is trusted (see tlspin).
 PROXMOX_TLS_FINGERPRINT = os.getenv("PROXMOX_TLS_FINGERPRINT", "")
+# Name to check the certificate against when PROXMOX_HOST is an address it doesn't name, e.g. a
+# Let's Encrypt certificate for pve01.example.com reached at 10.0.0.5. Unlike a pin, it survives
+# renewals.
+PROXMOX_TLS_NAME = os.getenv("PROXMOX_TLS_NAME", "")
 # Since 3.0 an unverified connection must be asked for by name; nothing set means refuse to start.
 PROXMOX_INSECURE_TLS = os.getenv("PROXMOX_INSECURE_TLS", "false").lower() == "true"
 PROXMOX_READ_ONLY = os.getenv("PROXMOX_READ_ONLY", "false").lower() == "true"
@@ -144,7 +148,7 @@ def tls_problem() -> str | None:
         prefix="PROXMOX",
         host=PROXMOX_HOST,
         port=int(PROXMOX_PORT),
-        server_name="",
+        server_name=PROXMOX_TLS_NAME,
         where="the node's System > Certificates, or run "
         "`openssl x509 -in /etc/pve/local/pve-ssl.pem -noout -fingerprint -sha256` on it",
         ca_hint="/etc/pve/pve-root-ca.pem from any node",
@@ -207,6 +211,12 @@ def _network_error(
             f"This isn't the pinned certificate: if the node's certificate was renewed, update "
             f"{prefix}_TLS_FINGERPRINT; otherwise something on the network path is answering instead."
         )
+        if prefix == "PROXMOX":
+            hint += (
+                " A publicly trusted certificate (e.g. Let's Encrypt, renewed every 60 days) is "
+                "better checked by name: PROXMOX_VERIFY_SSL=true with PROXMOX_TLS_NAME set to the "
+                "name it was issued for, and no pin."
+            )
     elif "CERTIFICATE_VERIFY_FAILED" in what:
         ca = "the cluster CA (/etc/pve/pve-root-ca.pem)" if prefix == "PROXMOX" else "its certificate"
         hint = (
@@ -219,6 +229,16 @@ def _network_error(
             "address (a VPN can capture the traffic)."
         )
     return ConnectionError(f"Can't reach {product} at {where}: {what}. {hint}")
+
+
+def _tls_name_hint(error: ConnectionError, cause: Exception) -> ConnectionError:
+    """Name PROXMOX_TLS_NAME when the certificate is fine but doesn't name PROXMOX_HOST."""
+    if "mismatch" in str(cause) and "fingerprint" not in str(cause) and not PROXMOX_TLS_NAME:
+        return ConnectionError(
+            f"{error} The certificate doesn't name {PROXMOX_HOST}: set PROXMOX_TLS_NAME to a name "
+            "it does (e.g. the name a Let's Encrypt certificate was issued for)."
+        )
+    return error
 
 
 def _api_error(response: httpx.Response) -> httpx.HTTPStatusError:
@@ -252,14 +272,25 @@ def _api_error(response: httpx.Response) -> httpx.HTTPStatusError:
 class ProxmoxClient:
     def __init__(self) -> None:
         self.base_url = f"https://{PROXMOX_HOST}:{PROXMOX_PORT}/api2/json"
+        # The handshake names PROXMOX_TLS_NAME when it's set, so that's the host the pin covers.
         self.client = make_http_client(
-            tls_verify(), 30.0, PROXMOX_HOST, PROXMOX_TLS_FINGERPRINT, "PROXMOX_TLS_FINGERPRINT"
+            tls_verify(),
+            30.0,
+            PROXMOX_TLS_NAME or PROXMOX_HOST,
+            PROXMOX_TLS_FINGERPRINT,
+            "PROXMOX_TLS_FINGERPRINT",
         )
         self.ticket: str | None = None
         self.csrf_token: str | None = None
         self.token: str | None = None
         self.ticket_issued: float = 0.0
         self._login_lock = asyncio.Lock()
+
+    @property
+    def _ext(self) -> dict[str, Any]:
+        """Request options that check the certificate against PROXMOX_TLS_NAME, when it's set,
+        while connecting to PROXMOX_HOST."""
+        return {"extensions": {"sni_hostname": PROXMOX_TLS_NAME}} if PROXMOX_TLS_NAME else {}
 
     async def authenticate(self) -> None:
         use_token = PROXMOX_TOKEN_NAME and PROXMOX_TOKEN_VALUE
@@ -276,9 +307,10 @@ class ProxmoxClient:
             response = await self.client.post(
                 f"{self.base_url}/access/ticket",
                 data={"username": PROXMOX_USER, "password": PROXMOX_PASSWORD},
+                **self._ext,
             )
         except httpx.TransportError as e:
-            raise _network_error(e, self.base_url) from e
+            raise _tls_name_hint(_network_error(e, self.base_url), e) from e
         if response.is_error:
             raise _api_error(response)
         data = response.json()["data"]
@@ -348,20 +380,20 @@ class ProxmoxClient:
         timeout: float | None = None,
     ) -> httpx.Response:
         headers = self._headers(method)
-        extra: dict[str, Any] = {}
+        extra: dict[str, Any] = dict(self._ext)
         if timeout is not None:
             extra["timeout"] = timeout
         try:
             if method == "GET":
-                response = await self.client.get(url, headers=headers, params=data)
+                response = await self.client.get(url, headers=headers, params=data, **self._ext)
             elif method == "POST":
                 response = await self.client.post(url, headers=headers, data=data, files=files, **extra)
             elif method == "PUT":
-                response = await self.client.put(url, headers=headers, data=data)
+                response = await self.client.put(url, headers=headers, data=data, **self._ext)
             else:
-                response = await self.client.delete(url, headers=headers, params=data)
+                response = await self.client.delete(url, headers=headers, params=data, **self._ext)
         except httpx.TransportError as e:
-            raise _network_error(e, self.base_url) from e
+            raise _tls_name_hint(_network_error(e, self.base_url), e) from e
         return response
 
     async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:

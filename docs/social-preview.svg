@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="t d">
   <title id="t">proxmox-mcp-server: let Claude manage Proxmox VE, within limits you set</title>
-  <desc id="d">Proxmox MCP Server: 372 Proxmox VE tools and 89 Datacenter Manager tools, with read-only mode, dry run on any write, protected guests, an audit log, TLS checked and untrusted text marked. A three-node cluster panel shows stop_vm on protected VM 104 refused and a dry run that sent nothing.</desc>
+  <desc id="d">Proxmox MCP Server: 374 Proxmox VE tools and 89 Datacenter Manager tools, with read-only mode, dry run on any write, protected guests, an audit log, TLS checked and untrusted text marked. A three-node cluster panel shows stop_vm on protected VM 104 refused and a dry run that sent nothing.</desc>
   <style>text{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;fill:#e6ebf5}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}</style>
   <defs><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
   <rect width="1280" height="640" rx="20" fill="#0f1420"/>
@@ -34,7 +34,7 @@
   <text x="72" y="150" font-size="66" font-weight="800" style="fill:url(#hl)">Proxmox MCP Server</text>
   <text x="74" y="206" font-size="32" font-weight="700" style="fill:#e6ebf5">Let Claude manage Proxmox VE,</text>
   <text x="74" y="248" font-size="32" font-weight="700" style="fill:#e6ebf5">within limits you set.</text>
-  <rect x="74" y="286" width="214" height="38" rx="19" fill="#ff8a1f" fill-opacity=".14" stroke="#ff8a1f" stroke-opacity=".65"/><text x="86" y="311.12" font-size="17" font-weight="700" style="fill:#ffc48a">372 Proxmox VE tools</text>
+  <rect x="74" y="286" width="214" height="38" rx="19" fill="#ff8a1f" fill-opacity=".14" stroke="#ff8a1f" stroke-opacity=".65"/><text x="86" y="311.12" font-size="17" font-weight="700" style="fill:#ffc48a">374 Proxmox VE tools</text>
   <rect x="302" y="286" width="281" height="38" rx="19" fill="#3ec7ff" fill-opacity=".14" stroke="#3ec7ff" stroke-opacity=".65"/><text x="314" y="311.12" font-size="17" font-weight="700" style="fill:#a8e4ff">89 Datacenter Manager tools</text>
   <path d="M76 378 l5 5 l10 -11.25" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="104" y="386" font-size="21" style="fill:#e6ebf5">Read-only mode</text>
   <path d="M376 378 l5 5 l10 -11.25" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="404" y="386" font-size="21" style="fill:#e6ebf5">Dry run any write</text>
