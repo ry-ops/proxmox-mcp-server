@@ -344,3 +344,7 @@ yarn.lock
 # !README.md
 # !LICENSE
 # !CHANGELOG.md
+
+# GitHub Pages build output (site/build.py)
+_site/
+.playwright-mcp/

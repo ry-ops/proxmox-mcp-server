@@ -15,6 +15,10 @@ All notable changes to this project are documented here. The format is based on
   checklist, an FAQ, and the safety controls in one section. The reference material moved to
   `docs/`: CONFIGURATION, SAFETY, HTTP, PDM, A2A, TROUBLESHOOTING and DEVELOPMENT.
 
+- A GitHub Pages site (`site/build.py`, deployed by `.github/workflows/pages.yml`): a landing page
+  built from the README and the tool registry, with JSON-LD (SoftwareApplication and FAQPage),
+  `llms.txt`, a sitemap and robots.txt. A test checks that its metadata matches the repository.
+
 ### Fixed (docs)
 - The client config examples now set `PROXMOX_TLS_FINGERPRINT`; since 3.0 the server won't start
   without a TLS setting, so the examples as written failed.
