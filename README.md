@@ -1,14 +1,14 @@
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/hero-narrow.svg">
-    <img src="docs/hero.svg" width="100%" alt="proxmox-mcp-server between an AI assistant and a three-node Proxmox cluster. Three requests in turn: clone_vm and start_vm bring up web-02 on pve2; set_vm_config with dry_run previews memory 4096 to 8192 and sends nothing; stop_vm on protected VM 104 is refused. A strip lists the trust controls: read-only mode, dry run on any write, protected guests, audit log, TLS checked, untrusted text marked. Badges: 372 Proxmox VE tools, 89 Datacenter Manager tools, tested live on Proxmox VE 9.3.">
+    <img src="docs/hero.svg" width="100%" alt="proxmox-mcp-server between an AI assistant and a three-node Proxmox cluster. Three requests in turn: clone_vm and start_vm bring up web-02 on pve2; set_vm_config with dry_run previews memory 4096 to 8192 and sends nothing; stop_vm on protected VM 104 is refused. A strip lists the trust controls: read-only mode, dry run on any write, protected guests, audit log, TLS checked, untrusted text marked. Badges: 374 Proxmox VE tools, 89 Datacenter Manager tools, tested live on Proxmox VE 9.3.">
   </picture>
 </p>
 
 <p align="center">
   <a href="https://github.com/ry-ops/proxmox-mcp-server/releases"><img src="https://img.shields.io/github/v/release/ry-ops/proxmox-mcp-server?color=ff8a1f&label=release" alt="Release"></a>
   <a href="ROADMAP.md#live-testing"><img src="https://img.shields.io/badge/Proxmox_VE_9.3-tested_live-3ddc84" alt="Proxmox VE 9.3: tested live"></a>
-  <img src="https://img.shields.io/badge/tools-372-ff8a1f" alt="372 tools">
+  <img src="https://img.shields.io/badge/tools-374-ff8a1f" alt="374 tools">
   <a href="#pdm"><img src="https://img.shields.io/badge/Datacenter_Manager-89_tools-3ddc84" alt="Proxmox Datacenter Manager: 89 tools"></a>
   <a href="#deploy"><img src="https://img.shields.io/badge/deploy_by_asking-Ubuntu_%C2%B7_Kali_%C2%B7_PDM_%C2%B7_Win11_(untested)-b58cff" alt="Deploy Ubuntu, Kali and PDM by asking; Windows 11 untested"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10+-3ec7ff" alt="Python 3.10+"></a>
@@ -16,7 +16,7 @@
   <a href="https://github.com/ry-ops/proxmox-mcp-server/pkgs/container/proxmox-mcp-server"><img src="https://img.shields.io/badge/docker-ghcr.io-3ddc84" alt="Docker image on ghcr.io"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/ry-ops/proxmox-mcp-server"><img src="https://api.scorecard.dev/projects/github.com/ry-ops/proxmox-mcp-server/badge" alt="OpenSSF Scorecard"></a>
 
-<p align="center"><b>proxmox-mcp-server is an open-source MCP server that lets Claude and other AI assistants manage Proxmox VE: 372 tools across VMs, containers, storage, clusters, Ceph, SDN and more, plus 89 for Proxmox Datacenter Manager.</b> It is built to be trusted: read-only mode, dry runs, protected guests, an audit log, TLS checked by default, and untrusted text marked as data.</p>
+<p align="center"><b>proxmox-mcp-server is an open-source MCP server that lets Claude and other AI assistants manage Proxmox VE: 374 tools across VMs, containers, storage, clusters, Ceph, SDN and more, plus 89 for Proxmox Datacenter Manager.</b> It is built to be trusted: read-only mode, dry runs, protected guests, an audit log, TLS checked by default, and untrusted text marked as data.</p>
 
 <p align="center"><sub>Tested live on Proxmox VE 9.2.24 and 9.3.1 (single node): reads, writes and the Ubuntu, Kali and Datacenter Manager deploys. <a href="ROADMAP.md#live-testing">What was run</a>.</sub></p>
 
@@ -25,7 +25,7 @@
   <a href="#talk">Talk to it</a> ·
   <a href="#read-only">Safety</a> ·
   <a href="#checklist">What to look for</a> ·
-  <a href="#tools">372 tools</a> ·
+  <a href="#tools">374 tools</a> ·
   <a href="#deploy">Deploy by asking</a> ·
   <a href="#pdm">Datacenter Manager</a> ·
   <a href="#faq">FAQ</a> ·
@@ -40,7 +40,7 @@
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/highlights-narrow.svg">
-    <img src="docs/highlights.svg" width="100%" alt="A tour of the highlights, one animated slide each: deploy an OS by asking, every cluster through Datacenter Manager, 372 tools across 14 areas, built-in prompts, waiting for long tasks, toolsets, stdio or HTTP with per-client roles, and the A2A agent card.">
+    <img src="docs/highlights.svg" width="100%" alt="A tour of the highlights, one animated slide each: deploy an OS by asking, every cluster through Datacenter Manager, 374 tools across 14 areas, built-in prompts, waiting for long tasks, toolsets, stdio or HTTP with per-client roles, and the A2A agent card.">
   </picture>
 </p>
 
@@ -225,14 +225,14 @@ Add `-e PROXMOX_TOOLSETS=nodes,qemu,lxc,storage` to keep the tool list small. Fo
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/trust-narrow.svg">
-    <img src="docs/trust.svg" width="100%" alt="The trust deck, one animated slide each: three modes (372 tools by default, 294 without destructive tools, 159 read-only); protected guests; dry run on any write, showing each setting's current and new value; four switches (no delete, no power, no guest exec, no secrets) plus a deny list; the audit log, with secrets written as ***; untrusted text from guests and other admins marked as data, with instruction-like text quoted as a warning; TLS pinned by fingerprint or checked against a CA, or the server won't start; two locks, read-only mode plus a PVEAuditor token; and a verifiable supply chain: signed images, build provenance and SBOM, pinned Actions, signed commits, OpenSSF Scorecard.">
+    <img src="docs/trust.svg" width="100%" alt="The trust deck, one animated slide each: three modes (374 tools by default, 295 without destructive tools, 160 read-only); protected guests; dry run on any write, showing each setting's current and new value; four switches (no delete, no power, no guest exec, no secrets) plus a deny list; the audit log, with secrets written as ***; untrusted text from guests and other admins marked as data, with instruction-like text quoted as a warning; TLS pinned by fingerprint or checked against a CA, or the server won't start; two locks, read-only mode plus a PVEAuditor token; and a verifiable supply chain: signed images, build provenance and SBOM, pinned Actions, signed commits, OpenSSF Scorecard.">
   </picture>
 </p>
 
 
 A model can misread a request, and text it reads can try to steer it. So the server doesn't rely on the model to be careful; every limit below is enforced in code, and tests check each one.
 
-- **Three modes.** All 372 tools by default; 294 with `PROXMOX_NO_DESTRUCTIVE=true`; only the 159 read tools with `PROXMOX_READ_ONLY=true`, which the API client enforces too.
+- **Three modes.** All 374 tools by default; 295 with `PROXMOX_NO_DESTRUCTIVE=true`; only the 160 read tools with `PROXMOX_READ_ONLY=true`, which the API client enforces too.
 - **Protected guests.** `PROXMOX_PROTECTED_VMIDS=100,101,9000-9010`: no tool may power, change, snapshot, migrate or delete them.
 - <a id="dry-run"></a>**Dry run any write.** `dry_run` returns the request a write would send, with each setting's current and new value, and sends nothing.
 - **Switches and a deny list.** Turn off one kind of action, or single tools by name ([below](#gates)).
@@ -253,7 +253,7 @@ Between all writes and read-only there are four switches, each off by default:
 |---|---|---|
 | `PROXMOX_NO_DELETE=true` | Deleting anything (guests, snapshots, storage, users, rules, pools…), wiping or unlinking disks, reverting pending network changes, revoking certificates | 53 |
 | `PROXMOX_NO_GUEST_EXEC=true` | Running commands in a guest, reading or writing files in it, setting a guest user's password, opening a console | 5 |
-| `PROXMOX_NO_SECRETS=true` | Creating or setting credentials: API tokens (their secret is shown once), passwords, TFA, custom certificates and keys, the subscription key, ACME accounts, console tickets | 9 |
+| `PROXMOX_NO_SECRETS=true` | Creating or setting credentials: API tokens (their secret is shown once), passwords, TFA, custom certificates and keys, the subscription key, ACME accounts and DNS plugins, console tickets | 12 |
 | `PROXMOX_NO_POWER=true` | Starting, stopping, shutting down, rebooting, resetting, suspending or resuming guests and nodes, waking nodes | 25 |
 
 Each switch works twice: the matching tools are hidden and refused by name, **and** the API client refuses the matching request whichever tool builds it, so `PROXMOX_NO_POWER` also stops a restore with `start=1`. <a id="deny"></a>`PROXMOX_DENY_TOOLS=vm_agent_exec,delete_*` removes single tools by name or pattern. [More](docs/SAFETY.md#gates).
@@ -275,8 +275,8 @@ An MCP server holds your Proxmox credentials and acts on what a model decides. B
 | Does it refuse unchecked TLS? | ✅ won't start without a pinned fingerprint, a CA or an explicit opt-out |
 | Over HTTP, is each client authenticated and scoped? | ✅ one bearer token and role (read, operator, admin) per client |
 | Can you verify the build you run? | ✅ signed image, build provenance, SBOM; signed commits |
-| Does it cover the whole API, or a demo slice? | ✅ 372 Proxmox VE tools in 14 areas, 89 Datacenter Manager tools |
-| Can it keep the tool list small? | ✅ `PROXMOX_TOOLSETS`, from 48 to 372 tools |
+| Does it cover the whole API, or a demo slice? | ✅ 374 Proxmox VE tools in 14 areas, 89 Datacenter Manager tools |
+| Can it keep the tool list small? | ✅ `PROXMOX_TOOLSETS`, from 48 to 374 tools |
 | Is it tested against a real cluster? | ✅ live on Proxmox VE 9.2 and 9.3; 1,800+ unit tests in CI |
 
 ## ⚙️ How it works
@@ -294,12 +294,12 @@ An MCP server holds your Proxmox credentials and acts on what a model decides. B
 - **Every call passes the same checks:** the tool list, argument checks and protected guests, the dry run, and the API client's read-only gate and TLS check. Text other people wrote is marked on the way back.
 
 <a id="tools"></a>
-## 🧰 372 tools, 14 areas
+## 🧰 374 tools, 14 areas
 
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/tools-narrow.svg">
-    <img src="docs/tools.svg" width="100%" alt="A tile map of the server's tools by API area, bigger tiles for more tools: Nodes 50, Cluster and HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME and certs 17, SDN 16, Storage and backup 14, Appliances 7, Pools 5, plus wait_for_task and dry_run, which every toolset loads: 372 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 140: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.">
+    <img src="docs/tools.svg" width="100%" alt="A tile map of the server's tools by API area, bigger tiles for more tools: Nodes 50, Cluster and HA 50, QEMU VMs 46, Access control 33, Ceph 33, Firewall 31, LXC containers 28, Notifications 23, Disks 17, ACME and certs 19, SDN 16, Storage and backup 14, Appliances 7, Pools 5, plus wait_for_task and dry_run, which every toolset loads: 374 in all. Each tile names its toolset. Then everything but nodes, qemu, lxc and storage dims, and the count drops to 140: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads.">
   </picture>
 </p>
 
@@ -314,7 +314,7 @@ An MCP server holds your Proxmox credentials and acts on what a model decides. B
 | Firewall | 31 | Cluster and node rules, security groups, aliases, IP sets, macros, logs (per-VM and per-container rules are in the guest modules) |
 | Disks | 17 | SMART, wipe, GPT init, LVM, LVM-thin, ZFS, directory storage |
 | Ceph | 33 | Status, OSDs, monitors, managers, MDS, pools, flags, CRUSH |
-| ACME & certificates | 17 | ACME accounts and plugins, node certificate ordering, custom certs |
+| ACME & certificates | 19 | ACME accounts and plugins, node certificate ordering, custom certs, Let's Encrypt through Cloudflare DNS |
 | SDN | 16 | Zones, VNets, subnets, apply |
 | Notifications | 23 | Gotify, sendmail, SMTP and webhook endpoints, matchers |
 | Pools | 5 | Resource pool CRUD |
@@ -426,7 +426,7 @@ Tools that cover both VMs and containers take `type` (`qemu` or `lxc`). Every in
 ## ❓ FAQ
 
 ### What is proxmox-mcp-server?
-An open-source [Model Context Protocol](https://modelcontextprotocol.io/) server, written in Python under the MIT license, that gives AI assistants such as Claude the Proxmox VE API as 372 tools, and Proxmox Datacenter Manager as 89 more. You ask in plain English; the assistant calls the tools.
+An open-source [Model Context Protocol](https://modelcontextprotocol.io/) server, written in Python under the MIT license, that gives AI assistants such as Claude the Proxmox VE API as 374 tools, and Proxmox Datacenter Manager as 89 more. You ask in plain English; the assistant calls the tools.
 
 ### Which AI clients does it work with?
 Any MCP client: Claude Desktop (one-click `.mcpb` bundle), Claude Code, and others that speak MCP over stdio or streamable HTTP. It supports MCP protocol versions from 2024-11-05 to 2026-07-28.
@@ -446,7 +446,7 @@ Set `PROXMOX_READ_ONLY=true` and use an API token with only the PVEAuditor role.
 ### Does it protect against prompt injection?
 It reduces the risk: text written by guests or other admins comes back marked as untrusted, text that reads like instructions to an AI is quoted as a warning, and invisible Unicode is removed. No marking can guarantee a model won't be fooled, so pair it with the limits above, and a token with no more rights than it needs.
 
-### Will 372 tools fill my context window?
+### Will 374 tools fill my context window?
 All of them cost about 48k tokens. `PROXMOX_TOOLSETS=nodes,qemu,lxc,storage` loads 140 (about 21k tokens), and `qemu` alone loads 48. See [toolsets](docs/CONFIGURATION.md#toolsets).
 
 ### Can it manage several clusters?
@@ -485,7 +485,7 @@ Set `PROXMOX_HOST`, `PROXMOX_USER`, a token (`PROXMOX_TOKEN_NAME` and `PROXMOX_T
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/http-roles-narrow.svg">
-    <img src="docs/http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 372 tools, ci with the operator role sees 294, grafana with the read role sees 159, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
+    <img src="docs/http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 374 tools, ci with the operator role sees 295, grafana with the read role sees 160, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
   </picture>
 </p>
 
@@ -493,12 +493,12 @@ Set `PROXMOX_HOST`, `PROXMOX_USER`, a token (`PROXMOX_TOKEN_NAME` and `PROXMOX_T
 
 ## 🤝 Agent-to-agent (A2A)
 
-[`agent-card.json`](agent-card.json) describes the server to other agents: its identity, authentication and all 461 tools, each flagged read-only or destructive. A test fails if it drifts from the code. **[docs/A2A.md](docs/A2A.md)** shows how to discover, call and orchestrate it.
+[`agent-card.json`](agent-card.json) describes the server to other agents: its identity, authentication and all 463 tools, each flagged read-only or destructive. A test fails if it drifts from the code. **[docs/A2A.md](docs/A2A.md)** shows how to discover, call and orchestrate it.
 
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/a2a-narrow.svg">
-    <img src="docs/a2a.svg" width="100%" alt="A slide deck about agent-card.json: the server's identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 461 tools; 372 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 52, access control 33, firewall 31, disk 17, Ceph 33, certificate 17, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it.">
+    <img src="docs/a2a.svg" width="100%" alt="A slide deck about agent-card.json: the server's identity and capability manifest, with its name, version, protocol, authentication methods (API token or password) and 463 tools; 374 Proxmox VE tools in 14 skill categories (node 50, virtual machine 46, container 28, storage 14, cluster 52, access control 33, firewall 31, disk 17, Ceph 33, certificate 19, SDN 16, notification 23, pool 5, appliances 7) plus 89 datacenter_manager tools; each tool with its name, description, inputs and read_only and destructive flags; a test that fails if the card drifts from the tool registry or the package version; and how to discover, call and orchestrate it.">
   </picture>
 </p>
 

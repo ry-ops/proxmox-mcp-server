@@ -114,15 +114,15 @@
       <g class="a3"><text x="520" y="162" font-size="12.5" font-weight="700" class="mono" style="fill:#ffc48a">default</text></g>
       <rect x="520" y="172" width="300" height="18" rx="9" fill="#232c3f"/>
       <rect class="a4" x="520" y="172" width="300" height="18" rx="9" fill="#ff8a1f"/>
-      <g class="a5"><text x="830" y="187" font-size="16" font-weight="800" style="fill:#ffc48a">372</text></g>
+      <g class="a5"><text x="830" y="187" font-size="16" font-weight="800" style="fill:#ffc48a">374</text></g>
       <g class="a6"><text x="520" y="230" font-size="12.5" font-weight="700" class="mono" style="fill:#ffd48a">PROXMOX_NO_DESTRUCTIVE=true</text></g>
       <rect x="520" y="240" width="300" height="18" rx="9" fill="#232c3f"/>
       <rect class="a7" x="520" y="240" width="237" height="18" rx="9" fill="#ffb02e"/>
-      <g class="a8"><text x="767" y="255" font-size="16" font-weight="800" style="fill:#ffd48a">294</text></g>
+      <g class="a8"><text x="767" y="255" font-size="16" font-weight="800" style="fill:#ffd48a">295</text></g>
       <g class="a9"><text x="520" y="298" font-size="12.5" font-weight="700" class="mono" style="fill:#a8e4ff">PROXMOX_READ_ONLY=true</text></g>
       <rect x="520" y="308" width="300" height="18" rx="9" fill="#232c3f"/>
       <rect class="a10" x="520" y="308" width="128" height="18" rx="9" fill="#3ec7ff"/>
-      <g class="a11"><text x="658" y="323" font-size="16" font-weight="800" style="fill:#a8e4ff">159</text></g>
+      <g class="a11"><text x="658" y="323" font-size="16" font-weight="800" style="fill:#a8e4ff">160</text></g>
     </g>
   </g>
   <g class="a12" opacity="0">

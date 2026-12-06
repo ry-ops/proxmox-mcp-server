@@ -36,7 +36,7 @@ claude mcp add --transport http proxmox http://pve-mcp.lan:8811/mcp \
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="http-roles-narrow.svg">
-    <img src="http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 372 tools, ci with the operator role sees 294, grafana with the read role sees 159, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
+    <img src="http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 374 tools, ci with the operator role sees 295, grafana with the read role sees 160, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
   </picture>
 </p>
 

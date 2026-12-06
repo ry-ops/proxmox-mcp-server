@@ -6,8 +6,8 @@ PROXMOX_NO_DESTRUCTIVE.
     PROXMOX_NO_GUEST_EXEC  Running commands or reading/writing files inside a guest (QEMU guest
                            agent), setting a guest user's password, and opening a console
     PROXMOX_NO_SECRETS     Creating or setting credentials: API tokens (their secret is returned
-                           once), passwords, TFA, custom certificates and keys, ACME accounts, and
-                           console tickets
+                           once), passwords, TFA, custom certificates and keys, ACME accounts,
+                           ACME DNS plugins (their API credentials), and console tickets
     PROXMOX_NO_POWER       Starting, stopping, shutting down, rebooting, resetting, suspending or
                            resuming guests and nodes, waking nodes, and creating, restoring or
                            rolling back with start=1
@@ -65,6 +65,9 @@ _SECRETS = {
     "upload_node_custom_cert",
     "set_node_subscription_key",
     "register_acme_account",
+    "create_acme_plugin",
+    "update_acme_plugin",
+    "setup_acme_cloudflare",
     "get_vm_vnc_proxy",
     "get_vm_spice_proxy",
 }
@@ -122,6 +125,8 @@ _RULES: dict[str, list[tuple[str, re.Pattern[str]]]] = {
         ("POST", re.compile(r"^/nodes/[^/]+/certificates/custom$")),
         ("PUT", re.compile(r"^/nodes/[^/]+/subscription$")),
         ("POST", re.compile(r"^/cluster/acme/account$")),
+        ("POST", re.compile(r"^/cluster/acme/plugins$")),  # DNS API credentials
+        ("PUT", re.compile(r"^/cluster/acme/plugins/[^/]+$")),
         ("POST", re.compile(r"/agent/set-user-password$")),
         ("POST", re.compile(r"/(?:vncproxy|spiceproxy|termproxy)$")),
     ],

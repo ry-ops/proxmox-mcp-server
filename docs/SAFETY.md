@@ -8,9 +8,9 @@ What limits the server, from the tools a client can see down to the requests it 
 
 | Setting | The client sees |
 |---|--:|
-| default | 372 tools |
-| `PROXMOX_NO_DESTRUCTIVE=true` | 294: the 78 tools that delete, stop, wipe, roll back, restore over a guest or run commands in one are hidden |
-| `PROXMOX_READ_ONLY=true` | 159 read tools |
+| default | 374 tools |
+| `PROXMOX_NO_DESTRUCTIVE=true` | 295: the 79 tools that delete, stop, wipe, roll back, restore over a guest or run commands in one are hidden |
+| `PROXMOX_READ_ONLY=true` | 160 read tools |
 
 Read-only mode works twice: the write tools are hidden, and the API client refuses any POST, PUT or DELETE, so a refused write never leaves your machine. It also hides `vm_agent_ping`, `get_vm_vnc_proxy` and `get_vm_spice_proxy`, which read but have to POST.
 
@@ -57,7 +57,7 @@ Between all writes and read-only there are four switches, each off by default:
 |---|---|---|
 | `PROXMOX_NO_DELETE=true` | Deleting anything (guests, snapshots, storage, users, rules, pools…), wiping or unlinking disks, reverting pending network changes, revoking certificates | 53 |
 | `PROXMOX_NO_GUEST_EXEC=true` | Running commands in a guest, reading or writing files in it, setting a guest user's password, opening a console | 5 |
-| `PROXMOX_NO_SECRETS=true` | Creating or setting credentials: API tokens (their secret is shown once), passwords, TFA, custom certificates and keys, the subscription key, ACME accounts, console tickets | 9 |
+| `PROXMOX_NO_SECRETS=true` | Creating or setting credentials: API tokens (their secret is shown once), passwords, TFA, custom certificates and keys, the subscription key, ACME accounts and DNS plugins, console tickets | 12 |
 | `PROXMOX_NO_POWER=true` | Starting, stopping, shutting down, rebooting, resetting, suspending or resuming guests and nodes, waking nodes | 25 |
 
 Each switch works twice. The matching tools are hidden and refused by name, as with `PROXMOX_DENY_TOOLS`, **and** the API client refuses the matching request whichever tool builds it. So `PROXMOX_NO_POWER` also stops a restore, create or rollback with `start=1` and the `deploy_*` tools' final boot, and `PROXMOX_NO_GUEST_EXEC` stops any path to `agent/exec` or `agent/file-read`. A dry run of a switched-off action is refused too. The switches cover Datacenter Manager tools as well. Tests run every tool in each category and check that its own request is refused, and run every other write tool and check that none is.

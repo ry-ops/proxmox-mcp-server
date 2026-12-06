@@ -16,13 +16,15 @@ Every setting, then the toolsets that keep the tool list small, several clusters
 | `PROXMOX_TLS_FINGERPRINT` | one of² | | Trust only the node certificate with this SHA-256 fingerprint (`AB:CD:…`, from the node's System > Certificates); see [TLS](../README.md#pin) |
 | `PROXMOX_CA_BUNDLE` | one of² | | CA file to verify against, e.g. a copy of `/etc/pve/pve-root-ca.pem`; works with Proxmox's default self-signed certificates |
 | `PROXMOX_VERIFY_SSL` | one of² | `false` | Verify against the system's trusted CAs (a publicly trusted certificate) |
+| `PROXMOX_TLS_NAME` | | | Name to check the certificate against when `PROXMOX_HOST` is an IP it doesn't name, e.g. `pve01.lab.example.com` for a Let's Encrypt certificate; works with `PROXMOX_VERIFY_SSL`, `PROXMOX_CA_BUNDLE` or a pin. See [Let's Encrypt through Cloudflare](#acme-cloudflare) |
 | `PROXMOX_INSECURE_TLS` | one of² | `false` | Don't check the certificate at all. Not recommended: anyone on the network path can read the token |
 | `PROXMOX_READ_ONLY` | | `false` | Refuse every write and advertise only read tools; see below |
 | `PROXMOX_TOOLSETS` | | all | Comma-separated API areas to load; see below |
-| `PROXMOX_NO_DESTRUCTIVE` | | `false` | Hide the 78 tools that delete, stop, wipe or roll back; see [Safety](#read-only) |
+| `PROXMOX_NO_DESTRUCTIVE` | | `false` | Hide the 79 tools that delete, stop, wipe or roll back; see [Safety](#read-only) |
 | `PROXMOX_PROTECTED_VMIDS` | | | Guest IDs and ranges no tool may change, e.g. `100,101,9000-9010` |
 | `PROXMOX_NO_DELETE`, `PROXMOX_NO_GUEST_EXEC`, `PROXMOX_NO_SECRETS`, `PROXMOX_NO_POWER` | | `false` | Switch off one kind of action, by tool and by request; see [Switch off one kind of action](../README.md#gates) |
 | `PROXMOX_DENY_TOOLS` | | | Tools never to offer, by name or pattern, e.g. `vm_agent_exec,delete_*`; see [Deny single tools](../README.md#deny) |
+| `PROXMOX_ACME_CF_TOKEN` | | | Cloudflare API token for `setup_acme_cloudflare` and `get_acme_status`: Zone > DNS > Edit on the zone, ideally with an expiry date. Read from the environment so it never passes through the model |
 | `PROXMOX_WAIT_TIMEOUT` | | `900` | Seconds a `wait` lasts before it returns with the task still running |
 | `MCP_HTTP_HOST` | | `127.0.0.1` | HTTP entrypoint only: bind address |
 | `MCP_HTTP_PORT` | | `8811` | HTTP entrypoint only: port |
@@ -53,7 +55,7 @@ Every setting, then the toolsets that keep the tool list small, several clusters
 
 ## 🎯 Toolsets: load only what you use
 
-Every tool the server advertises sits in the client's context on every turn, and all 372 schemas come to roughly 48k tokens. Set `PROXMOX_TOOLSETS` to the areas you need:
+Every tool the server advertises sits in the client's context on every turn, and all 374 schemas come to roughly 48k tokens. Set `PROXMOX_TOOLSETS` to the areas you need:
 
 ```bash
 PROXMOX_TOOLSETS=nodes,qemu,lxc,storage
@@ -61,11 +63,11 @@ PROXMOX_TOOLSETS=nodes,qemu,lxc,storage
 
 | Setting | Tools | Approx. tokens |
 |---|--:|--:|
-| all (default) | 372 | 48k |
-| `PROXMOX_NO_DESTRUCTIVE=true` | 294 | 38k |
+| all (default) | 374 | 48k |
+| `PROXMOX_NO_DESTRUCTIVE=true` | 295 | 38k |
 | `nodes,qemu,lxc,storage,cluster` | 190 | 27k |
 | `nodes,qemu,lxc,storage` | 140 | 21k |
-| `PROXMOX_READ_ONLY=true` | 159 | 14k |
+| `PROXMOX_READ_ONLY=true` | 160 | 14k |
 | `qemu` | 48 | 8k |
 
 Every count includes `wait_for_task`, which loads with any selection, and `dry_run`, which loads with any write tool.
@@ -116,6 +118,22 @@ Give each extra cluster only the toolsets it needs, because every server's tools
 <a id="deploy"></a>
 
 <a id="wait"></a>
+
+<a id="acme-cloudflare"></a>
+
+## 🔒 Let's Encrypt through Cloudflare
+
+A node can get a browser-trusted certificate from Let's Encrypt without being reachable from the internet: Proxmox proves it owns the name by adding a TXT record through Cloudflare's API (the DNS-01 challenge), then renews the certificate by itself about 30 days before it expires.
+
+1. In Cloudflare, create an API token from the **Edit zone DNS** template, limited to the zone (for example `example.com`) and with an expiry date.
+2. Give it to the server as `PROXMOX_ACME_CF_TOKEN`, next to the Proxmox token, and restart it. The token never appears in a tool argument, a result or the audit log, and `get_acme_plugin` and `list_acme_plugins` mask the credentials Proxmox stores.
+3. Ask for a staging certificate first: `setup_acme_cloudflare` with `node`, `domain` (e.g. `pve01.lab.example.com`) and `contact`. Staging certificates aren't trusted, but they prove the setup without Let's Encrypt's rate limits.
+4. Run it again with `staging: false` for the trusted certificate.
+5. Switch this server from a pin to checking by name, since every renewal changes the fingerprint: remove `PROXMOX_TLS_FINGERPRINT`, set `PROXMOX_VERIFY_SSL=true` and `PROXMOX_TLS_NAME=pve01.lab.example.com`, and restart. `PROXMOX_HOST` can stay an IP.
+
+`get_acme_status` shows the served certificate's days left, the ACME setup and the token's expiry, and warns when renewal looks stuck or the token expires within 30 days. The token needs `Sys.Modify` on `/` in Proxmox to write ACME settings.
+
+Two things to know: every certificate's names are published in Certificate Transparency logs, and the name only works in a browser once your local DNS resolves it to the node.
 
 ## ⏳ Waiting for long tasks
 
