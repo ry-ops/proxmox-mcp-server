@@ -25,6 +25,7 @@ SCRIPTS = [
     ("a2a.py", "a2a.svg"),
     ("recipes.py", "recipes.svg"),
     ("tools.py", "tools.svg"),
+    ("social.py", "social-preview.svg"),
 ]
 
 

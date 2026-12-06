@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="t d">
+  <title id="t">proxmox-mcp-server: let Claude manage Proxmox VE, within limits you set</title>
+  <desc id="d">Proxmox MCP Server: 372 Proxmox VE tools and 89 Datacenter Manager tools, with read-only mode, dry run on any write, protected guests, an audit log, TLS checked and untrusted text marked. A three-node cluster panel shows stop_vm on protected VM 104 refused and a dry run that sent nothing.</desc>
+  <style>text{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;fill:#e6ebf5}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}</style>
+  <defs><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
+  <rect width="1280" height="640" rx="20" fill="#0f1420"/>
+  <rect width="1280" height="640" fill="#0f1420"/>
+  <rect x="760" y="96" width="440" height="448" rx="22" fill="#161d2b" stroke="#2c3750" stroke-width="1.5"/>
+  <text x="792" y="140" font-size="15" font-weight="800" style="fill:#8b96ad" letter-spacing=".12em">PROXMOX VE CLUSTER</text>
+  <rect x="792" y="168" width="376" height="96" rx="14" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/>
+  <circle cx="814" cy="198" r="6" fill="#3ddc84"/>
+  <text x="830" y="204" font-size="20" font-weight="800" style="fill:#e6ebf5">pve1</text>
+  <rect x="814" y="220" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="878" y="220" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="942" y="220" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="1006" y="220" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="792" y="284" width="376" height="96" rx="14" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/>
+  <circle cx="814" cy="314" r="6" fill="#3ddc84"/>
+  <text x="830" y="320" font-size="20" font-weight="800" style="fill:#e6ebf5">pve2</text>
+  <rect x="814" y="336" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="878" y="336" width="54" height="30" rx="7" fill="#2a4a66" stroke="#3ec7ff" stroke-width="1.5"/>
+  <rect x="942" y="336" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="1006" y="336" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <text x="905" y="356" font-size="13" text-anchor="middle" font-weight="700" class="mono" style="fill:#a8e4ff">104</text>
+  <rect x="792" y="400" width="376" height="96" rx="14" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/>
+  <circle cx="814" cy="430" r="6" fill="#3ddc84"/>
+  <text x="830" y="436" font-size="20" font-weight="800" style="fill:#e6ebf5">pve3</text>
+  <rect x="814" y="452" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="878" y="452" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="942" y="452" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="1006" y="452" width="54" height="30" rx="7" fill="#2e6b4c" stroke="#2e6b4c" stroke-width="1.5"/>
+  <rect x="960" y="288" width="196" height="34" rx="17" fill="#2a1418" stroke="#ff5c6e" stroke-width="1.5"/><path d="M976 305 l8 8 M984 305 l-8 8" fill="none" stroke="#ff5c6e" stroke-width="2.4" stroke-linecap="round"/><text x="996" y="311" font-size="14" font-weight="700" style="fill:#ff9aa5">stop_vm 104 refused</text>
+  <rect x="960" y="404" width="196" height="34" rx="17" fill="#141f2e" stroke="#3ec7ff" stroke-width="1.5"/><text x="976" y="427" font-size="14" font-weight="700" style="fill:#a8e4ff">dry_run · nothing sent</text>
+  <text x="72" y="150" font-size="66" font-weight="800" style="fill:url(#hl)">Proxmox MCP Server</text>
+  <text x="74" y="206" font-size="32" font-weight="700" style="fill:#e6ebf5">Let Claude manage Proxmox VE,</text>
+  <text x="74" y="248" font-size="32" font-weight="700" style="fill:#e6ebf5">within limits you set.</text>
+  <rect x="74" y="286" width="214" height="38" rx="19" fill="#ff8a1f" fill-opacity=".14" stroke="#ff8a1f" stroke-opacity=".65"/><text x="86" y="311.12" font-size="17" font-weight="700" style="fill:#ffc48a">372 Proxmox VE tools</text>
+  <rect x="302" y="286" width="281" height="38" rx="19" fill="#3ec7ff" fill-opacity=".14" stroke="#3ec7ff" stroke-opacity=".65"/><text x="314" y="311.12" font-size="17" font-weight="700" style="fill:#a8e4ff">89 Datacenter Manager tools</text>
+  <path d="M76 378 l5 5 l10 -11.25" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="104" y="386" font-size="21" style="fill:#e6ebf5">Read-only mode</text>
+  <path d="M376 378 l5 5 l10 -11.25" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="404" y="386" font-size="21" style="fill:#e6ebf5">Dry run any write</text>
+  <path d="M76 422 l5 5 l10 -11.25" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="104" y="430" font-size="21" style="fill:#e6ebf5">Protected guests</text>
+  <path d="M376 422 l5 5 l10 -11.25" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="404" y="430" font-size="21" style="fill:#e6ebf5">Audit log</text>
+  <path d="M76 466 l5 5 l10 -11.25" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="104" y="474" font-size="21" style="fill:#e6ebf5">TLS checked</text>
+  <path d="M376 466 l5 5 l10 -11.25" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="404" y="474" font-size="21" style="fill:#e6ebf5">Untrusted text marked</text>
+  <text x="74" y="572" font-size="20" class="mono" style="fill:#8b96ad">github.com/ry-ops/proxmox-mcp-server</text>
+  <text x="1200" y="586" font-size="15" text-anchor="end" style="fill:#9ff0c4">MIT · signed builds · tested live on Proxmox VE 9.3</text>
+</svg>

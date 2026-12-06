@@ -31,6 +31,8 @@ def test_site_builds_with_matching_metadata(tmp_path, monkeypatch):
     for anchor in re.findall(r'href="#([^"]+)"', page):
         assert f'id="{anchor}"' in page, anchor
 
+    og = re.search(r'<meta property="og:image" content="([^"]+)">', page).group(1)
+    assert (tmp_path / og.rsplit("/", 1)[1]).exists()
     ET.fromstring((tmp_path / "sitemap.xml").read_text())
     llms = (tmp_path / "llms.txt").read_text()
     assert llms.startswith("# proxmox-mcp-server\n\n> ")

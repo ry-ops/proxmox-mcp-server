@@ -19,6 +19,9 @@ All notable changes to this project are documented here. The format is based on
   built from the README and the tool registry, with JSON-LD (SoftwareApplication and FAQPage),
   `llms.txt`, a sitemap and robots.txt. A test checks that its metadata matches the repository.
 
+- A social preview card (`docs/gen/social.py`, rendered to `docs/social-preview.png`), used as the
+  repository's social preview and the site's `og:image`.
+
 ### Fixed (docs)
 - The client config examples now set `PROXMOX_TLS_FINGERPRINT`; since 3.0 the server won't start
   without a TLS setting, so the examples as written failed.
