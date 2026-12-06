@@ -81,7 +81,7 @@
 
   <rect width="960" height="440" rx="20" fill="#0f1420"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc84"/></marker><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
-  <line x1="48" y1="66" x2="920" y2="66" stroke="#2c3750"/>
+  <line x1="48" y1="66" x2="912" y2="66" stroke="#2c3750"/>
   <text x="48" y="50" font-size="13" font-weight="800" letter-spacing=".14em" fill="url(#hl)" style="fill:url(#hl)">RECIPES</text><text x="144" y="50" font-size="13" class="muted">proxmox-mcp-server</text>
   <rect x="496" y="92" width="424" height="286" rx="16" fill="#161d2b" stroke="#2c3750"/>
   <circle cx="390.0" cy="412" r="3.5" fill="#2c3750"/>
@@ -98,179 +98,201 @@
   <rect x="44" y="434" width="872" height="3" rx="1.5" fill="#1d2536"/>
   <rect class="a1" x="44" y="434" width="0" height="3" rx="1.5" fill="url(#hl)"/>
   <g class="a2" opacity="1">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">01 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">01 / 11</text>
     <rect x="48" y="98" width="109" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">INVENTORY</text>
     <text x="48" y="168" font-size="30" font-weight="800">What do I have?</text>
-    <text x="48" y="208" font-size="15.5" class="muted">List nodes, every guest and storage across the</text>
-    <text x="48" y="231" font-size="15.5" class="muted">cluster in a few read-only calls.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">List nodes, every guest and storage across the</text>
+    <text x="48" y="229" font-size="15.5" class="muted">cluster in a few read-only calls.</text>
     <circle cx="390.0" cy="412" r="5" fill="#3ec7ff"/>
-    <line x1="542" y1="134.0" x2="542" y2="302.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a3"><rect x="520" y="117" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="134.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="138.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="138.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_nodes</text></g>
-    <g class="a4"><rect x="520" y="159" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="176.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="180.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="180.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">get_cluster_resources</text></g>
-    <g class="a5"><rect x="520" y="201" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="218.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="222.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">3</text><text x="564" y="222.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_vms</text></g>
-    <g class="a6"><rect x="520" y="243" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="260.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="264.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">4</text><text x="564" y="264.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_containers</text></g>
-    <g class="a7"><rect x="520" y="285" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="302.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="306.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">5</text><text x="564" y="306.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_storage</text></g>
-    <circle class="a8" cx="542" cy="134.0" r="5" fill="#a8e4ff"/>
-    <g class="a9"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">all read-only</text></g>
+    <g>
+      <line x1="542" y1="134.0" x2="542" y2="302.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a3"><rect x="520" y="117" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="134.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="138.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="138.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_nodes</text></g>
+      <g class="a4"><rect x="520" y="159" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="176.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="180.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="180.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">get_cluster_resources</text></g>
+      <g class="a5"><rect x="520" y="201" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="218.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="222.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">3</text><text x="564" y="222.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_vms</text></g>
+      <g class="a6"><rect x="520" y="243" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="260.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="264.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">4</text><text x="564" y="264.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_containers</text></g>
+      <g class="a7"><rect x="520" y="285" width="376" height="34" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="302.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="306.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">5</text><text x="564" y="306.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">list_storage</text></g>
+      <circle class="a8" cx="542" cy="134.0" r="5" fill="#a8e4ff"/>
+      <g class="a9"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">all read-only</text></g>
+    </g>
   </g>
   <g class="a10" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">02 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">02 / 11</text>
     <rect x="48" y="98" width="127" height="26" rx="13" fill="#b58cff" fill-opacity=".15" stroke="#b58cff" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">MAP THE LAB</text>
     <text x="48" y="168" font-size="30" font-weight="800">Map the lab</text>
-    <text x="48" y="208" font-size="15.5" class="muted">get_cluster_topology returns hosts, bonds,</text>
-    <text x="48" y="231" font-size="15.5" class="muted">bridges, VLANs, VNets, guest NICs and disks, and</text>
-    <text x="48" y="254" font-size="15.5" class="muted">storage as one graph, or a Mermaid diagram with</text>
-    <text x="48" y="277" font-size="15.5" class="muted">format: mermaid.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">get_cluster_topology returns hosts, bonds,</text>
+    <text x="48" y="229" font-size="15.5" class="muted">bridges, VLANs, VNets, guest NICs and disks, and</text>
+    <text x="48" y="252" font-size="15.5" class="muted">storage as one graph, or a Mermaid diagram with</text>
+    <text x="48" y="275" font-size="15.5" class="muted">format: mermaid.</text>
     <circle cx="408.0" cy="412" r="5" fill="#b58cff"/>
-    <line x1="542" y1="189.0" x2="542" y2="247.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a11"><rect x="520" y="169" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="189.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="193.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="564" y="193.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">get_cluster_topology</text></g>
-    <g class="a12"><rect x="520" y="227" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="247.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="251.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">2</text><text x="564" y="251.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">format: mermaid</text><text x="882" y="251.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">a diagram instead of JSON</text></g>
-    <circle class="a13" cx="542" cy="189.0" r="5" fill="#d9c6ff"/>
-    <g class="a14"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">one call, the whole lab</text></g>
+    <g>
+      <line x1="542" y1="189.0" x2="542" y2="247.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a11"><rect x="520" y="169" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="189.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="193.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="564" y="193.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">get_cluster_topology</text></g>
+      <g class="a12"><rect x="520" y="227" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="247.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="251.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">2</text><text x="564" y="251.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">format: mermaid</text><text x="882" y="251.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">a diagram instead of JSON</text></g>
+      <circle class="a13" cx="542" cy="189.0" r="5" fill="#d9c6ff"/>
+      <g class="a14"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">one call, the whole lab</text></g>
+    </g>
   </g>
   <g class="a15" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">03 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">03 / 11</text>
     <rect x="48" y="98" width="136" height="26" rx="13" fill="#ff8a1f" fill-opacity=".15" stroke="#ff8a1f" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffc48a">VM LIFECYCLE</text>
     <text x="48" y="168" font-size="30" font-weight="800">VM lifecycle</text>
-    <text x="48" y="208" font-size="15.5" class="muted">Create, clone, start, shut down, reboot, stop and</text>
-    <text x="48" y="231" font-size="15.5" class="muted">migrate VMs.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">Create, clone, start, shut down, reboot, stop and</text>
+    <text x="48" y="229" font-size="15.5" class="muted">migrate VMs.</text>
     <circle cx="426.0" cy="412" r="5" fill="#ff8a1f"/>
-    <line x1="542" y1="132.5" x2="542" y2="337.5" stroke="#2c3750" stroke-width="2"/>
-    <g class="a16"><rect x="520" y="116" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="132.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="137.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">1</text><text x="564" y="137.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">create_vm</text></g>
-    <g class="a17"><rect x="520" y="157" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="173.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="178.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">2</text><text x="564" y="178.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">clone_vm</text></g>
-    <g class="a18"><rect x="520" y="198" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="214.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="219.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">3</text><text x="564" y="219.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">start_vm</text></g>
-    <g class="a19"><rect x="520" y="239" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="255.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="260.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">4</text><text x="564" y="260.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">shutdown_vm</text></g>
-    <g class="a20"><rect x="520" y="280" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="296.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="301.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">5</text><text x="564" y="301.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">reboot_vm</text></g>
-    <g class="a21"><rect x="520" y="321" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="337.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="342.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">6</text><text x="564" y="342.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">migrate_vm</text></g>
-    <circle class="a22" cx="542" cy="132.5" r="5" fill="#ffc48a"/>
+    <g>
+      <line x1="542" y1="132.5" x2="542" y2="337.5" stroke="#2c3750" stroke-width="2"/>
+      <g class="a16"><rect x="520" y="116" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="132.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="137.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">1</text><text x="564" y="137.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">create_vm</text></g>
+      <g class="a17"><rect x="520" y="157" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="173.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="178.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">2</text><text x="564" y="178.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">clone_vm</text></g>
+      <g class="a18"><rect x="520" y="198" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="214.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="219.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">3</text><text x="564" y="219.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">start_vm</text></g>
+      <g class="a19"><rect x="520" y="239" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="255.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="260.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">4</text><text x="564" y="260.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">shutdown_vm</text></g>
+      <g class="a20"><rect x="520" y="280" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="296.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="301.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">5</text><text x="564" y="301.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">reboot_vm</text></g>
+      <g class="a21"><rect x="520" y="321" width="376" height="33" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="337.5" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="342.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">6</text><text x="564" y="342.0" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">migrate_vm</text></g>
+      <circle class="a22" cx="542" cy="132.5" r="5" fill="#ffc48a"/>
+    </g>
   </g>
   <g class="a23" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">04 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">04 / 11</text>
     <rect x="48" y="98" width="127" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">DISK IMAGES</text>
     <text x="48" y="168" font-size="30" font-weight="800">Boot from a disk image</text>
-    <text x="48" y="208" font-size="15.5" class="muted">Download an image with content=import, then create</text>
-    <text x="48" y="231" font-size="15.5" class="muted">a VM that imports it as its disk, or import it</text>
-    <text x="48" y="254" font-size="15.5" class="muted">into an existing VM.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">Download an image with content=import, then create</text>
+    <text x="48" y="229" font-size="15.5" class="muted">a VM that imports it as its disk, or import it</text>
+    <text x="48" y="252" font-size="15.5" class="muted">into an existing VM.</text>
     <circle cx="444.0" cy="412" r="5" fill="#3ec7ff"/>
-    <line x1="542" y1="177.0" x2="542" y2="293.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a24"><rect x="520" y="157" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="177.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="181.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="181.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">download_url_to_storage</text><text x="882" y="181.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">content=import</text></g>
-    <g class="a25"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">create_vm</text><text x="882" y="239.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">scsi0=…,import-from=…</text></g>
-    <g class="a26"><rect x="520" y="273" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="293.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="297.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">3</text><text x="564" y="297.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">import_vm_disk</text><text x="882" y="297.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">or into an existing VM</text></g>
-    <circle class="a27" cx="542" cy="177.0" r="5" fill="#a8e4ff"/>
+    <g>
+      <line x1="542" y1="177.0" x2="542" y2="293.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a24"><rect x="520" y="157" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="177.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="181.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="181.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">download_url_to_storage</text><text x="882" y="181.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">content=import</text></g>
+      <g class="a25"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">create_vm</text><text x="882" y="239.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">scsi0=…,import-from=…</text></g>
+      <g class="a26"><rect x="520" y="273" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="293.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="297.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">3</text><text x="564" y="297.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">import_vm_disk</text><text x="882" y="297.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">or into an existing VM</text></g>
+      <circle class="a27" cx="542" cy="177.0" r="5" fill="#a8e4ff"/>
+    </g>
   </g>
   <g class="a28" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">05 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">05 / 11</text>
     <rect x="48" y="98" width="90" height="26" rx="13" fill="#3ddc84" fill-opacity=".15" stroke="#3ddc84" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#9ff0c4">UPDATES</text>
     <text x="48" y="168" font-size="30" font-weight="800">Updates and kernels</text>
-    <text x="48" y="208" font-size="15.5" class="muted">See which kernel is installed and running, compare</text>
-    <text x="48" y="231" font-size="15.5" class="muted">package versions, refresh the index, list pending</text>
-    <text x="48" y="254" font-size="15.5" class="muted">updates, history and repositories.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">See which kernel is installed and running, compare</text>
+    <text x="48" y="229" font-size="15.5" class="muted">package versions, refresh the index, list pending</text>
+    <text x="48" y="252" font-size="15.5" class="muted">updates, history and repositories.</text>
     <circle cx="462.0" cy="412" r="5" fill="#3ddc84"/>
-    <line x1="542" y1="132.5" x2="542" y2="337.5" stroke="#2c3750" stroke-width="2"/>
-    <g class="a29"><rect x="520" y="116" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="132.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="137.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">1</text><text x="564" y="137.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_kernel</text><text x="882" y="136.5" font-size="11.5" text-anchor="end" style="fill:#8b96ad">is 7.3 installed, and running?</text></g>
-    <g class="a30"><rect x="520" y="157" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="173.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="178.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">2</text><text x="564" y="178.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_versions</text></g>
-    <g class="a31"><rect x="520" y="198" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="214.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="219.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="564" y="219.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">refresh_node_apt_index</text></g>
-    <g class="a32"><rect x="520" y="239" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="255.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="260.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">4</text><text x="564" y="260.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_update</text></g>
-    <g class="a33"><rect x="520" y="280" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="296.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="301.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">5</text><text x="564" y="301.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_history</text></g>
-    <g class="a34"><rect x="520" y="321" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="337.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="342.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">6</text><text x="564" y="342.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_repositories</text></g>
-    <circle class="a35" cx="542" cy="132.5" r="5" fill="#9ff0c4"/>
+    <g>
+      <line x1="542" y1="132.5" x2="542" y2="337.5" stroke="#2c3750" stroke-width="2"/>
+      <g class="a29"><rect x="520" y="116" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="132.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="137.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">1</text><text x="564" y="137.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_kernel</text><text x="882" y="136.5" font-size="11.5" text-anchor="end" style="fill:#8b96ad">is 7.3 installed, and running?</text></g>
+      <g class="a30"><rect x="520" y="157" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="173.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="178.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">2</text><text x="564" y="178.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_versions</text></g>
+      <g class="a31"><rect x="520" y="198" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="214.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="219.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="564" y="219.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">refresh_node_apt_index</text></g>
+      <g class="a32"><rect x="520" y="239" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="255.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="260.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">4</text><text x="564" y="260.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_update</text></g>
+      <g class="a33"><rect x="520" y="280" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="296.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="301.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">5</text><text x="564" y="301.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_history</text></g>
+      <g class="a34"><rect x="520" y="321" width="376" height="33" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="337.5" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="342.0" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">6</text><text x="564" y="342.0" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_apt_repositories</text></g>
+      <circle class="a35" cx="542" cy="132.5" r="5" fill="#9ff0c4"/>
+    </g>
   </g>
   <g class="a36" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">06 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">06 / 11</text>
     <rect x="48" y="98" width="182" height="26" rx="13" fill="#ff5c6e" fill-opacity=".15" stroke="#ff5c6e" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ff9aa5">HIGH AVAILABILITY</text>
     <text x="48" y="168" font-size="30" font-weight="800">High availability</text>
-    <text x="48" y="208" font-size="15.5" class="muted">Keep guests on chosen nodes, together or apart,</text>
-    <text x="48" y="231" font-size="15.5" class="muted">move HA resources, and put a node into</text>
-    <text x="48" y="254" font-size="15.5" class="muted">maintenance.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">Keep guests on chosen nodes, together or apart,</text>
+    <text x="48" y="229" font-size="15.5" class="muted">move HA resources, and put a node into</text>
+    <text x="48" y="252" font-size="15.5" class="muted">maintenance.</text>
     <circle cx="480.0" cy="412" r="5" fill="#ff5c6e"/>
-    <line x1="542" y1="137.0" x2="542" y2="333.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a37"><rect x="520" y="117" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="137.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="141.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">1</text><text x="564" y="141.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">list_ha_rules</text></g>
-    <g class="a38"><rect x="520" y="166" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="186.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="190.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">2</text><text x="564" y="190.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">create_ha_rule</text><text x="882" y="190.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">together, apart, or on chosen nodes</text></g>
-    <g class="a39"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">3</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">migrate_ha_resource</text></g>
-    <g class="a40"><rect x="520" y="264" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="284.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="288.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">4</text><text x="564" y="288.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">set_node_maintenance</text></g>
-    <g class="a41"><rect x="520" y="313" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="333.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="337.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">5</text><text x="564" y="337.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">get_ha_manager_status</text></g>
-    <circle class="a42" cx="542" cy="137.0" r="5" fill="#ff9aa5"/>
+    <g>
+      <line x1="542" y1="137.0" x2="542" y2="333.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a37"><rect x="520" y="117" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="137.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="141.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">1</text><text x="564" y="141.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">list_ha_rules</text></g>
+      <g class="a38"><rect x="520" y="166" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="186.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="190.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">2</text><text x="564" y="190.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">create_ha_rule</text><text x="882" y="190.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">together, apart, or on chosen nodes</text></g>
+      <g class="a39"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">3</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">migrate_ha_resource</text></g>
+      <g class="a40"><rect x="520" y="264" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="284.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="288.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">4</text><text x="564" y="288.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">set_node_maintenance</text></g>
+      <g class="a41"><rect x="520" y="313" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><circle cx="542" cy="333.0" r="11" fill="#ff5c6e" fill-opacity=".22" stroke="#ff5c6e"/><text x="542" y="337.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ff9aa5">5</text><text x="564" y="337.5" font-size="13" font-weight="700" class="mono" style="fill:#ff9aa5">get_ha_manager_status</text></g>
+      <circle class="a42" cx="542" cy="137.0" r="5" fill="#ff9aa5"/>
+    </g>
   </g>
   <g class="a43" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">07 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">07 / 11</text>
     <rect x="48" y="98" width="109" height="26" rx="13" fill="#ffb02e" fill-opacity=".15" stroke="#ffb02e" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffd48a">SNAPSHOTS</text>
     <text x="48" y="168" font-size="30" font-weight="800">Snapshots</text>
-    <text x="48" y="208" font-size="15.5" class="muted">Take a snapshot, list them, roll back, and clean</text>
-    <text x="48" y="231" font-size="15.5" class="muted">up.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">Take a snapshot, list them, roll back, and clean</text>
+    <text x="48" y="229" font-size="15.5" class="muted">up.</text>
     <circle cx="498.0" cy="412" r="5" fill="#ffb02e"/>
-    <line x1="542" y1="148.0" x2="542" y2="322.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a44"><rect x="520" y="128" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="148.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="152.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">1</text><text x="564" y="152.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">create_vm_snapshot</text></g>
-    <g class="a45"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">2</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">list_vm_snapshots</text></g>
-    <g class="a46"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">3</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">rollback_vm_snapshot</text></g>
-    <g class="a47"><rect x="520" y="302" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="322.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="326.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">4</text><text x="564" y="326.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">delete_vm_snapshot</text></g>
-    <circle class="a48" cx="542" cy="148.0" r="5" fill="#ffd48a"/>
+    <g>
+      <line x1="542" y1="148.0" x2="542" y2="322.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a44"><rect x="520" y="128" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="148.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="152.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">1</text><text x="564" y="152.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">create_vm_snapshot</text></g>
+      <g class="a45"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">2</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">list_vm_snapshots</text></g>
+      <g class="a46"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">3</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">rollback_vm_snapshot</text></g>
+      <g class="a47"><rect x="520" y="302" width="376" height="40" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><circle cx="542" cy="322.0" r="11" fill="#ffb02e" fill-opacity=".22" stroke="#ffb02e"/><text x="542" y="326.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffd48a">4</text><text x="564" y="326.5" font-size="13" font-weight="700" class="mono" style="fill:#ffd48a">delete_vm_snapshot</text></g>
+      <circle class="a48" cx="542" cy="148.0" r="5" fill="#ffd48a"/>
+    </g>
   </g>
   <g class="a49" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">08 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">08 / 11</text>
     <rect x="48" y="98" width="118" height="26" rx="13" fill="#3ddc84" fill-opacity=".15" stroke="#3ddc84" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#9ff0c4">MONITORING</text>
     <text x="48" y="168" font-size="30" font-weight="800">Monitoring</text>
-    <text x="48" y="208" font-size="15.5" class="muted">Node and guest status, RRD metrics over time, and</text>
-    <text x="48" y="231" font-size="15.5" class="muted">storage use.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">Node and guest status, RRD metrics over time, and</text>
+    <text x="48" y="229" font-size="15.5" class="muted">storage use.</text>
     <circle cx="516.0" cy="412" r="5" fill="#3ddc84"/>
-    <line x1="542" y1="138.0" x2="542" y2="297.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a50"><rect x="520" y="118" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="138.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="142.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">1</text><text x="564" y="142.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_status</text></g>
-    <g class="a51"><rect x="520" y="171" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="191.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="195.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">2</text><text x="564" y="195.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_vm_status</text></g>
-    <g class="a52"><rect x="520" y="224" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="244.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="248.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="564" y="248.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_vm_rrddata</text></g>
-    <g class="a53"><rect x="520" y="277" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="297.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="301.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">4</text><text x="564" y="301.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_storage_status</text></g>
-    <circle class="a54" cx="542" cy="138.0" r="5" fill="#9ff0c4"/>
-    <g class="a55"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">all read-only</text></g>
+    <g>
+      <line x1="542" y1="138.0" x2="542" y2="297.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a50"><rect x="520" y="118" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="138.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="142.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">1</text><text x="564" y="142.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_status</text></g>
+      <g class="a51"><rect x="520" y="171" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="191.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="195.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">2</text><text x="564" y="195.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_vm_status</text></g>
+      <g class="a52"><rect x="520" y="224" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="244.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="248.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">3</text><text x="564" y="248.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_vm_rrddata</text></g>
+      <g class="a53"><rect x="520" y="277" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><circle cx="542" cy="297.0" r="11" fill="#3ddc84" fill-opacity=".22" stroke="#3ddc84"/><text x="542" y="301.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#9ff0c4">4</text><text x="564" y="301.5" font-size="13" font-weight="700" class="mono" style="fill:#9ff0c4">get_node_storage_status</text></g>
+      <circle class="a54" cx="542" cy="138.0" r="5" fill="#9ff0c4"/>
+      <g class="a55"><path d="M520 344 l4 4 l8 -9" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="540" y="350" font-size="12.5" font-weight="700" style="fill:#9ff0c4">all read-only</text></g>
+    </g>
   </g>
   <g class="a56" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">09 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">09 / 11</text>
     <rect x="48" y="98" width="72" height="26" rx="13" fill="#ff8a1f" fill-opacity=".15" stroke="#ff8a1f" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#ffc48a">TASKS</text>
     <text x="48" y="168" font-size="30" font-weight="800">Tasks</text>
-    <text x="48" y="208" font-size="15.5" class="muted">Find running and recent tasks across the cluster</text>
-    <text x="48" y="231" font-size="15.5" class="muted">or on a node, check one, and read its log.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">Find running and recent tasks across the cluster</text>
+    <text x="48" y="229" font-size="15.5" class="muted">or on a node, check one, and read its log.</text>
     <circle cx="534.0" cy="412" r="5" fill="#ff8a1f"/>
-    <line x1="542" y1="148.0" x2="542" y2="322.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a57"><rect x="520" y="128" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="148.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="152.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">1</text><text x="564" y="152.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">list_cluster_tasks</text></g>
-    <g class="a58"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">2</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">list_node_tasks</text></g>
-    <g class="a59"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">3</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">get_task_status</text></g>
-    <g class="a60"><rect x="520" y="302" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="322.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="326.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">4</text><text x="564" y="326.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">get_task_log</text></g>
-    <circle class="a61" cx="542" cy="148.0" r="5" fill="#ffc48a"/>
+    <g>
+      <line x1="542" y1="148.0" x2="542" y2="322.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a57"><rect x="520" y="128" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="148.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="152.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">1</text><text x="564" y="152.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">list_cluster_tasks</text></g>
+      <g class="a58"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">2</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">list_node_tasks</text></g>
+      <g class="a59"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">3</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">get_task_status</text></g>
+      <g class="a60"><rect x="520" y="302" width="376" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><circle cx="542" cy="322.0" r="11" fill="#ff8a1f" fill-opacity=".22" stroke="#ff8a1f"/><text x="542" y="326.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#ffc48a">4</text><text x="564" y="326.5" font-size="13" font-weight="700" class="mono" style="fill:#ffc48a">get_task_log</text></g>
+      <circle class="a61" cx="542" cy="148.0" r="5" fill="#ffc48a"/>
+    </g>
   </g>
   <g class="a62" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">10 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">10 / 11</text>
     <rect x="48" y="98" width="127" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">GUEST AGENT</text>
     <text x="48" y="168" font-size="30" font-weight="800">Run a command in a</text>
     <text x="48" y="204" font-size="30" font-weight="800">guest</text>
-    <text x="48" y="244" font-size="15.5" class="muted">vm_agent_exec starts the command and returns a</text>
-    <text x="48" y="267" font-size="15.5" class="muted">PID; vm_agent_exec_status gives the exit code and</text>
-    <text x="48" y="290" font-size="15.5" class="muted">output.</text>
+    <text x="48" y="242" font-size="15.5" class="muted">vm_agent_exec starts the command and returns a</text>
+    <text x="48" y="265" font-size="15.5" class="muted">PID; vm_agent_exec_status gives the exit code and</text>
+    <text x="48" y="288" font-size="15.5" class="muted">output.</text>
     <circle cx="552.0" cy="412" r="5" fill="#3ec7ff"/>
-    <line x1="542" y1="206.0" x2="542" y2="264.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a63"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">vm_agent_exec</text><text x="882" y="210.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">returns a PID</text></g>
-    <g class="a64"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">vm_agent_exec_status</text><text x="882" y="268.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">exit code and output</text></g>
-    <circle class="a65" cx="542" cy="206.0" r="5" fill="#a8e4ff"/>
+    <g>
+      <line x1="542" y1="206.0" x2="542" y2="264.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a63"><rect x="520" y="186" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="206.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="210.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">1</text><text x="564" y="210.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">vm_agent_exec</text><text x="882" y="210.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">returns a PID</text></g>
+      <g class="a64"><rect x="520" y="244" width="376" height="40" rx="10" fill="#1d2536" stroke="#3ec7ff" stroke-width="1.5"/><circle cx="542" cy="264.0" r="11" fill="#3ec7ff" fill-opacity=".22" stroke="#3ec7ff"/><text x="542" y="268.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#a8e4ff">2</text><text x="564" y="268.5" font-size="13" font-weight="700" class="mono" style="fill:#a8e4ff">vm_agent_exec_status</text><text x="882" y="268.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">exit code and output</text></g>
+      <circle class="a65" cx="542" cy="206.0" r="5" fill="#a8e4ff"/>
+    </g>
   </g>
   <g class="a66" opacity="0">
-    <text x="920" y="50" font-size="13" text-anchor="end" class="mono muted">11 / 11</text>
+    <text x="912" y="50" font-size="13" text-anchor="end" class="mono muted">11 / 11</text>
     <rect x="48" y="98" width="146" height="26" rx="13" fill="#b58cff" fill-opacity=".15" stroke="#b58cff" stroke-opacity=".7"/>
     <text x="61" y="115.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#d9c6ff">CLUSTER NODES</text>
     <text x="48" y="168" font-size="30" font-weight="800">Build cluster nodes</text>
-    <text x="48" y="208" font-size="15.5" class="muted">Download a cloud image with content=import, build</text>
-    <text x="48" y="231" font-size="15.5" class="muted">VMs from it with deploy_cloud_vms, and hand the</text>
-    <text x="48" y="254" font-size="15.5" class="muted">IPs to k3s-mcp-server&#x27;s create_cluster.</text>
+    <text x="48" y="206" font-size="15.5" class="muted">Download a cloud image with content=import, build</text>
+    <text x="48" y="229" font-size="15.5" class="muted">VMs from it with deploy_cloud_vms, and hand the</text>
+    <text x="48" y="252" font-size="15.5" class="muted">IPs to k3s-mcp-server&#x27;s create_cluster.</text>
     <circle cx="570.0" cy="412" r="5" fill="#b58cff"/>
-    <line x1="542" y1="177.0" x2="542" y2="293.0" stroke="#2c3750" stroke-width="2"/>
-    <g class="a67"><rect x="520" y="157" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="177.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="181.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="564" y="181.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">download_url_to_storage</text><text x="882" y="181.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">content=import</text></g>
-    <g class="a68"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">2</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">deploy_cloud_vms</text><text x="882" y="239.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">SSH key, static IP each</text></g>
-    <g class="a69"><rect x="520" y="273" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="293.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="297.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">3</text><text x="564" y="297.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">create_cluster</text><text x="882" y="297.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">k3s-mcp-server</text></g>
-    <circle class="a70" cx="542" cy="177.0" r="5" fill="#d9c6ff"/>
+    <g>
+      <line x1="542" y1="177.0" x2="542" y2="293.0" stroke="#2c3750" stroke-width="2"/>
+      <g class="a67"><rect x="520" y="157" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="177.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="181.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">1</text><text x="564" y="181.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">download_url_to_storage</text><text x="882" y="181.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">content=import</text></g>
+      <g class="a68"><rect x="520" y="215" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="235.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="239.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">2</text><text x="564" y="239.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">deploy_cloud_vms</text><text x="882" y="239.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">SSH key, static IP each</text></g>
+      <g class="a69"><rect x="520" y="273" width="376" height="40" rx="10" fill="#1d2536" stroke="#b58cff" stroke-width="1.5"/><circle cx="542" cy="293.0" r="11" fill="#b58cff" fill-opacity=".22" stroke="#b58cff"/><text x="542" y="297.5" font-size="12" text-anchor="middle" font-weight="800" style="fill:#d9c6ff">3</text><text x="564" y="297.5" font-size="13" font-weight="700" class="mono" style="fill:#d9c6ff">create_cluster</text><text x="882" y="297.0" font-size="11.5" text-anchor="end" style="fill:#8b96ad">k3s-mcp-server</text></g>
+      <circle class="a70" cx="542" cy="177.0" r="5" fill="#d9c6ff"/>
+    </g>
   </g>
 </svg>

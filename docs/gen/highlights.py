@@ -1,10 +1,11 @@
-"""Highlights as a slide deck: one animated slide per README highlight."""
+"""Highlights tour: one animated slide each for the features the other README scenes don't show."""
 
 from __future__ import annotations
 
+import os
 import sys
-from html import escape
 
+import counts as C
 import deck as dk
 from common import (
     AMBER,
@@ -23,7 +24,7 @@ from common import (
     RED_T,
     TEXT,
 )
-from deck import AMBER_T, PH, PW, PX, PY, box, check, chip, cross, shrink, slide, t
+from deck import AMBER_T, PH, PW, PX, PY, box, check, chip, shrink, slide, t
 
 dk.reset()
 
@@ -78,7 +79,7 @@ def v_deploy(s, e, f):
     BLUE,
     BLUE_T,
     "Every cluster through one connection",
-    "Point it at Proxmox Datacenter Manager and 89 tools reach every Proxmox VE cluster and Backup Server it "
+    f"Point it at Proxmox Datacenter Manager and {C.PDM} tools reach every Proxmox VE cluster and Backup Server it "
     "manages, including cross-cluster migration.",
 )
 def v_pdm(s, e, f):
@@ -147,7 +148,7 @@ def v_pdm(s, e, f):
     )
     o.append(
         f'<g class="{f(0.6)}">'
-        + t(PX + 205, PY + 28, "89 pdm_* tools", 12, MUTED, "mono", "middle")
+        + t(PX + 205, PY + 28, f"{C.PDM} pdm_* tools", 12, MUTED, "mono", "middle")
         + "</g>"
     )
     return o
@@ -158,14 +159,14 @@ def v_pdm(s, e, f):
     PURPLE,
     PURPLE_T,
     "The whole API, not a demo",
-    "371 tools across 14 areas: nodes, QEMU VMs, LXC containers, storage and backup, cluster and HA, access "
+    f"{C.PVE} tools across {C.AREAS} areas: nodes, QEMU VMs, LXC containers, storage and backup, cluster and HA, access "
     "control, firewall, disks, Ceph, ACME, SDN, notifications, pools and appliances.",
 )
 def v_tools(s, e, f):
     o = []
     o.append(
         f'<g class="{f(0.1)}">'
-        + t(PX + PW / 2, PY + 70, "371", 58, PURPLE_T, anchor="middle", weight=800)
+        + t(PX + PW / 2, PY + 70, str(C.PVE), 58, PURPLE_T, anchor="middle", weight=800)
         + t(PX + PW / 2, PY + 94, "tools", 13, MUTED, anchor="middle")
         + "</g>"
     )
@@ -243,152 +244,6 @@ def v_prompts(s, e, f):
 
 
 @slide(
-    "GUEST AGENT",
-    BLUE,
-    BLUE_T,
-    "Inside your guests too",
-    "Run commands through the QEMU guest agent (vm_agent_exec, then vm_agent_exec_status) and read back "
-    "the exit code and output.",
-)
-def v_agent(s, e, f):
-    o = [box(PX + 16, PY + 16, PW - 32, PH - 32, "#0b0f18", LINE, 12)]
-    for i, c in enumerate([RED, AMBER, GREEN]):
-        o.append(
-            f'<circle cx="{PX + 34 + i * 16}" cy="{PY + 34}" r="5" fill="{c}" fill-opacity=".8"/>'
-        )
-    o.append(t(PX + PW / 2, PY + 38, "VM 120 · guest agent", 11, MUTED, "mono", "middle"))
-    lines = [
-        (0.3, '> vm_agent_exec vmid=120 command=df args=["-h","/"]', BLUE_T),
-        (0.9, '  {"pid": 4211}', MUTED),
-        (1.5, "> vm_agent_exec_status vmid=120 pid=4211", BLUE_T),
-        (2.1, "  exited: true   exitcode: 0", GREEN_T),
-        (2.5, "  Filesystem  Size  Used  Avail  Use%", TEXT),
-        (2.7, "  /dev/sda1    32G  9.1G    21G   31%", TEXT),
-    ]
-    for i, (dt, s_, col) in enumerate(lines):
-        o.append(
-            f'<g class="{f(dt)}">' + t(PX + 32, PY + 76 + i * 30, s_, 12, col, "mono") + "</g>"
-        )
-    return o
-
-
-@slide(
-    "READ-ONLY",
-    BLUE,
-    BLUE_T,
-    "Look but don't touch, with one switch",
-    "PROXMOX_READ_ONLY=true refuses every write inside the server, and the client sees only the 159 "
-    "read-only tools.",
-)
-def v_readonly(s, e, f):
-    o = []
-    o.append(t(PX + 24, PY + 44, "PROXMOX_READ_ONLY", 14, BLUE_T, "mono", weight=700))
-    dk.A.n += 1
-    k = f"a{dk.A.n}"
-    dk.A.rules.append(
-        f"@keyframes {k} {{ 0%,{dk.A.pct(s + 0.5)} {{ transform: translateX(0); }} {dk.A.pct(s + 0.8)},100% {{ transform: translateX(22px); }} }} .{k} {{ animation: {k} {dk.A.dur}s infinite; }}"
-    )
-    dk.A.n += 1
-    kb = f"a{dk.A.n}"
-    dk.A.rules.append(
-        f"@keyframes {kb} {{ 0%,{dk.A.pct(s + 0.5)} {{ fill: #2c3750; }} {dk.A.pct(s + 0.8)},100% {{ fill: {BLUE}; }} }} .{kb} {{ animation: {kb} {dk.A.dur}s infinite; }}"
-    )
-    o.append(
-        f'<rect class="{kb}" x="{PX + PW - 78}" y="{PY + 26}" width="52" height="28" rx="14" fill="#2c3750"/>'
-    )
-    o.append(f'<circle class="{k}" cx="{PX + PW - 62}" cy="{PY + 40}" r="10" fill="{TEXT}"/>')
-    o.append(t(PX + 24, PY + 90, "tools the client sees", 12, MUTED))
-    o.append(f'<rect x="{PX + 24}" y="{PY + 100}" width="300" height="18" rx="9" fill="#232c3f"/>')
-    o.append(
-        f'<rect class="{shrink(s + 0.9, s + 1.8, 300, round(300 * 159 / 371))}" x="{PX + 24}" y="{PY + 100}" width="300" height="18" rx="9" fill="{BLUE}"/>'
-    )
-    o.append(
-        f'<g class="{f(0.1, 1.0)}">' + t(PX + 336, PY + 115, "371", 16, TEXT, weight=800) + "</g>"
-    )
-    o.append(
-        f'<g class="{f(1.8)}">'
-        + t(PX + 34 + round(300 * 159 / 371), PY + 115, "159", 16, BLUE_T, weight=800)
-        + "</g>"
-    )
-    rows = [
-        ("GET", "/nodes/pve1/qemu", True),
-        ("POST", "/nodes/pve1/qemu/120/status/stop", False),
-        ("DELETE", "/nodes/pve1/qemu/130", False),
-    ]
-    for i, (m, p, ok) in enumerate(rows):
-        y = PY + 160 + i * 36
-        mark = check(PX + 28, y - 6) if ok else cross(PX + 28, y - 4)
-        o.append(
-            f'<g class="{f(2.2 + i * 0.35)}">'
-            + mark
-            + t(PX + 50, y, m, 12, GREEN_T if ok else RED_T, "mono", weight=700)
-            + t(PX + 110, y, p, 12, TEXT if ok else MUTED, "mono")
-            + t(
-                PX + PW - 22,
-                y,
-                "passes" if ok else "refused",
-                11.5,
-                GREEN_T if ok else RED_T,
-                anchor="end",
-            )
-            + "</g>"
-        )
-    return o
-
-
-@slide(
-    "GUARDRAILS",
-    AMBER,
-    AMBER_T,
-    "Safe writes, protected guests",
-    "PROXMOX_NO_DESTRUCTIVE=true hides the 78 tools that delete, stop, wipe or roll back. "
-    "PROXMOX_PROTECTED_VMIDS names guests no tool may change.",
-)
-def v_guard(s, e, f):
-    o = []
-    o.append(t(PX + 24, PY + 36, "PROXMOX_NO_DESTRUCTIVE=true", 13, AMBER_T, "mono", weight=700))
-    for i, n in enumerate(["delete_vm", "stop_vm", "wipe_disk", "rollback_vm_snapshot"]):
-        y = PY + 66 + (i // 2) * 32
-        x = PX + 24 + (i % 2) * 190
-        dk.A.n += 1
-        c = f"a{dk.A.n}"
-        tt = s + 0.6 + i * 0.25
-        dk.A.rules.append(
-            f"@keyframes {c} {{ 0%,{dk.A.pct(tt)} {{ opacity: 1; }} {dk.A.pct(tt + 0.3)},100% {{ opacity: .28; }} }} .{c} {{ animation: {c} {dk.A.dur}s infinite; }}"
-        )
-        o.append(f'<g class="{c}">' + t(x, y, n, 12.5, TEXT, "mono") + "</g>")
-        o.append(
-            f'<g class="{f(0.7 + i * 0.25)}"><line x1="{x - 2}" y1="{y - 4}" x2="{x + len(n) * 7.7:.0f}" y2="{y - 4}" stroke="{AMBER}" stroke-width="2"/></g>'
-        )
-    o.append(
-        f'<g class="{f(1.7)}">'
-        + t(PX + 24, PY + 140, "293 tools left, 78 hidden", 12, MUTED)
-        + "</g>"
-    )
-    o.append(
-        f'<g class="{f(2.0)}">'
-        + t(PX + 24, PY + 178, "PROXMOX_PROTECTED_VMIDS=100,101", 13, GREEN_T, "mono", weight=700)
-        + "</g>"
-    )
-    guests = [(100, "router", True), (101, "dns", True), (120, "web-01", False), (130, "db", False)]
-    for i, (vm, name, prot) in enumerate(guests):
-        x = PX + 24 + i * 96
-        y = PY + 196
-        o.append(
-            f'<g class="{f(2.2 + i * 0.12)}">'
-            + box(x, y, 86, 56, CARD, GREEN if prot else LINE, 10, 2)
-            + t(x + 43, y + 24, str(vm), 15, TEXT, anchor="middle", weight=800)
-            + t(x + 43, y + 42, name, 11, MUTED, anchor="middle")
-            + "</g>"
-        )
-        if prot:
-            o.append(
-                f'<g class="{f(2.8 + i * 0.15)}"><rect x="{x + 60}" y="{y - 8}" width="20" height="16" rx="4" fill="{GREEN}"/><path d="M{x + 64} {y - 8} v-4 a6 6 0 0 1 12 0 v4" fill="none" stroke="{GREEN}" stroke-width="2.2"/></g>'
-            )
-    return o
-
-
-@slide(
     "TASKS",
     ORANGE,
     ORANGE_T,
@@ -431,7 +286,7 @@ def v_wait(s, e, f):
     PURPLE,
     PURPLE_T,
     "Load only what you use",
-    "PROXMOX_TOOLSETS=nodes,qemu,lxc,storage cuts the tool list from 371 to 139, and the context it costs by "
+    f"PROXMOX_TOOLSETS=nodes,qemu,lxc,storage cuts the tool list from {C.PVE} to {C.STARTER}, and the context it costs by "
     "more than half. Results come back as compact JSON.",
 )
 def v_toolsets(s, e, f):
@@ -449,7 +304,7 @@ def v_toolsets(s, e, f):
     )
     for i, (lab, w0, w1, n0, n1) in enumerate(
         [
-            ("tools", 300, round(300 * 139 / 371), "371", "139"),
+            ("tools", 300, round(300 * C.STARTER / C.PVE), str(C.PVE), str(C.STARTER)),
             ("context", 300, 128, "100%", "less than half"),
         ]
     ):
@@ -482,122 +337,6 @@ def v_toolsets(s, e, f):
             GREEN_T,
             "mono",
         )
-        + "</g>"
-    )
-    return o
-
-
-@slide(
-    "ANNOTATIONS",
-    GREEN,
-    GREEN_T,
-    "Labelled for safe approval",
-    "Every tool carries MCP readOnlyHint and destructiveHint annotations, so clients can auto-approve reads "
-    "and ask before a delete, stop or rollback.",
-)
-def v_annot(s, e, f):
-    o = []
-    o.append(
-        f'<g class="{f(0.2)}">'
-        + box(PX + 20, PY + 22, PW - 40, 92, CARD, GREEN, 12)
-        + t(PX + 38, PY + 52, "get_vm_status", 14, TEXT, "mono", weight=700)
-        + t(PX + 38, PY + 76, "readOnlyHint: true", 12, GREEN_T, "mono")
-        + "</g>"
-    )
-    o.append(
-        f'<g class="{f(0.9)}">'
-        + chip(PX + 38, PY + 82, "auto-approved", GREEN, GREEN_T, mono=False)[0]
-        + check(PX + PW - 52, PY + 64)
-        + "</g>"
-    )
-    o.append(
-        f'<g class="{f(1.4)}">'
-        + box(PX + 20, PY + 132, PW - 40, 132, CARD, RED, 12)
-        + t(PX + 38, PY + 162, "delete_vm", 14, TEXT, "mono", weight=700)
-        + t(PX + 38, PY + 186, "destructiveHint: true", 12, RED_T, "mono")
-        + "</g>"
-    )
-    o.append(
-        f'<g class="{f(2.1)}">'
-        + t(PX + 38, PY + 218, "Allow delete_vm on VM 130?", 13, AMBER_T, weight=700)
-        + box(PX + 38, PY + 228, 70, 26, AMBER, AMBER, 8)
-        + t(PX + 73, PY + 246, "Allow", 12, "#1a1300", anchor="middle", weight=700)
-        + box(PX + 116, PY + 228, 70, 26, "#232c3f", LINE, 8)
-        + t(PX + 159, PY + 246, "Deny", 12, TEXT, anchor="middle", weight=700)
-        + "</g>"
-    )
-    return o
-
-
-@slide(
-    "PROTOCOL",
-    BLUE,
-    BLUE_T,
-    "Current protocol, old clients welcome",
-    "Built on MCP SDK 2: clients on the stateless 2026-07-28 protocol and on every handshake version back to "
-    "2024-11-05 connect. Failed calls are flagged as errors, so clients show them as failures.",
-)
-def v_proto(s, e, f):
-    o = []
-    vers = [
-        ("2026-07-28", "stateless"),
-        ("2025-11-25", "handshake"),
-        ("2025-06-18", "handshake"),
-        ("2025-03-26", "handshake"),
-        ("2024-11-05", "handshake"),
-    ]
-    for i, (v, kind) in enumerate(vers):
-        y = PY + 24 + i * 38
-        hi = i == 0
-        o.append(
-            f'<g class="{f(0.2 + i * 0.3)}">'
-            + box(PX + 20, y, 250, 30, "#14304a" if hi else CARD, BLUE if hi else LINE, 8)
-            + t(PX + 34, y + 20, v, 13, BLUE_T if hi else TEXT, "mono", weight=700)
-            + t(PX + 256, y + 20, kind, 11.5, MUTED, anchor="end")
-            + check(PX + 284, y + 14)
-            + t(PX + 304, y + 20, "connects", 12, GREEN_T)
-            + "</g>"
-        )
-    o.append(
-        f'<g class="{f(2.4)}">'
-        + box(PX + 20, PY + 222, PW - 40, 44, "#2a1599", RED, 8)
-        + t(PX + 34, PY + 249, "isError: true", 13, RED_T, "mono", weight=700)
-        + t(PX + PW - 34, PY + 249, "shown as a failure", 12, MUTED, anchor="end")
-        + "</g>"
-    )
-    return o
-
-
-@slide(
-    "AUTH",
-    ORANGE,
-    ORANGE_T,
-    "API tokens or passwords",
-    "Tokens are recommended; pair them with a PVEAuditor role for monitoring.",
-)
-def v_auth(s, e, f):
-    o = []
-    cy = PY + 90
-    o.append(
-        f'<g class="{f(0.2)}"><circle cx="{PX + 58}" cy="{cy}" r="20" fill="none" stroke="{ORANGE}" stroke-width="5"/><path d="M{PX + 78} {cy} h58 m-14 0 v14 m-16 -14 v10" fill="none" stroke="{ORANGE}" stroke-width="5" stroke-linecap="round"/></g>'
-    )
-    o.append(
-        f'<g class="{f(0.6)}">'
-        + t(PX + 160, cy - 6, "root@pam!monitor", 14, ORANGE_T, "mono", weight=700)
-        + t(PX + 160, cy + 16, "API token, recommended", 12, MUTED)
-        + "</g>"
-    )
-    o.append(
-        f'<g class="{f(1.1)}"><path d="M{PX + 200} {cy + 30} v26" stroke="{LINE}" stroke-width="2"/>'
-        + chip(PX + 160, cy + 60, "role: PVEAuditor", GREEN, GREEN_T)[0]
-        + t(PX + 160, cy + 106, "monitoring without write access", 12, GREEN_T)
-        + "</g>"
-    )
-    o.append(
-        f'<g class="{f(2.0)}">'
-        + f'<line x1="{PX + 20}" y1="{PY + PH - 62}" x2="{PX + PW - 20}" y2="{PY + PH - 62}" stroke="{LINE}"/>'
-        + t(PX + 24, PY + PH - 34, "or user + password", 13, TEXT, weight=700)
-        + t(PX + 24, PY + PH - 14, "a ticket that renews itself", 12, MUTED)
         + "</g>"
     )
     return o
@@ -654,133 +393,6 @@ def v_net(s, e, f):
     o.append(
         f'<g class="{f(2.8)}">'
         + t(PX + 317, sy + 48, "streamable HTTP + bearer token", 11, MUTED, anchor="middle")
-        + "</g>"
-    )
-    return o
-
-
-@slide(
-    "AUDIT",
-    GREEN,
-    GREEN_T,
-    "Every change on the record",
-    "PROXMOX_AUDIT_LOG writes one JSON line per write call: who, what, the outcome and the task, with secrets "
-    "redacted.",
-)
-def v_audit(s, e, f):
-    o = [box(PX + 16, PY + 16, PW - 32, PH - 32, "#0b0f18", LINE, 12)]
-    o.append(t(PX + 32, PY + 42, "audit.jsonl", 11.5, MUTED, "mono"))
-    entries = [
-        [
-            ('{"who":', MUTED),
-            ('"ci"', BLUE_T),
-            (',"tool":', MUTED),
-            ('"clone_vm"', TEXT),
-            (",", MUTED),
-        ],
-        [(' "outcome":', MUTED), ('"ok"', GREEN_T), (',"upid":"UPID:pve1:…"}', MUTED)],
-        [
-            ('{"who":', MUTED),
-            ('"grafana"', BLUE_T),
-            (',"tool":', MUTED),
-            ('"stop_vm"', TEXT),
-            (",", MUTED),
-        ],
-        [(' "outcome":', MUTED), ('"refused"', RED_T), (',"error":"…(role: read)"}', MUTED)],
-        [
-            ('{"who":', MUTED),
-            ('"ops"', BLUE_T),
-            (',"tool":', MUTED),
-            ('"create_user"', TEXT),
-            (",", MUTED),
-        ],
-        [
-            (' "args":{"password":', MUTED),
-            ('"***"', AMBER_T),
-            ('},"outcome":', MUTED),
-            ('"ok"', GREEN_T),
-            ("}", MUTED),
-        ],
-    ]
-    for i, parts in enumerate(entries):
-        y = PY + 76 + i * 30 + (i // 2) * 10
-        spans = "".join(f'<tspan style="fill:{c}">{escape(p)}</tspan>' for p, c in parts)
-        o.append(
-            f'<g class="{f(0.4 + (i // 2) * 0.8)}"><text x="{PX + 32}" y="{y}" font-size="12" class="mono">{spans}</text></g>'
-        )
-    return o
-
-
-@slide(
-    "PACKAGING",
-    BLUE,
-    BLUE_T,
-    "Runs anywhere",
-    "Use uv from a clone, or the multi-arch image on ghcr.io.",
-)
-def v_pkg(s, e, f):
-    o = []
-    for i, (cmd, dt) in enumerate(
-        [
-            ("$ uv run proxmox-mcp-server", 0.3),
-            ("$ docker pull ghcr.io/ry-ops/proxmox-mcp-server", 1.2),
-        ]
-    ):
-        y = PY + 30 + i * 74
-        o.append(
-            f'<g class="{f(dt)}">'
-            + box(PX + 20, y, PW - 40, 46, "#0b0f18", LINE, 8)
-            + t(PX + 34, y + 28, cmd, 12, GREEN_T if i == 0 else BLUE_T, "mono")
-            + "</g>"
-        )
-    x = PX + 20
-    for i, a in enumerate(["linux/amd64", "linux/arm64"]):
-        c, w = chip(x, PY + 186, a, BLUE, BLUE_T)
-        o.append(f'<g class="{f(2.0 + i * 0.25)}">{c}</g>')
-        x += w + 10
-    o.append(
-        f'<g class="{f(2.6)}">'
-        + t(PX + 20, PY + 248, "stdio or HTTP, in a clone or a container", 12.5, MUTED)
-        + "</g>"
-    )
-    return o
-
-
-@slide(
-    "SESSIONS",
-    GREEN,
-    GREEN_T,
-    "Long sessions just work",
-    "Password logins renew their Proxmox ticket before it expires.",
-)
-def v_ticket(s, e, f):
-    o = []
-    cx, cy, r = PX + 130, PY + PH / 2, 70
-    circ = 2 * 3.14159 * r
-    dk.A.n += 1
-    c = f"a{dk.A.n}"
-    dk.A.rules.append(
-        f"@keyframes {c} {{ 0%,{dk.A.pct(s + 0.2)} {{ stroke-dashoffset: 0; stroke: {GREEN}; }} {dk.A.pct(s + 2.0)} {{ stroke-dashoffset: {circ * 0.85:.1f}; stroke: {AMBER}; }} "
-        f"{dk.A.pct(s + 2.5)},100% {{ stroke-dashoffset: 0; stroke: {GREEN}; }} }} .{c} {{ animation: {c} {dk.A.dur}s infinite; }}"
-    )
-    o.append(
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#232c3f" stroke-width="12"/>'
-    )
-    o.append(
-        f'<circle class="{c}" cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{GREEN}" stroke-width="12" stroke-linecap="round" stroke-dasharray="{circ:.1f}" transform="rotate(-90 {cx} {cy})"/>'
-    )
-    o.append(t(cx, cy - 2, "ticket", 13, MUTED, anchor="middle"))
-    o.append(t(cx, cy + 18, "2 h", 16, TEXT, anchor="middle", weight=800))
-    o.append(
-        f'<g class="{f(1.6, 2.4)}">'
-        + t(PX + 230, cy - 20, "about to expire…", 13, AMBER_T, weight=700)
-        + "</g>"
-    )
-    o.append(
-        f'<g class="{f(2.3)}">'
-        + check(PX + 230, cy - 26)
-        + t(PX + 252, cy - 20, "renewed", 14, GREEN_T, weight=700)
-        + t(PX + 230, cy + 4, "the session carries on", 12, MUTED)
         + "</g>"
     )
     return o
@@ -844,65 +456,22 @@ def v_a2a(s, e, f):
     return o
 
 
-@slide(
-    "APPLIANCES",
-    RED,
-    RED_T,
-    "Appliances",
-    "deploy_fortigate_vm builds a FortiGate-VM from Fortinet's KVM image, with WAN/LAN NICs on the bridges and "
-    "VLANs you choose. deploy_cloud_vms builds cluster-ready VMs with your SSH key and a static IP each, ready "
-    "for k3s-mcp-server's create_cluster.",
-)
-def v_appl(s, e, f):
-    o = []
-    o.append(
-        f'<g class="{f(0.2)}">'
-        + box(PX + 20, PY + 20, 128, 80, CARD, RED, 10)
-        + t(PX + 84, PY + 54, "FortiGate-VM", 13, RED_T, anchor="middle", weight=700)
-        + t(PX + 84, PY + 74, "KVM image", 11, MUTED, anchor="middle")
-        + "</g>"
-    )
-    for i, (port, br) in enumerate([("port1 WAN", "vmbr0"), ("port2 LAN", "vmbr1 · VLAN 160")]):
-        y = PY + 40 + i * 40
-        o.append(
-            f'<g class="{f(0.7 + i * 0.3)}"><line x1="{PX + 148}" y1="{y}" x2="{PX + 196}" y2="{y}" stroke="{RED}" stroke-width="2"/>'
-            + t(PX + 202, y + 4, port, 11.5, TEXT, "mono")
-            + t(PX + 278, y + 4, br, 11.5, MUTED, "mono")
-            + "</g>"
-        )
-    o.append(
-        f'<g class="{f(1.4)}">'
-        + t(PX + 20, PY + 138, "deploy_cloud_vms", 13, ORANGE_T, "mono", weight=700)
-        + "</g>"
-    )
-    for i in range(3):
-        x = PX + 20 + i * 92
-        o.append(
-            f'<g class="{f(1.7 + i * 0.2)}">'
-            + box(x, PY + 152, 82, 54, CARD, ORANGE, 9)
-            + t(x + 41, PY + 174, f"k3s-{i + 1}", 12, TEXT, "mono", "middle", 700)
-            + t(x + 41, PY + 194, f".18{i + 1}", 11.5, ORANGE_T, "mono", "middle")
-            + "</g>"
-        )
-    o.append(
-        f'<g class="{f(2.6)}"><path d="M{PX + 300} {PY + 179} h28" stroke="{GREEN}" stroke-width="2.5" marker-end="url(#arr)"/>'
-        + box(PX + 334, PY + 156, 70, 46, "#1a3a2a", GREEN, 9)
-        + t(PX + 369, PY + 176, "k3s", 12, GREEN_T, anchor="middle", weight=700)
-        + t(PX + 369, PY + 192, "cluster", 11, GREEN_T, anchor="middle")
-        + "</g>"
-    )
-    o.append(
-        f'<g class="{f(2.9)}">'
-        + t(PX + 20, PY + 240, "SSH key + static IP each, then", 12, MUTED)
-        + t(PX + 20, PY + 260, "k3s-mcp-server create_cluster", 12, GREEN_T, "mono")
-        + "</g>"
-    )
-    return o
-
-
 dk.render(
     "HIGHLIGHTS",
     "Highlights of proxmox-mcp-server",
     "A slide deck with one slide per highlight:",
     sys.argv[1] if len(sys.argv) > 1 else "highlights.svg",
+)
+
+# Phone versions of the README's one-off scenes, drawn from the matching slide.
+dk.render_cards(
+    {
+        "DEPLOY": "deploy-narrow.svg",
+        "PDM": "pdm-narrow.svg",
+        "PROMPTS": "prompts-narrow.svg",
+        "TASKS": "wait-narrow.svg",
+        "TRANSPORT": "http-roles-narrow.svg",
+        "COVERAGE": "tools-narrow.svg",
+    },
+    os.path.dirname(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "highlights.svg")),
 )

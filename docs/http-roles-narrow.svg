@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 672" width="480" height="672" role="img" aria-labelledby="t d">
+  <title id="t">Local or on the network</title>
+  <desc id="d">Local or on the network. Clients spawn it over stdio, or proxmox-mcp-server-http serves it over streamable HTTP. Give each client its own token and a role: read, operator or admin.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #e6ebf5; }
+    .muted { fill: #8b96ad; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @keyframes a1 { 0% { width: 0; } 100% { width: 432px; } } .a1 { animation: a1 10.0s linear infinite; }
+    @keyframes a2 { 0% { opacity: 0; transform: translateX(24px); } 4.00%,95.50% { opacity: 1; transform: translateX(0); } 99.50%,100% { opacity: 0; transform: translateX(-24px); } } .a2 { animation: a2 10.0s infinite; }
+    @keyframes a3 { 0%,1.00% { opacity: 0; transform: translateY(6px); } 4.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a3 { animation: a3 10.0s infinite; }
+    @keyframes a4 { 0%,5.00% { transform: translate(0,0); opacity: 0; } 6.00% { opacity: 1; } 10.00% { transform: translate(80px,0px); opacity: 1; } 13.00%,100% { transform: translate(80px,0px); opacity: 0; } } .a4 { animation: a4 10.0s infinite; }
+    @keyframes a5 { 0%,10.00% { opacity: 0; transform: translateY(6px); } 13.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a5 { animation: a5 10.0s infinite; }
+    @keyframes a6 { 0%,13.00% { opacity: 0; transform: translateY(6px); } 16.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a6 { animation: a6 10.0s infinite; }
+    @keyframes a7 { 0%,18.00% { transform: translate(0,0); opacity: 0; } 19.00% { opacity: 1; } 24.00% { transform: translate(60px,52px); opacity: 1; } 27.00%,100% { transform: translate(60px,52px); opacity: 0; } } .a7 { animation: a7 10.0s infinite; }
+    @keyframes a8 { 0%,16.00% { opacity: 0; transform: translateY(6px); } 19.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a8 { animation: a8 10.0s infinite; }
+    @keyframes a9 { 0%,21.00% { transform: translate(0,0); opacity: 0; } 22.00% { opacity: 1; } 27.00% { transform: translate(60px,-6px); opacity: 1; } 30.00%,100% { transform: translate(60px,-6px); opacity: 0; } } .a9 { animation: a9 10.0s infinite; }
+    @keyframes a10 { 0%,19.00% { opacity: 0; transform: translateY(6px); } 22.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a10 { animation: a10 10.0s infinite; }
+    @keyframes a11 { 0%,24.00% { transform: translate(0,0); opacity: 0; } 25.00% { opacity: 1; } 30.00% { transform: translate(60px,-64px); opacity: 1; } 33.00%,100% { transform: translate(60px,-64px); opacity: 0; } } .a11 { animation: a11 10.0s infinite; }
+    @keyframes a12 { 0%,28.00% { opacity: 0; transform: translateY(6px); } 31.00%,95.00% { opacity: 1; transform: translateY(0); } 98.00%,100% { opacity: 0; transform: translateY(0); } } .a12 { animation: a12 10.0s infinite; }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <rect width="480" height="672" rx="20" fill="#0f1420"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc84"/></marker><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#b58cff"/></linearGradient></defs>
+  <line x1="28" y1="60" x2="452" y2="60" stroke="#2c3750"/>
+  <text x="28" y="44" font-size="13" font-weight="800" letter-spacing=".14em" fill="url(#hl)" style="fill:url(#hl)">PROXMOX MCP</text>
+  <rect x="28" y="322" width="424" height="286" rx="16" fill="#161d2b" stroke="#2c3750"/>
+  <rect x="24" y="666" width="432" height="3" rx="1.5" fill="#1d2536"/>
+  <rect class="a1" x="24" y="666" width="0" height="3" rx="1.5" fill="url(#hl)"/>
+  <g>
+    <rect x="28" y="78" width="109" height="26" rx="13" fill="#3ec7ff" fill-opacity=".15" stroke="#3ec7ff" stroke-opacity=".7"/>
+    <text x="41" y="95.5" font-size="12" font-weight="800" letter-spacing=".1em" style="fill:#a8e4ff">TRANSPORT</text>
+    <text x="28" y="148" font-size="28" font-weight="800">Local or on the network</text>
+    <text x="28" y="186" font-size="17" class="muted">Clients spawn it over stdio, or</text>
+    <text x="28" y="210" font-size="17" class="muted">proxmox-mcp-server-http serves it over</text>
+    <text x="28" y="234" font-size="17" class="muted">streamable HTTP. Give each client its</text>
+    <text x="28" y="258" font-size="17" class="muted">own token and a role: read, operator or</text>
+    <text x="28" y="282" font-size="17" class="muted">admin.</text>
+    <g transform="translate(-468 230)">
+      <g class="a3"><rect x="516" y="114" width="120" height="40" rx="10" fill="#1d2536" stroke="#2c3750" stroke-width="1.5"/><text x="576" y="139" font-size="12" text-anchor="middle" style="fill:#e6ebf5">desktop client</text><line x1="636" y1="134" x2="716" y2="134" stroke="#2c3750" stroke-width="2"/><text x="676" y="128" font-size="11" text-anchor="middle" class="mono" style="fill:#8b96ad">stdio</text><rect x="716" y="114" width="184" height="40" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><text x="808" y="139" font-size="12" text-anchor="middle" class="mono" style="fill:#ffc48a">proxmox-mcp-server</text></g>
+      <circle class="a4" cx="636" cy="134" r="4" fill="#3ec7ff"/>
+      <g class="a5"><rect x="726" y="236" width="174" height="52" rx="10" fill="#1d2536" stroke="#ff8a1f" stroke-width="1.5"/><text x="813" y="258" font-size="12" text-anchor="middle" class="mono" style="fill:#ffc48a">proxmox-mcp-</text><text x="813" y="275" font-size="12" text-anchor="middle" class="mono" style="fill:#ffc48a">server-http</text></g>
+      <g class="a6"><rect x="516" y="188" width="150" height="44" rx="10" fill="#1d2536" stroke="#ff5c6e" stroke-width="1.5"/><text x="530" y="207" font-size="12.5" font-weight="700" class="mono" style="fill:#e6ebf5">ops</text><text x="530" y="223" font-size="11" class="mono" style="fill:#ff9aa5">role: admin</text><path d="M666 210 C696 210 696 262 726 262" fill="none" stroke="#2c3750" stroke-width="2"/></g>
+      <circle class="a7" cx="666" cy="210" r="4" fill="#ff5c6e"/>
+      <g class="a8"><rect x="516" y="246" width="150" height="44" rx="10" fill="#1d2536" stroke="#ffb02e" stroke-width="1.5"/><text x="530" y="265" font-size="12.5" font-weight="700" class="mono" style="fill:#e6ebf5">ci</text><text x="530" y="281" font-size="11" class="mono" style="fill:#ffd48a">role: operator</text><path d="M666 268 C696 268 696 262 726 262" fill="none" stroke="#2c3750" stroke-width="2"/></g>
+      <circle class="a9" cx="666" cy="268" r="4" fill="#ffb02e"/>
+      <g class="a10"><rect x="516" y="304" width="150" height="44" rx="10" fill="#1d2536" stroke="#3ddc84" stroke-width="1.5"/><text x="530" y="323" font-size="12.5" font-weight="700" class="mono" style="fill:#e6ebf5">grafana</text><text x="530" y="339" font-size="11" class="mono" style="fill:#9ff0c4">role: read</text><path d="M666 326 C696 326 696 262 726 262" fill="none" stroke="#2c3750" stroke-width="2"/></g>
+      <circle class="a11" cx="666" cy="326" r="4" fill="#3ddc84"/>
+      <g class="a12"><text x="813" y="310" font-size="11" text-anchor="middle" style="fill:#8b96ad">streamable HTTP + bearer token</text></g>
+    </g>
+  </g>
+</svg>

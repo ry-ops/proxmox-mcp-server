@@ -2,19 +2,21 @@
 
 from __future__ import annotations
 
-import json
-import pathlib
 import sys
 from html import escape
 
+import counts as C
 from common import AMBER, BLUE, GREEN, ORANGE, ORANGE_T, PURPLE, svg
 
 PINK = "#ff5c8a"
-CARD_JSON = json.loads((pathlib.Path(__file__).parents[2] / "agent-card.json").read_text())
-COUNT = {s["category"]: len(s["capabilities"]) for s in CARD_JSON["skills"]}
-COUNT["cluster_management"] -= (
-    1  # the card files wait_for_task under cluster; every toolset loads it
-)
+CAT_SET = {
+    "node_management": "nodes", "cluster_management": "cluster", "virtual_machine_management": "qemu",
+    "access_control": "access", "ceph_management": "ceph", "firewall_management": "firewall",
+    "container_management": "lxc", "notification_management": "notifications", "disk_management": "disks",
+    "certificate_management": "acme", "sdn_management": "sdn", "storage_management": "storage",
+    "appliances": "appliances", "pool_management": "pools",
+}  # fmt: skip
+COUNT = {cat: C.PER_SET[ts] for cat, ts in CAT_SET.items()}
 
 # (category, label, toolset, colour, example tools), largest first within each row
 ROWS = [
@@ -84,8 +86,9 @@ ROWS = [
     ),
 ]
 KEEP = {"nodes", "qemu", "lxc", "storage"}
-TOTAL = sum(COUNT[c] for _, row in ROWS for c, *_ in row) + 1
-SUBSET = sum(COUNT[c] for _, row in ROWS for c, _, ts, *_ in row if ts in KEEP) + 1
+TOTAL = C.PVE
+SUBSET = C.STARTER
+assert TOTAL == sum(COUNT.values()) + C.CORE and len(COUNT) == C.AREAS
 DUR = 12.0
 
 rules = []
@@ -151,22 +154,22 @@ body = [
     '  <g class="sa"><text x="30" y="84" font-size="15" class="muted">Each area is a toolset. Bigger tile, more tools. Load only what you need.</text></g>',
     f'  <g class="sb alt"><text x="30" y="84" font-size="14" class="mono"><tspan style="fill:{ORANGE_T}">PROXMOX_TOOLSETS=nodes,qemu,lxc,storage</tspan><tspan class="muted"> → {SUBSET} tools</tspan></text></g>',
     f'  <g class="sa"><text x="930" y="62" text-anchor="end" font-size="44" font-weight="800" style="fill:{ORANGE}">{TOTAL}</text>',
-    '  <text x="930" y="84" text-anchor="end" font-size="13" class="muted">tools · 14 toolsets + wait_for_task</text></g>',
+    f'  <text x="930" y="84" text-anchor="end" font-size="13" class="muted">tools · {C.AREAS} toolsets + wait_for_task, dry_run</text></g>',
     f'  <g class="sb alt"><text x="930" y="62" text-anchor="end" font-size="44" font-weight="800" style="fill:{ORANGE}">{SUBSET}</text>',
-    '  <text x="930" y="84" text-anchor="end" font-size="13" class="muted">tools · 4 toolsets + wait_for_task</text></g>',
+    '  <text x="930" y="84" text-anchor="end" font-size="13" class="muted">tools · 4 toolsets + wait_for_task, dry_run</text></g>',
     *tiles,
     f'  <rect class="sweep" x="0" y="112" width="240" height="{y - 112 - gap}" fill="url(#shine)"/>',
 ]
 listing = ", ".join(f"{label} {COUNT[c]}" for _, row in ROWS for c, label, *_ in row)
 desc = escape(
-    f"A tile map of the server's tools by API area, bigger tiles for more tools: {listing}, plus wait_for_task, "
-    f"which every toolset loads: {TOTAL} in all. Each tile names its toolset. Then everything but nodes, qemu, lxc "
+    f"A tile map of the server's tools by API area, bigger tiles for more tools: {listing}, plus wait_for_task "
+    f"and dry_run, which every toolset loads: {TOTAL} in all. Each tile names its toolset. Then everything but nodes, qemu, lxc "
     f"and storage dims, and the count drops to {SUBSET}: what PROXMOX_TOOLSETS=nodes,qemu,lxc,storage loads."
 )
 out = svg(
     960,
     y + 12 - gap,
-    f"{TOTAL} tools in 14 toolsets across the Proxmox VE API",
+    f"{TOTAL} tools in {C.AREAS} toolsets across the Proxmox VE API",
     desc,
     style,
     "\n".join(body),
