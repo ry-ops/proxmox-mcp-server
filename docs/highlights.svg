@@ -322,7 +322,7 @@
     <circle cx="546" cy="126" r="5" fill="#ffb02e" fill-opacity=".8"/>
     <circle cx="562" cy="126" r="5" fill="#3ddc84" fill-opacity=".8"/>
     <text x="708.0" y="130" font-size="11" text-anchor="middle" class="mono" style="fill:#8b96ad">VM 120 · guest agent</text>
-    <g class="a54"><text x="528" y="168" font-size="12" class="mono" style="fill:#a8e4ff">&gt; vm_agent_exec vmid=120 command=&quot;df -h /&quot;</text></g>
+    <g class="a54"><text x="528" y="168" font-size="12" class="mono" style="fill:#a8e4ff">&gt; vm_agent_exec vmid=120 command=df args=[&quot;-h&quot;,&quot;/&quot;]</text></g>
     <g class="a55"><text x="528" y="198" font-size="12" class="mono" style="fill:#8b96ad" xml:space="preserve">  {&quot;pid&quot;: 4211}</text></g>
     <g class="a56"><text x="528" y="228" font-size="12" class="mono" style="fill:#a8e4ff">&gt; vm_agent_exec_status vmid=120 pid=4211</text></g>
     <g class="a57"><text x="528" y="258" font-size="12" class="mono" style="fill:#9ff0c4" xml:space="preserve">  exited: true   exitcode: 0</text></g>
