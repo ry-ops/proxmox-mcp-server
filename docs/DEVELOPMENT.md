@@ -39,3 +39,10 @@ QUICKSTART.md · SETUP.md · USAGE.md · CHANGELOG.md
 - **`python-dotenv`**: loads `.env`.
 - **`starlette`** and **`uvicorn`**: serve the HTTP entrypoint. `mcp` already depends on both.
 
+## README animations and the social preview
+
+Every SVG the README shows is generated: `python3 docs/gen/build.py` rebuilds them all, with their phone layouts, and `tests/test_readme_svgs.py` fails when a committed one is stale. The tool counts in them come from the registry.
+
+`docs/social-preview.png` (1280×640) is `docs/social-preview.svg` rendered in a browser. It is the repository's social preview (Settings → General → Social preview) and the Pages site's `og:image`. Re-render it after changing `docs/gen/social.py`, then upload it again in the repository settings.
+
+The Pages site is built by `site/build.py` from the README and the registry, and deployed by `.github/workflows/pages.yml`.

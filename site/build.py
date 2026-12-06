@@ -140,6 +140,8 @@ def jsonld(readme: str, ver: str) -> list[dict]:
         "downloadUrl": REPO + "/releases/latest",
         "installUrl": REPO + "#quick-start",
         "sameAs": [REPO],
+        "image": SITE + "social-preview.png",
+        "screenshot": SITE + "social-preview.png",
         "author": {"@type": "Organization", "name": "ry-ops", "url": "https://github.com/ry-ops"},
         "featureList": [
             f"{C.PVE} Proxmox VE tools across {C.AREAS} API areas",
@@ -261,7 +263,12 @@ def page(readme: str, ver: str) -> str:
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{SITE}">
+<meta property="og:image" content="{SITE}social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Proxmox MCP Server: {C.PVE} Proxmox VE tools and {C.PDM} Datacenter Manager tools, with read-only mode, dry runs, protected guests and an audit log.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}social-preview.png">
 <link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
 {ld}
 <style>{CSS}</style>
@@ -383,6 +390,7 @@ def build(out: Path) -> None:
             src = ROOT / "docs" / f"{name}{suffix}.svg"
             if src.exists():
                 shutil.copy(src, out / "img" / src.name)
+    shutil.copy(ROOT / "docs" / "social-preview.png", out / "social-preview.png")
     (out / "index.html").write_text(page(readme, ver))
     (out / "llms.txt").write_text(llms_txt(readme))
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
