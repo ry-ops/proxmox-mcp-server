@@ -257,12 +257,14 @@ TOOLS = [
     },
     {
         "name": "get_node_journal",
-        "description": "Get systemd journal entries from a node.",
+        "description": (
+            "Get systemd journal entries from a node. To cap how many come back, use lastentries; "
+            "the journal API has no limit parameter."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "node": NODE,
-                "limit": OPT_INT("Max entries to return"),
                 "startcursor": OPT_STR("Start at this cursor"),
                 "endcursor": OPT_STR("End at this cursor"),
                 "since": OPT_INT("Show entries since Unix timestamp"),
@@ -800,7 +802,7 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         return await client.get(f"/nodes/{node}/syslog", params or None)
 
     elif name == "get_node_journal":
-        params = {k: args[k] for k in ("limit", "startcursor", "endcursor", "since", "until", "lastentries") if k in args}
+        params = {k: args[k] for k in ("startcursor", "endcursor", "since", "until", "lastentries") if k in args}
         return await client.get(f"/nodes/{node}/journal", params or None)
 
     elif name == "get_node_report":

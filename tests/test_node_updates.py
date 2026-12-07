@@ -77,6 +77,9 @@ def test_kernel_summary_without_data():
     ("get_node_apt_history", {"node": "pve1", "package": "proxmox-kernel-7.3", "limit": 5},
      ("GET", "/nodes/pve1/apt/history", {"package": "proxmox-kernel-7.3", "limit": "5"}, {})),
     ("get_node_apt_repositories", {"node": "pve1"}, ("GET", "/nodes/pve1/apt/repositories", {}, {})),
+    # The journal API has no limit parameter: Proxmox VE 9.3 answers 400 if one is sent.
+    ("get_node_journal", {"node": "pve1", "lastentries": 50, "limit": 10},
+     ("GET", "/nodes/pve1/journal", {"lastentries": "50"}, {})),
     ("refresh_node_apt_index", {"node": "pve1", "notify": True}, ("POST", "/nodes/pve1/apt/update", {}, {"notify": "1"})),
     ("set_node_apt_repository",
      {"node": "pve1", "path": "/etc/apt/sources.list.d/pve-enterprise.sources", "index": 0, "enabled": False},

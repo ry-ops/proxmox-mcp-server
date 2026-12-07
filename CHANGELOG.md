@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format is based on
 - `create_acme_plugin` and `update_acme_plugin` base64-encode `data`, as Proxmox requires. They
   sent the `KEY=value` lines as they were, which Proxmox could not use.
 - `api` in `create_acme_plugin` gave `cloudflare` as an example; Proxmox's ID is `cf`.
+- `get_node_journal` no longer offers or sends `limit`, which the journal API does not have:
+  Proxmox VE 9.3.1 rejected every call that set it with a 400. Use `lastentries` to cap the output.
 
 ### Security
 - `get_acme_plugin` and `list_acme_plugins` mask the values in a plugin's `data`. Proxmox
