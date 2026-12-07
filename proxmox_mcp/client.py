@@ -280,17 +280,14 @@ class ProxmoxClient:
             PROXMOX_TLS_FINGERPRINT,
             "PROXMOX_TLS_FINGERPRINT",
         )
+        if PROXMOX_TLS_NAME:
+            # Connect to PROXMOX_HOST, but send and check the certificate against this name.
+            tlspin.check_as(self.client, PROXMOX_HOST, PROXMOX_TLS_NAME)
         self.ticket: str | None = None
         self.csrf_token: str | None = None
         self.token: str | None = None
         self.ticket_issued: float = 0.0
         self._login_lock = asyncio.Lock()
-
-    @property
-    def _ext(self) -> dict[str, Any]:
-        """Request options that check the certificate against PROXMOX_TLS_NAME, when it's set,
-        while connecting to PROXMOX_HOST."""
-        return {"extensions": {"sni_hostname": PROXMOX_TLS_NAME}} if PROXMOX_TLS_NAME else {}
 
     async def authenticate(self) -> None:
         use_token = PROXMOX_TOKEN_NAME and PROXMOX_TOKEN_VALUE
@@ -307,7 +304,6 @@ class ProxmoxClient:
             response = await self.client.post(
                 f"{self.base_url}/access/ticket",
                 data={"username": PROXMOX_USER, "password": PROXMOX_PASSWORD},
-                **self._ext,
             )
         except httpx.TransportError as e:
             raise _tls_name_hint(_network_error(e, self.base_url), e) from e
@@ -380,18 +376,18 @@ class ProxmoxClient:
         timeout: float | None = None,
     ) -> httpx.Response:
         headers = self._headers(method)
-        extra: dict[str, Any] = dict(self._ext)
+        extra: dict[str, Any] = {}
         if timeout is not None:
             extra["timeout"] = timeout
         try:
             if method == "GET":
-                response = await self.client.get(url, headers=headers, params=data, **self._ext)
+                response = await self.client.get(url, headers=headers, params=data)
             elif method == "POST":
                 response = await self.client.post(url, headers=headers, data=data, files=files, **extra)
             elif method == "PUT":
-                response = await self.client.put(url, headers=headers, data=data, **self._ext)
+                response = await self.client.put(url, headers=headers, data=data)
             else:
-                response = await self.client.delete(url, headers=headers, params=data, **self._ext)
+                response = await self.client.delete(url, headers=headers, params=data)
         except httpx.TransportError as e:
             raise _tls_name_hint(_network_error(e, self.base_url), e) from e
         return response

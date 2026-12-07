@@ -254,13 +254,14 @@ def test_no_warning_without_a_proxmox_ve_host(monkeypatch):
 
 async def test_tls_name_checks_the_certificate_against_that_name(pve, monkeypatch):
     tmp, port = pve
-    settings(monkeypatch, ca=str(tmp / "ca.pem"), name="localhost")
+    settings(monkeypatch, ca=str(tmp / "ca.pem"), host="127.0.0.1", name="localhost")
     assert (await get_version(port))["data"]["version"] == "9.2"
 
 
 async def test_tls_name_the_certificate_does_not_name_is_refused(pve, monkeypatch):
+    # The certificate names 127.0.0.1 too, so this fails only if the name replaced the IP.
     tmp, port = pve
-    settings(monkeypatch, ca=str(tmp / "ca.pem"), name="pve01.evil.example")
+    settings(monkeypatch, ca=str(tmp / "ca.pem"), host="127.0.0.1", name="pve01.evil.example")
     with pytest.raises(ConnectionError, match="CERTIFICATE_VERIFY_FAILED"):
         await get_version(port)
 
@@ -268,8 +269,16 @@ async def test_tls_name_the_certificate_does_not_name_is_refused(pve, monkeypatc
 async def test_pin_covers_the_tls_name(pve, monkeypatch):
     tmp, port = pve
     der = ssl.PEM_cert_to_DER_cert((tmp / "cert.pem").read_text())
-    settings(monkeypatch, fingerprint=hashlib.sha256(der).hexdigest(), name="localhost")
+    settings(monkeypatch, fingerprint=hashlib.sha256(der).hexdigest(), host="127.0.0.1", name="localhost")
     assert (await get_version(port))["data"]["version"] == "9.2"
+
+
+async def test_pin_with_tls_name_still_refuses_another_certificate(pve, monkeypatch):
+    _, port = pve
+    settings(monkeypatch, fingerprint="ab" * 32, host="127.0.0.1", name="localhost")
+    with pytest.raises(ConnectionError, match="fingerprint mismatch"):
+        await get_version(port)
+
 
 
 def test_hostname_mismatch_says_to_set_tls_name(monkeypatch):

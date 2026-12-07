@@ -131,6 +131,72 @@ class _PinningBackend(httpcore.AsyncNetworkBackend):
         await self._backend.sleep(seconds)
 
 
+class _NamedStream(httpcore.AsyncNetworkStream):
+    """Starts TLS to `host` as `name`: the SNI and the certificate check use the name."""
+
+    def __init__(self, stream: httpcore.AsyncNetworkStream, host: str, name: str):
+        self._stream = stream
+        self._host = host
+        self._name = name
+
+    async def read(self, max_bytes: int, timeout: float | None = None) -> bytes:
+        return await self._stream.read(max_bytes, timeout)
+
+    async def write(self, buffer: bytes, timeout: float | None = None) -> None:
+        await self._stream.write(buffer, timeout)
+
+    async def aclose(self) -> None:
+        await self._stream.aclose()
+
+    def get_extra_info(self, info: str) -> Any:
+        return self._stream.get_extra_info(info)
+
+    async def start_tls(
+        self,
+        ssl_context: ssl.SSLContext,
+        server_hostname: str | None = None,
+        timeout: float | None = None,
+    ) -> httpcore.AsyncNetworkStream:
+        # Through an HTTPS proxy, the first handshake is with the proxy: only the host is renamed.
+        if server_hostname == self._host:
+            server_hostname = self._name
+        return await self._stream.start_tls(ssl_context, server_hostname, timeout)
+
+
+class _NamingBackend(httpcore.AsyncNetworkBackend):
+    def __init__(self, backend: httpcore.AsyncNetworkBackend, host: str, name: str):
+        self._backend = backend
+        self._args = (host, name)
+
+    async def connect_tcp(self, *args: Any, **kwargs: Any) -> httpcore.AsyncNetworkStream:
+        return _NamedStream(await self._backend.connect_tcp(*args, **kwargs), *self._args)
+
+    async def connect_unix_socket(self, *args: Any, **kwargs: Any) -> httpcore.AsyncNetworkStream:
+        return _NamedStream(await self._backend.connect_unix_socket(*args, **kwargs), *self._args)
+
+    async def sleep(self, seconds: float) -> None:
+        await self._backend.sleep(seconds)
+
+
+def check_as(client: httpx.AsyncClient, host: str, name: str) -> httpx.AsyncClient:
+    """Make every TLS connection `client` opens to `host` (usually an IP) send `name` as the
+    SNI and check the certificate against `name`, e.g. a Let's Encrypt certificate's name.
+
+    Wraps the network backend, as pin() does, so it covers every request the client makes; a pin
+    installed first then compares the certificate of the connection to `name`.
+    """
+    for transport in [client._transport, *client._mounts.values()]:
+        pool = getattr(transport, "_pool", None)
+        if pool is None:
+            continue
+        backend = getattr(pool, "_network_backend", None)
+        if backend is None:  # pragma: no cover - every httpcore pool has one
+            raise RuntimeError("this httpcore version can't check a certificate against another name")
+        if not isinstance(backend, _NamingBackend):
+            pool._network_backend = _NamingBackend(backend, host, name)
+    return client
+
+
 def pin(client: httpx.AsyncClient, host: str, digest: str, setting: str) -> httpx.AsyncClient:
     """Make every connection `client` opens to `host` check the certificate's fingerprint.
 
