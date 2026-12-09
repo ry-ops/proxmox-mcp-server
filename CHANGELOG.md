@@ -26,6 +26,8 @@ All notable changes to this project are documented here. The format is based on
 - `api` in `create_acme_plugin` gave `cloudflare` as an example; Proxmox's ID is `cf`.
 - `get_node_journal` no longer offers or sends `limit`, which the journal API does not have:
   Proxmox VE 9.3.1 rejected every call that set it with a 400. Use `lastentries` to cap the output.
+  A `limit` from a caller built against the old schema is sent as `lastentries`, so its cap still
+  holds.
 
 ### Security
 - `get_acme_plugin` and `list_acme_plugins` mask the values in a plugin's `data`. Proxmox
