@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [3.1.3] - 2026-12-09
+
 ### Added
 - **Let's Encrypt certificates through Cloudflare DNS.** `setup_acme_cloudflare` gets a node a
   certificate with the DNS-01 challenge, so the node needn't be reachable from the internet: it
@@ -709,7 +711,8 @@ released on its own.
 
 Initial release.
 
-[Unreleased]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.2...HEAD
+[Unreleased]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.3...HEAD
+[3.1.3]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.2...v3.1.3
 [3.1.2]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.1...v3.1.2
 [3.1.1]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ry-ops/proxmox-mcp-server/compare/v3.0.0...v3.1.0
