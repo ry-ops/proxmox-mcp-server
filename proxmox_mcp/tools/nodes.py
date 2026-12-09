@@ -803,6 +803,10 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
 
     elif name == "get_node_journal":
         params = {k: args[k] for k in ("startcursor", "endcursor", "since", "until", "lastentries") if k in args}
+        # Callers built against the old schema may still send limit, which the journal API rejects:
+        # keep their cap by sending it as lastentries.
+        if "limit" in args and "lastentries" not in args:
+            params["lastentries"] = args["limit"]
         return await client.get(f"/nodes/{node}/journal", params or None)
 
     elif name == "get_node_report":
