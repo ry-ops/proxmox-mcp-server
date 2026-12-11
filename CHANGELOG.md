@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+- **New project site.** https://ry-ops.github.io/proxmox-mcp-server/ is rebuilt in the ry-ops.dev
+  style, with the ry-ops mark and links to ry-ops.dev: animated SVG art (it follows light and dark
+  mode and stops for reduced motion or the page's pause button), a section per README topic with
+  question-shaped headings, a toolset picker on a map of the tool areas, a live GitHub star count,
+  a Star button and share links, self-hosted fonts and no third-party scripts. A new searchable
+  page lists every tool (`/tools/`), generated from the registry like `docs/TOOLS.md`.
+- The site tells search and answer engines more: one JSON-LD graph per page (WebSite, ry-ops,
+  WebPage, SoftwareApplication, SoftwareSourceCode, FAQPage, HowTo, and an ItemList of every
+  tool), `llms-full.txt`, `tools.json`, a 1200x630 social card, a 404 page, and both pages in the
+  sitemap. `site/PLAYBOOK.md` records how the site is built and the checklist each ry-ops project
+  site has to meet.
+- The Pages workflow also builds the site on pull requests that touch it, without deploying.
+
 ## [3.1.3] - 2026-12-09
 
 ### Added

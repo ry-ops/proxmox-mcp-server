@@ -1,7 +1,8 @@
 name: Pages
 
 # Builds the landing site from README.md, docs/ and the tool registry (site/build.py) and
-# deploys it to https://ry-ops.github.io/proxmox-mcp-server/.
+# deploys it to https://ry-ops.github.io/proxmox-mcp-server/. Pull requests that touch the site
+# only build it: download the github-pages artifact from the run to look before merging.
 
 on:
   push:
@@ -13,14 +14,18 @@ on:
       - "site/**"
       - "proxmox_mcp/**"
       - .github/workflows/pages.yml
+  pull_request:
+    paths:
+      - README.md
+      - pyproject.toml
+      - "docs/**"
+      - "site/**"
+      - "proxmox_mcp/**"
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
@@ -41,7 +46,11 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
