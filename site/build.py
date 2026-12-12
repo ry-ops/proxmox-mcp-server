@@ -471,8 +471,8 @@ def footer(ver: str, depth: int, url: str = SITE, text: str = TITLE) -> str:
 <div class="cols">
 <div class="me">
 <a class="by big" href="{BRAND_URL}">{art.ryops("mark")}<span>ry-ops</span></a>
-<p>I build and maintain {NAME}. More of my work is at <a href="{BRAND_URL}">ry-ops.dev</a>.</p>
-<p>I generate this page from the README and the tool registry on every push to <code>main</code>, so it can't drift from the code. Version {ver}, MIT license.</p>
+<p>Hi, I'm Ryan, and ry-ops is the name I make things under. I build small tools for the computers and gadgets I use and share them openly, so anyone can see how they work. {NAME} lets an AI assistant like Claude look after the virtual machines on a Proxmox server, just by asking. You'll find more of my work at <a href="{BRAND_URL}">ry-ops.dev</a>.</p>
+<p>This page rebuilds itself from {NAME}'s own instructions and code every time I make a change, so it always matches the latest version. You're looking at version {ver}. It's free for anyone to use under the MIT license.</p>
 </div>
 {col("Docs", docs)}
 {col("Project", project)}

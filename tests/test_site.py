@@ -1,6 +1,7 @@
 """The Pages site builds, and what it tells people, search engines and answer engines matches the
 repository: version, summary, FAQ, quick-start steps and tool counts."""
 
+import html
 import json
 import pathlib
 import re
@@ -83,3 +84,16 @@ def test_social_card_shows_current_counts(monkeypatch):
     site = runpy.run_path(str(ROOT / "site" / "build.py"))
     stamp = json.loads((ROOT / "site" / "og.json").read_text())
     assert stamp == site["og_stamp"]()
+
+
+def test_footer_about_is_plain(tmp_path, monkeypatch):
+    """The footer's about text names Ryan and reads for people who don't write code."""
+    monkeypatch.setenv("PROXMOX_DOTENV", "0")
+    runpy.run_path(str(ROOT / "site" / "build.py"))["build"](tmp_path)
+    about = (tmp_path / "index.html").read_text().split('<div class="me">', 1)[1].split("</div>", 1)[0]
+    text = html.unescape(re.sub(r"<[^>]+>", "", about))
+    assert "Hi, I'm Ryan" in text
+    assert "ry-ops.dev" in text
+    assert "free for anyone to use under the MIT license" in text
+    for word in ("push", "main", "drift", "repository", "repo", "README", "firmware", "commit", "deploy", "in the open", "registry", "fork"):
+        assert not re.search(rf"\b{re.escape(word)}\b", text), f"footer about uses jargon: {word!r}"
