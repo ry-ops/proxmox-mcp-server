@@ -20,6 +20,16 @@ All notable changes to this project are documented here. The format is based on
   site has to meet.
 - The Pages workflow also builds the site on pull requests that touch it, without deploying.
 
+### Fixed
+- `get_node_journal` with `since` or `startcursor` and `lastentries` (or an old caller's `limit`)
+  failed with "Expecting value: line 1 column 1": Proxmox VE's journal reader can't combine a
+  start point with a count and answers 200 with an empty body. The tool now reads the newest N
+  entries first and returns them when they all follow the start point, so a start point far back
+  costs one bounded read. Only when fewer than N entries follow it does the tool read from the
+  start point and keep the newest N itself. It refuses `since` with `startcursor`, which Proxmox
+  answers the same way.
+- Any other 2xx reply with an empty body is reported as such, not as a JSON parse error.
+
 ## [3.1.3] - 2026-12-09
 
 ### Added

@@ -279,7 +279,7 @@
         },
         {
           "name": "get_node_journal",
-          "description": "Get systemd journal entries from a node. To cap how many come back, use lastentries; the journal API has no limit parameter.",
+          "description": "Get systemd journal entries from a node. To cap how many come back, use lastentries; the journal API has no limit parameter. Give at most one start point (since or startcursor). With a start point, lastentries keeps the newest N entries from that point on.",
           "inputs": [
             "node",
             "startcursor (optional)",

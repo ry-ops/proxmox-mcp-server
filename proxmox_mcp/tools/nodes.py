@@ -259,7 +259,8 @@ TOOLS = [
         "name": "get_node_journal",
         "description": (
             "Get systemd journal entries from a node. To cap how many come back, use lastentries; "
-            "the journal API has no limit parameter."
+            "the journal API has no limit parameter. Give at most one start point (since or startcursor). "
+            "With a start point, lastentries keeps the newest N entries from that point on."
         ),
         "inputSchema": {
             "type": "object",
@@ -617,6 +618,81 @@ _KERNEL_PACKAGE = re.compile(r"(?:proxmox|pve)-kernel-\d")
 _KERNEL_SERIES = re.compile(r"proxmox-kernel-(\d+\.\d+)")
 
 
+
+def _is_cursor(line: Any) -> bool:
+    """Whether a journal line is a cursor ("s=...;i=...;b=...;m=...;t=...;x=...")."""
+    return isinstance(line, str) and line.startswith("s=")
+
+
+def _cursor_fields(cursor: Any) -> dict[str, str]:
+    """A journal cursor's fields: s seqnum id, i seqnum, t realtime in µs (all hex)."""
+    if not _is_cursor(cursor):
+        return {}
+    return dict(part.split("=", 1) for part in cursor.split(";") if "=" in part)
+
+
+def _starts_at_or_after(response: Any, start: dict[str, Any]) -> bool:
+    """Whether a journal read's first entry is at or after the start point (since or startcursor).
+
+    Compares sequence numbers when both cursors come from the same journal, else timestamps.
+    False whenever it can't tell, so the caller falls back to reading from the start point.
+    """
+    lines = response.get("data") if isinstance(response, dict) else None
+    if not isinstance(lines, list) or not lines:
+        return False
+    first = _cursor_fields(lines[0])
+    try:
+        if "startcursor" in start:
+            begin = _cursor_fields(start["startcursor"])
+            if begin.get("s") and begin.get("s") == first.get("s"):
+                return int(first["i"], 16) >= int(begin["i"], 16)
+            return int(first["t"], 16) >= int(begin["t"], 16)
+        return int(first["t"], 16) >= int(start["since"]) * 1_000_000
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def _last_journal_entries(response: Any, last: int) -> Any:
+    """Keep the newest `last` journal lines and the closing cursor.
+
+    The journal API brackets its lines with the cursor of the first and of the last entry
+    ("s=...;i=...;b=..."). Trimming makes the opening cursor point before the first line
+    kept, so it is dropped; the closing cursor still marks where to continue from.
+    """
+    if not isinstance(response, dict) or not isinstance(response.get("data"), list):
+        return response
+    lines = response["data"]
+    closing = [lines[-1]] if lines and _is_cursor(lines[-1]) else []
+    entries = [line for line in (lines[:-1] if closing else lines) if not _is_cursor(line)]
+    kept = entries[-last:] if last > 0 else []
+    return {**response, "data": kept + closing}
+
+
+async def _journal_from(
+    client: ProxmoxClient, node: str, params: dict[str, Any], last: int
+) -> Any:
+    """The newest `last` entries at or after a start point (since or startcursor).
+
+    Proxmox's journal reader can't combine a start point with lastentries: it answers 200
+    with an empty body. Reading everything from the start point and trimming works, but a
+    start point far back (since a week ago, lastentries 20) pulls the whole stretch through
+    the API to keep 20 lines. So read the newest `last` entries first, one bounded read with
+    the end point kept. If the first of them is at or after the start point, that is the
+    answer, cursors and all. Only when fewer than `last` entries follow the start point is
+    the read from it needed, and then it is short.
+    """
+    path = f"/nodes/{node}/journal"
+    start = {k: params.pop(k) for k in ("since", "startcursor") if k in params}
+    if last > 0:
+        try:
+            newest = await client.get(path, {**params, "lastentries": last})
+        except ValueError:
+            newest = None  # an end point Proxmox won't combine with lastentries either
+        if _starts_at_or_after(newest, start):
+            return newest
+    return _last_journal_entries(await client.get(path, {**params, **start}), last)
+
+
 def _kernel_summary(response: Any) -> dict[str, Any]:
     """Running kernel, installed kernel packages and series, from /apt/versions."""
     packages = (response or {}).get("data") or []
@@ -807,6 +883,14 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         # keep their cap by sending it as lastentries.
         if "limit" in args and "lastentries" not in args:
             params["lastentries"] = args["limit"]
+        if "since" in params and "startcursor" in params:
+            raise ValueError(
+                "Give since or startcursor, not both: the journal API takes one start point "
+                "and returns nothing when given two."
+            )
+        if "lastentries" in params and ("since" in params or "startcursor" in params):
+            # Proxmox answers a start point plus lastentries with an empty 200: see _journal_from.
+            return await _journal_from(client, node, params, int(params.pop("lastentries")))
         return await client.get(f"/nodes/{node}/journal", params or None)
 
     elif name == "get_node_report":
