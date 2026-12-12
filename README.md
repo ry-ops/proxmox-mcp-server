@@ -421,6 +421,22 @@ Tools that cover both VMs and containers take `type` (`qemu` or `lxc`). Every in
 
 **[docs/PDM.md](docs/PDM.md)** has the token roles PDM needs, the seven tools PDM reserves for `root@pam`, certificate settings and `PDM_PROTECTED_GUESTS`.
 
+<a id="web-ui"></a>
+
+### 🖥️ Use it alongside a web UI
+
+The server talks to the Proxmox API directly, so it doesn't replace a web UI or need one: the assistant and the people on your team can work on the same cluster at the same time. Changes made either way show up in the other on the next read.
+
+A dashboard such as [ProxCenter](https://proxcenter.io/) (a Proxmox VE and Backup Server management UI; its Community Edition is AGPL-3.0) is a good companion. People use the dashboard for inventory, charts and day-to-day clicks, and the assistant uses this server for questions, bulk changes and runbooks. We run that pairing in our test lab, both connected to the same Proxmox VE 9.2 node.
+
+To keep the two apart and accountable:
+
+- **Give each one its own API token.** You can then revoke one without touching the other, and the Proxmox task log names the token behind every action, so you can see whether a person or the assistant ran it.
+- **Grant each token what it needs.** A dashboard that runs migrations and updates needs broad rights; the assistant can stay on PVEAuditor with `PROXMOX_READ_ONLY=true` until you want it to act.
+- **Protect what matters in both.** `PROXMOX_PROTECTED_VMIDS` stops the assistant from changing listed guests whatever the token allows; set the matching permissions in the dashboard too.
+
+This server doesn't call ProxCenter's own API (that API is an Enterprise feature); both talk to Proxmox.
+
 <a id="faq"></a>
 
 ## ❓ FAQ
@@ -451,6 +467,9 @@ All of them cost about 48k tokens. `PROXMOX_TOOLSETS=nodes,qemu,lxc,storage` loa
 
 ### Can it manage several clusters?
 Yes: run one server per cluster under its own name, or point it at Proxmox Datacenter Manager and reach every cluster through one connection. See [several clusters](docs/CONFIGURATION.md#clusters).
+
+### Can I use it alongside a web UI such as ProxCenter?
+Yes. The server and a web UI each talk to the Proxmox API, so people can keep their dashboard while the assistant works on the same cluster. Give each its own API token so the Proxmox task log shows who did what. See [Use it alongside a web UI](#web-ui).
 
 ### Can it create VMs from scratch?
 Yes. Ask for Ubuntu, Kali or a Datacenter Manager and the server fetches the official image, checks its checksum, installs it unattended and reports how to reach it. Windows 11 is supported but not yet tested live. See [Deploy an OS by asking](#deploy).
