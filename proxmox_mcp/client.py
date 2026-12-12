@@ -365,6 +365,13 @@ class ProxmoxClient:
             response = await self._send(method, url, data, files, timeout)
         if response.is_error:
             raise _api_error(response)
+        if not response.content:
+            # Some endpoints fail this way instead of with an error status, e.g. the journal
+            # reader when given options it can't combine. Say so rather than fail to parse JSON.
+            raise ValueError(
+                f"{response.status_code} for {method} {path}: Proxmox VE answered with an empty body, "
+                "which usually means it refused the combination of parameters sent"
+            )
         return response.json()
 
     async def _send(

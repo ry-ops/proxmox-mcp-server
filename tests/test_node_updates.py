@@ -188,3 +188,69 @@ async def test_apt_versions_labels_installed_and_candidate(monkeypatch):
     assert (manager["installed"], manager["candidate"], manager["upgradable"]) == ("9.2.24", "9.3.1", True)
     assert (helper["installed"], helper["candidate"], helper["upgradable"]) == ("9.2.2", "9.2.2", False)
     assert manager["OldVersion"] == "9.2.24" and manager["Version"] == "9.3.1"
+
+
+JOURNAL = ["s=first", "Dec 12 10:54:29 a", "Dec 12 10:54:39 b", "Dec 12 10:54:49 c", "s=last"]
+
+
+@pytest.fixture
+def journal(monkeypatch):
+    """Like Proxmox VE 9.3: a start point plus lastentries, or two start points, get an empty 200."""
+    requests = []
+
+    def answer(request):
+        params = dict(request.url.params)
+        requests.append(params)
+        starts = {"since", "startcursor"} & params.keys()
+        if len(starts) > 1 or (starts and "lastentries" in params):
+            return httpx.Response(200, content=b"", headers={"content-type": "application/json"})
+        return httpx.Response(200, json={"data": JOURNAL, "success": 1})
+
+    client = ProxmoxClient()
+    client.base_url = "https://pve.test:8006/api2/json"
+    client.token = "PVEAPIToken=test"
+    client.client = httpx.AsyncClient(transport=httpx.MockTransport(answer))
+    monkeypatch.setattr(server, "proxmox", client)
+    return requests
+
+
+@pytest.mark.parametrize("args, query", [
+    ({"since": 1797094000, "lastentries": 2}, {"since": "1797094000"}),
+    ({"startcursor": "s=abc", "lastentries": 2}, {"startcursor": "s=abc"}),
+    # An old caller's limit becomes lastentries, so it is trimmed here too.
+    ({"since": 1797094000, "limit": 2}, {"since": "1797094000"}),
+    ({"since": 1797094000, "until": 1797095000, "lastentries": 2}, {"since": "1797094000", "until": "1797095000"}),
+])
+async def test_journal_start_point_with_lastentries_is_trimmed_here(journal, args, query):
+    failed, body = await call("get_node_journal", {"node": "pve1", **args})
+    assert not failed, body
+    assert journal == [query]
+    assert json.loads(body)["data"] == ["Dec 12 10:54:39 b", "Dec 12 10:54:49 c", "s=last"]
+
+
+async def test_journal_lastentries_without_a_start_point_goes_to_proxmox(journal):
+    failed, body = await call("get_node_journal", {"node": "pve1", "until": 1797095000, "lastentries": 2})
+    assert not failed, body
+    assert journal == [{"until": "1797095000", "lastentries": "2"}]
+    assert json.loads(body)["data"] == JOURNAL
+
+
+async def test_journal_refuses_two_start_points(journal):
+    failed, body = await call("get_node_journal", {"node": "pve1", "since": 1797094000, "startcursor": "s=abc"})
+    assert failed and "since or startcursor" in body
+    assert journal == []
+
+
+async def test_an_empty_success_body_is_reported_plainly(sent, monkeypatch):
+    server.proxmox.client = httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, content=b"")))
+    failed, body = await call("get_node_report", {"node": "pve1"})
+    assert failed
+    assert "empty body" in body and "Expecting value" not in body
+
+
+def test_last_journal_entries_edges():
+    from proxmox_mcp.tools import nodes
+    assert nodes._last_journal_entries({"data": JOURNAL}, 0) == {"data": ["s=last"]}
+    assert nodes._last_journal_entries({"data": JOURNAL}, 99) == {"data": JOURNAL[1:]}
+    assert nodes._last_journal_entries({"data": []}, 3) == {"data": []}
+    assert nodes._last_journal_entries({"data": None}, 3) == {"data": None}

@@ -259,7 +259,8 @@ TOOLS = [
         "name": "get_node_journal",
         "description": (
             "Get systemd journal entries from a node. To cap how many come back, use lastentries; "
-            "the journal API has no limit parameter."
+            "the journal API has no limit parameter. Give at most one start point (since or startcursor). "
+            "With a start point, lastentries keeps the newest N entries from that point on."
         ),
         "inputSchema": {
             "type": "object",
@@ -617,6 +618,23 @@ _KERNEL_PACKAGE = re.compile(r"(?:proxmox|pve)-kernel-\d")
 _KERNEL_SERIES = re.compile(r"proxmox-kernel-(\d+\.\d+)")
 
 
+
+def _last_journal_entries(response: Any, last: int) -> Any:
+    """Keep the newest `last` journal lines and the closing cursor.
+
+    The journal API brackets its lines with the cursor of the first and of the last entry
+    ("s=...;i=...;b=..."). Trimming makes the opening cursor point before the first line
+    kept, so it is dropped; the closing cursor still marks where to continue from.
+    """
+    if not isinstance(response, dict) or not isinstance(response.get("data"), list):
+        return response
+    lines = response["data"]
+    is_cursor = lambda line: isinstance(line, str) and line.startswith("s=")  # noqa: E731
+    closing = [lines[-1]] if lines and is_cursor(lines[-1]) else []
+    entries = [line for line in (lines[:-1] if closing else lines) if not is_cursor(line)]
+    kept = entries[-last:] if last > 0 else []
+    return {**response, "data": kept + closing}
+
 def _kernel_summary(response: Any) -> dict[str, Any]:
     """Running kernel, installed kernel packages and series, from /apt/versions."""
     packages = (response or {}).get("data") or []
@@ -807,6 +825,16 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         # keep their cap by sending it as lastentries.
         if "limit" in args and "lastentries" not in args:
             params["lastentries"] = args["limit"]
+        if "since" in params and "startcursor" in params:
+            raise ValueError(
+                "Give since or startcursor, not both: the journal API takes one start point "
+                "and returns nothing when given two."
+            )
+        if "lastentries" in params and ("since" in params or "startcursor" in params):
+            # Proxmox's journal reader can't combine a start point with lastentries: it
+            # answers 200 with an empty body. Read from the start and keep the newest N here.
+            last = int(params.pop("lastentries"))
+            return _last_journal_entries(await client.get(f"/nodes/{node}/journal", params), last)
         return await client.get(f"/nodes/{node}/journal", params or None)
 
     elif name == "get_node_report":
