@@ -87,19 +87,13 @@ print_info "Checking for uv package manager..."
 if ! command -v uv &> /dev/null; then
     print_warning "uv is not installed"
     echo ""
-    echo "Installing uv..."
-    
-    if curl -LsSf https://astral.sh/uv/install.sh | sh; then
-        print_success "uv installed successfully"
-        echo ""
-        print_warning "Please restart your shell and run this script again"
-        print_info "Run: source ~/.bashrc  (or ~/.zshrc)"
-        exit 0
-    else
-        print_error "Failed to install uv"
-        print_info "Visit: https://github.com/astral-sh/uv"
-        exit 1
-    fi
+    # This script doesn't download and run an installer for you: install uv the way you
+    # prefer, then run it again.
+    print_info "Install uv, then run this script again:"
+    echo "  brew install uv              (macOS, Homebrew)"
+    echo "  pipx install uv              (any system with pipx)"
+    echo "  https://docs.astral.sh/uv/getting-started/installation/"
+    exit 1
 else
     UV_VERSION=$(uv --version 2>&1 | awk '{print $2}')
     print_success "uv $UV_VERSION found"
