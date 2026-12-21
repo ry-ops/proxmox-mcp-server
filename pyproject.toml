@@ -69,7 +69,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "black>=26.10.1",
     "ruff>=0.17.8",
-    "mypy>=2.4.0",
+    "mypy>=2.5.0",
 ]
 
 [tool.black]
