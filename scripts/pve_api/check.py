@@ -534,7 +534,11 @@ def run(args: argparse.Namespace) -> bool:
             _append("GITHUB_STEP_SUMMARY", f"No API change since {old['version']}.\n")
             return False
         changes = compare(old, new)
-    text = report(old, new, changes, Usage.of(*([old, new] if old else [new])))
+    usage = Usage.of(*([old, new] if old else [new]))
+    text = report(old, new, changes, usage)
+    print(f"{len(usage.unlisted)} calls the tools make aren't in the published API")
+    for tool, call in usage.unlisted:
+        print(f"  {tool}: {call}")
     result = {"title": title(old, new, changes), "digest": digest(new)}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "pve-api.json").write_text(dump(new) + "\n", "utf-8")
