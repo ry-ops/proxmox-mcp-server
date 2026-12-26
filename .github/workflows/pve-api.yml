@@ -1,0 +1,72 @@
+name: Proxmox VE API check
+
+# Compares the API Proxmox publishes with the copy in scripts/pve_api/pve-api.json and opens a pull
+# request when it changed. See docs/DEVELOPMENT.md.
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # daily; a run without a change opens nothing
+  workflow_dispatch:
+    inputs:
+      accept_large_change:
+        description: Accept a schema that lost many endpoints or went back a version
+        type: boolean
+        default: false
+  pull_request: # only checks that the published schema can still be read and compared
+    paths:
+      - "scripts/pve_api/**"
+      - .github/workflows/pve-api.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pve-api-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check: # reads the download, so it gets no write access
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Compare the published API with the copy here
+        id: check
+        env:
+          PROXMOX_DOTENV: "0"
+          ACCEPT: ${{ inputs.accept_large_change && '--accept-large-change' || '' }}
+        run: uv run --locked python scripts/pve_api/check.py --out pve-api-out $ACCEPT
+      - name: Keep the new copy and the report
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pve-api
+          path: pve-api-out
+          retention-days: 14
+
+  pull-request:
+    needs: check
+    if: needs.check.outputs.changed == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # the check job's artifact
+      contents: write # the branch
+      pull-requests: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the new copy and the report
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name pve-api --dir pve-api-out
+      - name: Open or update the pull request
+        run: python3 scripts/pve_api/publish.py pve-api-out
