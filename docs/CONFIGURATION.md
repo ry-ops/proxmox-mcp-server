@@ -67,7 +67,7 @@ PROXMOX_TOOLSETS=nodes,qemu,lxc,storage
 | `PROXMOX_NO_DESTRUCTIVE=true` | 295 | 38k |
 | `nodes,qemu,lxc,storage,cluster` | 190 | 27k |
 | `nodes,qemu,lxc,storage` | 140 | 21k |
-| `PROXMOX_READ_ONLY=true` | 160 | 14k |
+| `PROXMOX_READ_ONLY=true` | 161 | 14k |
 | `qemu` | 48 | 8k |
 
 Every count includes `wait_for_task`, which loads with any selection, and `dry_run`, which loads with any write tool.
@@ -78,7 +78,7 @@ The names are `nodes`, `qemu`, `lxc`, `storage`, `cluster`, `access`, `firewall`
 
 Each tool tells the client what it does, through standard MCP annotations:
 
-- **`readOnlyHint: true`** on the 160 tools that only read, `dry_run` among them.
+- **`readOnlyHint: true`** on the 161 tools that only read, `dry_run` among them.
 - **`destructiveHint: true`** on the 78 that delete, stop, wipe, roll back, restore over, or run commands in a guest.
 - **`destructiveHint: false`** on the other writes, such as create, start or update.
 

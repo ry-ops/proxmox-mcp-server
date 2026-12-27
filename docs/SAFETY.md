@@ -10,7 +10,7 @@ What limits the server, from the tools a client can see down to the requests it 
 |---|--:|
 | default | 374 tools |
 | `PROXMOX_NO_DESTRUCTIVE=true` | 295: the 79 tools that delete, stop, wipe, roll back, restore over a guest or run commands in one are hidden |
-| `PROXMOX_READ_ONLY=true` | 160 read tools |
+| `PROXMOX_READ_ONLY=true` | 161 read tools |
 
 Read-only mode works twice: the write tools are hidden, and the API client refuses any POST, PUT or DELETE, so a refused write never leaves your machine. It also hides `vm_agent_ping`, `get_vm_vnc_proxy` and `get_vm_spice_proxy`, which read but have to POST.
 

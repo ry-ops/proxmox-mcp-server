@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..client import ProxmoxClient
+from ..fanout import read_each
 
 NODE = {"type": "string", "description": "Node name (e.g. pve01)"}
 OPT_STR = lambda desc: {"type": "string", "description": desc}  # noqa: E731
@@ -220,7 +221,7 @@ TOOLS = [
     },
     {
         "name": "list_node_sdn_vnets",
-        "description": "List SDN VNets visible from a node.",
+        "description": "List the SDN VNets on a node, with each one's zone and status there.",
         "inputSchema": {
             "type": "object",
             "properties": {"node": NODE},
@@ -295,6 +296,15 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         return await client.get(f"/nodes/{args['node']}/sdn/zones")
 
     elif name == "list_node_sdn_vnets":
-        return await client.get(f"/nodes/{args['node']}/sdn/vnets")
+        # Proxmox lists a node's VNets per zone, not all at once.
+        base = f"/nodes/{args['node']}/sdn/zones"
+        zones = sorted(z["zone"] for z in (await client.get(base)).get("data") or [])
+        found, errors = await read_each({zone: client.get(f"{base}/{zone}/content") for zone in zones})
+        result: dict[str, Any] = {
+            "data": [{"zone": zone, **vnet} for zone in found for vnet in found[zone]]
+        }
+        if errors:  # e.g. no SDN.Audit on that zone
+            result["unreadable_zones"] = errors
+        return result
 
     raise ValueError(f"Unknown tool: {name}")

@@ -184,7 +184,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "node": NODE,
-                "id": OPT_STR("Manager ID (optional)"),
+                "id": OPT_STR("Manager ID (defaults to node name)"),
             },
             "required": ["node"],
         },
@@ -218,7 +218,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "node": NODE,
-                "name": OPT_STR("MDS name (optional)"),
+                "name": OPT_STR("MDS name (defaults to node name; can't start with a digit)"),
                 "hotstandby": OPT_BOOL("Create as hot standby"),
             },
             "required": ["node"],
@@ -337,7 +337,7 @@ TOOLS = [
                 "node": NODE,
                 "name": OPT_STR("Filesystem name (default cephfs)"),
                 "add-storage": OPT_BOOL("Add as Proxmox storage"),
-                "pg_num": OPT_INT("Placement groups for metadata pool"),
+                "pg_num": OPT_INT("Placement groups for the data pool (default 128); the metadata pool gets a quarter"),
             },
             "required": ["node"],
         },
@@ -459,8 +459,9 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         return await client.get(f"/nodes/{node}/ceph/mon")
 
     elif name == "create_ceph_mon":
-        data = {k: v for k, v in args.items() if k not in ("node",)}
-        return await client.post(f"/nodes/{node}/ceph/mon", data or None)
+        # Proxmox takes the new daemon's ID in the path, and names it after the node by default.
+        data = {k: v for k, v in args.items() if k not in ("node", "monid")}
+        return await client.post(f"/nodes/{node}/ceph/mon/{args.get('monid') or node}", data or None)
 
     elif name == "delete_ceph_mon":
         return await client.delete(f"/nodes/{node}/ceph/mon/{args['monid']}")
@@ -469,8 +470,7 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         return await client.get(f"/nodes/{node}/ceph/mgr")
 
     elif name == "create_ceph_mgr":
-        data = {k: v for k, v in args.items() if k not in ("node",)}
-        return await client.post(f"/nodes/{node}/ceph/mgr", data or None)
+        return await client.post(f"/nodes/{node}/ceph/mgr/{args.get('id') or node}")
 
     elif name == "delete_ceph_mgr":
         return await client.delete(f"/nodes/{node}/ceph/mgr/{args['id']}")
@@ -479,8 +479,8 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         return await client.get(f"/nodes/{node}/ceph/mds")
 
     elif name == "create_ceph_mds":
-        data = {k: v for k, v in args.items() if k not in ("node",)}
-        return await client.post(f"/nodes/{node}/ceph/mds", data or None)
+        data = {k: v for k, v in args.items() if k not in ("node", "name")}
+        return await client.post(f"/nodes/{node}/ceph/mds/{args.get('name') or node}", data or None)
 
     elif name == "delete_ceph_mds":
         return await client.delete(f"/nodes/{node}/ceph/mds/{args['name']}")
@@ -510,8 +510,8 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
         return await client.get(f"/nodes/{node}/ceph/fs")
 
     elif name == "create_ceph_fs":
-        data = {k: v for k, v in args.items() if k != "node"}
-        return await client.post(f"/nodes/{node}/ceph/fs", data or None)
+        data = {k: v for k, v in args.items() if k not in ("node", "name")}
+        return await client.post(f"/nodes/{node}/ceph/fs/{args.get('name') or 'cephfs'}", data or None)
 
     elif name == "start_ceph":
         data = {}

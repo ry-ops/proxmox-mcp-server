@@ -244,7 +244,7 @@
 | `create_metrics_server` | write |  | `id`, `type`, `server`, `port` | Add an external metrics server. |
 | `delete_metrics_server` | write, destructive | delete | `id` | Remove an external metrics server. |
 | `list_realm_sync_jobs` | read |  |  | List realm sync jobs. |
-| `analyze_schedule` | write |  | `schedule` | Analyze a Proxmox schedule string and return next execution times. |
+| `analyze_schedule` | read |  | `schedule` | Analyze a Proxmox schedule string and return next execution times. |
 
 <a id="access"></a>
 
@@ -320,7 +320,7 @@
 | `get_node_firewall_options` | read |  | `node` | Get firewall options for a node. |
 | `set_node_firewall_options` | write |  | `node` | Set firewall options for a node. |
 | `get_node_firewall_log` | read |  | `node` | Get firewall log for a node. |
-| `get_cluster_firewall_log` | read |  |  | Get cluster-level firewall log. |
+| `get_cluster_firewall_log` | read |  |  | Get the firewall log of every node in the cluster, one entry per node. |
 | `list_firewall_macros` | read |  |  | List available firewall macros (e.g. |
 | `list_firewall_refs` | read |  |  | List firewall rule references (aliases and IPsets). |
 
@@ -435,7 +435,7 @@
 | `create_sdn_subnet` | write |  | `vnet`, `subnet`, `type` | Create a subnet in an SDN VNet. |
 | `delete_sdn_subnet` | write, destructive | delete | `vnet`, `subnet` | Delete a subnet from an SDN VNet. |
 | `list_node_sdn_zones` | read |  | `node` | List SDN zones visible from a node. |
-| `list_node_sdn_vnets` | read |  | `node` | List SDN VNets visible from a node. |
+| `list_node_sdn_vnets` | read |  | `node` | List the SDN VNets on a node, with each one's zone and status there. |
 
 <a id="notifications"></a>
 

@@ -2382,7 +2382,7 @@
             "iterations (optional)",
             "starttime (optional)"
           ],
-          "read_only": false,
+          "read_only": true,
           "destructive": false
         },
         {
@@ -3116,7 +3116,7 @@
         },
         {
           "name": "get_cluster_firewall_log",
-          "description": "Get cluster-level firewall log.",
+          "description": "Get the firewall log of every node in the cluster, one entry per node. A node that is offline or can't be read has an error instead of a log.",
           "inputs": [
             "limit (optional)",
             "start (optional)",
@@ -4080,7 +4080,7 @@
         },
         {
           "name": "list_node_sdn_vnets",
-          "description": "List SDN VNets visible from a node.",
+          "description": "List the SDN VNets on a node, with each one's zone and status there.",
           "inputs": [
             "node"
           ],

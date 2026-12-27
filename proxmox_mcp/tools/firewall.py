@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..client import ProxmoxClient
+from ..fanout import read_each
 
 OPT_STR = lambda desc: {"type": "string", "description": desc}  # noqa: E731
 OPT_INT = lambda desc: {"type": "integer", "description": desc}  # noqa: E731
@@ -395,12 +396,15 @@ TOOLS = [
     },
     {
         "name": "get_cluster_firewall_log",
-        "description": "Get cluster-level firewall log.",
+        "description": (
+            "Get the firewall log of every node in the cluster, one entry per node. "
+            "A node that is offline or can't be read has an error instead of a log."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "limit": OPT_INT("Max entries"),
-                "start": OPT_INT("Start offset"),
+                "limit": OPT_INT("Max entries per node"),
+                "start": OPT_INT("Start offset in each node's log"),
                 "since": OPT_INT("Show entries since Unix timestamp"),
                 "until": OPT_INT("Show entries until Unix timestamp"),
             },
@@ -537,7 +541,22 @@ async def handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any:
 
     elif name == "get_cluster_firewall_log":
         params = {k: args[k] for k in ("limit", "start", "since", "until") if k in args}
-        return await client.get("/cluster/firewall/log", params or None)
+        # Proxmox keeps a firewall log on each node and has no log for the cluster as a whole.
+        nodes = {n["node"]: n.get("status") for n in (await client.get("/nodes")).get("data") or []}
+        logs, errors = await read_each(
+            {
+                node: client.get(f"/nodes/{node}/firewall/log", params or None)
+                for node, status in nodes.items()
+                if status != "offline"
+            }
+        )
+        errors.update({node: "offline" for node, status in nodes.items() if status == "offline"})
+        return {
+            "data": [
+                {"node": node, "log": logs[node]} if node in logs else {"node": node, "error": errors[node]}
+                for node in sorted(nodes)
+            ]
+        }
 
     elif name == "list_firewall_macros":
         return await client.get("/cluster/firewall/macros")

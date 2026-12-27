@@ -304,6 +304,8 @@ def test_every_tool_has_calls_the_reader_understands():
         ("get_cluster_topology", ("GET", "/nodes/{}/{}/{}/config")),  # in a nested function
         ("deploy_ubuntu_vm", ("GET", "/nodes/{}/tasks/{}/status")),  # imported in a function
         ("proxmox://nodes", ("GET", "/nodes")),
+        ("get_cluster_firewall_log", ("GET", "/nodes/{}/firewall/log")),  # passed to a helper
+        ("list_node_sdn_vnets", ("GET", "/nodes/{}/sdn/zones/{}/content")),
     ],
 )
 def test_tool_calls(tool, call):

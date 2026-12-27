@@ -1013,7 +1013,6 @@ async def _handle(name: str, args: dict[str, Any], client: ProxmoxClient) -> Any
         return await client.get("/cluster/jobs/realm-sync")
 
     elif name == "analyze_schedule":
-        data = dict(args.items())
-        return await client.post("/cluster/jobs/schedule-analyze", data)
+        return await client.get("/cluster/jobs/schedule-analyze", dict(args))
 
     raise ValueError(f"Unknown tool: {name}")

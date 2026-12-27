@@ -28,6 +28,18 @@ All notable changes to this project are documented here. The format is based on
 - The Pages workflow also builds the site on pull requests that touch it, without deploying.
 
 ### Fixed
+- **Seven tools called endpoints Proxmox VE doesn't have**, in any release since 6.0, so they
+  always failed. Their names and inputs are unchanged:
+  - `create_ceph_mon`, `create_ceph_mgr`, `create_ceph_mds` and `create_ceph_fs` put the new
+    daemon's or filesystem's name in the path, where Proxmox expects it. Without one it's the
+    node's name (`cephfs` for a filesystem), as in Proxmox.
+  - `analyze_schedule` sends a GET, not a POST. It now counts as read-only, so read-only mode and
+    the read role offer it and `dry_run` no longer applies to it.
+  - `get_cluster_firewall_log` reads each node's firewall log, because Proxmox keeps no log for the
+    cluster as a whole. The answer has one entry per node; `limit` and `start` apply to each node,
+    and a node that is offline or can't be read has an error instead of a log.
+  - `list_node_sdn_vnets` reads the VNets of each SDN zone on the node, and adds the zone to each
+    one. Zones it couldn't read are named in `unreadable_zones`.
 - `get_node_journal` with `since` or `startcursor` and `lastentries` (or an old caller's `limit`)
   failed with "Expecting value: line 1 column 1": Proxmox VE's journal reader can't combine a
   start point with a count and answers 200 with an empty body. The tool now reads the newest N

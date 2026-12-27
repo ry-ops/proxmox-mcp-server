@@ -225,14 +225,14 @@ Add `-e PROXMOX_TOOLSETS=nodes,qemu,lxc,storage` to keep the tool list small. Fo
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/trust-narrow.svg">
-    <img src="docs/trust.svg" width="100%" alt="The trust deck, one animated slide each: three modes (374 tools by default, 295 without destructive tools, 160 read-only); protected guests; dry run on any write, showing each setting's current and new value; four switches (no delete, no power, no guest exec, no secrets) plus a deny list; the audit log, with secrets written as ***; untrusted text from guests and other admins marked as data, with instruction-like text quoted as a warning; TLS pinned by fingerprint or checked against a CA, or the server won't start; two locks, read-only mode plus a PVEAuditor token; and a verifiable supply chain: signed images, build provenance and SBOM, pinned Actions, signed commits, OpenSSF Scorecard.">
+    <img src="docs/trust.svg" width="100%" alt="The trust deck, one animated slide each: three modes (374 tools by default, 295 without destructive tools, 161 read-only); protected guests; dry run on any write, showing each setting's current and new value; four switches (no delete, no power, no guest exec, no secrets) plus a deny list; the audit log, with secrets written as ***; untrusted text from guests and other admins marked as data, with instruction-like text quoted as a warning; TLS pinned by fingerprint or checked against a CA, or the server won't start; two locks, read-only mode plus a PVEAuditor token; and a verifiable supply chain: signed images, build provenance and SBOM, pinned Actions, signed commits, OpenSSF Scorecard.">
   </picture>
 </p>
 
 
 A model can misread a request, and text it reads can try to steer it. So the server doesn't rely on the model to be careful; every limit below is enforced in code, and tests check each one.
 
-- **Three modes.** All 374 tools by default; 295 with `PROXMOX_NO_DESTRUCTIVE=true`; only the 160 read tools with `PROXMOX_READ_ONLY=true`, which the API client enforces too.
+- **Three modes.** All 374 tools by default; 295 with `PROXMOX_NO_DESTRUCTIVE=true`; only the 161 read tools with `PROXMOX_READ_ONLY=true`, which the API client enforces too.
 - **Protected guests.** `PROXMOX_PROTECTED_VMIDS=100,101,9000-9010`: no tool may power, change, snapshot, migrate or delete them.
 - <a id="dry-run"></a>**Dry run any write.** `dry_run` returns the request a write would send, with each setting's current and new value, and sends nothing.
 - **Switches and a deny list.** Turn off one kind of action, or single tools by name ([below](#gates)).
@@ -504,7 +504,7 @@ Set `PROXMOX_HOST`, `PROXMOX_USER`, a token (`PROXMOX_TOKEN_NAME` and `PROXMOX_T
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/http-roles-narrow.svg">
-    <img src="docs/http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 374 tools, ci with the operator role sees 295, grafana with the read role sees 160, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
+    <img src="docs/http-roles.svg" width="100%" alt="Four clients call the HTTP server: ops with the admin role sees 374 tools, ci with the operator role sees 295, grafana with the read role sees 161, and a client with no token gets 401. The audit log records ci's clone as ok and grafana's stop_vm as refused.">
   </picture>
 </p>
 
