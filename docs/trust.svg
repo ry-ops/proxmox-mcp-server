@@ -14,7 +14,7 @@
     @keyframes a7 { 0%,2.22% { width: 0px; } 4.20%,100% { width: 237px; } } .a7 { animation: a7 40.5s infinite; }
     @keyframes a8 { 0%,4.20% { opacity: 0; transform: translateY(6px); } 4.94%,9.88% { opacity: 1; transform: translateY(0); } 10.62%,100% { opacity: 0; transform: translateY(0); } } .a8 { animation: a8 40.5s infinite; }
     @keyframes a9 { 0%,3.46% { opacity: 0; transform: translateY(6px); } 4.20%,9.88% { opacity: 1; transform: translateY(0); } 10.62%,100% { opacity: 0; transform: translateY(0); } } .a9 { animation: a9 40.5s infinite; }
-    @keyframes a10 { 0%,3.70% { width: 0px; } 5.68%,100% { width: 128px; } } .a10 { animation: a10 40.5s infinite; }
+    @keyframes a10 { 0%,3.70% { width: 0px; } 5.68%,100% { width: 129px; } } .a10 { animation: a10 40.5s infinite; }
     @keyframes a11 { 0%,5.68% { opacity: 0; transform: translateY(6px); } 6.42%,9.88% { opacity: 1; transform: translateY(0); } 10.62%,100% { opacity: 0; transform: translateY(0); } } .a11 { animation: a11 40.5s infinite; }
     @keyframes a12 { 0%,10.37% { opacity: 0; transform: translateX(24px); } 11.36%,21.11% { opacity: 1; transform: translateX(0); } 22.10%,100% { opacity: 0; transform: translateX(-24px); } } .a12 { animation: a12 40.5s infinite; }
     @keyframes a13 { 0%,11.85% { opacity: 0; transform: translateY(6px); } 12.59%,20.99% { opacity: 1; transform: translateY(0); } 21.73%,100% { opacity: 0; transform: translateY(0); } } .a13 { animation: a13 40.5s infinite; }
@@ -121,8 +121,8 @@
       <g class="a8"><text x="767" y="255" font-size="16" font-weight="800" style="fill:#ffd48a">295</text></g>
       <g class="a9"><text x="520" y="298" font-size="12.5" font-weight="700" class="mono" style="fill:#a8e4ff">PROXMOX_READ_ONLY=true</text></g>
       <rect x="520" y="308" width="300" height="18" rx="9" fill="#232c3f"/>
-      <rect class="a10" x="520" y="308" width="128" height="18" rx="9" fill="#3ec7ff"/>
-      <g class="a11"><text x="658" y="323" font-size="16" font-weight="800" style="fill:#a8e4ff">160</text></g>
+      <rect class="a10" x="520" y="308" width="129" height="18" rx="9" fill="#3ec7ff"/>
+      <g class="a11"><text x="659" y="323" font-size="16" font-weight="800" style="fill:#a8e4ff">161</text></g>
     </g>
   </g>
   <g class="a12" opacity="0">

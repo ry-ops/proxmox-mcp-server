@@ -23,6 +23,7 @@ proxmox_mcp/
 ├── prompts.py       MCP prompts: built-in workflows
 ├── resources.py     MCP resources: read-only cluster views
 ├── client.py        Proxmox API client: token/password auth, ticket renewal, read-only guard
+├── fanout.py        one read per node or zone, where Proxmox has no endpoint for all of them
 └── tools/           one module per API area:
                      nodes, qemu, lxc, storage, cluster, access, firewall,
                      disks, ceph, acme, sdn, notifications, pools, appliances
