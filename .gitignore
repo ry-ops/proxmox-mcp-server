@@ -348,3 +348,6 @@ yarn.lock
 # GitHub Pages build output (site/build.py)
 _site/
 .playwright-mcp/
+
+# What scripts/pve_api/check.py writes
+pve-api-out/

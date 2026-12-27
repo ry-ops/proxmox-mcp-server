@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- **A daily check for Proxmox VE API changes.** A workflow compares the schema Proxmox publishes
+  for its API viewer with a copy in the repository and opens a pull request when it changed:
+  breaking changes first (a removed endpoint or parameter, a changed type, a parameter that became
+  required), each with the tools that call that endpoint. See
+  [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#proxmox-ve-api-changes).
+
 ### Changed
 - **New project site.** https://ry-ops.github.io/proxmox-mcp-server/ is rebuilt in the ry-ops.dev
   style, with the ry-ops mark and links to ry-ops.dev: animated SVG art (it follows light and dark
